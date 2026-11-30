@@ -4,6 +4,26 @@ Projeto: **WhatSave**, extensão de navegador (Manifest V3) que exporta mídias,
 legendas e links do WhatsApp Web. Autor original: Jstarzz. Edição, análise e
 manutenção: Ruda Gabriel.
 
+## Ciclo de verificação
+
+Antes de entregar qualquer tarefa:
+
+1. Rode os testes e o lint: `npm install` (quando necessário) e depois `npm run qualidade`, que executa o ESLint, os testes automatizados, os testes de navegador (popup no computador e no celular e "Carregar mais mensagens") e a validação do pacote do Firefox. Quando a tela mudar, confira também as capturas geradas em `testes/navegador/`. Se algum desses itens não existir, diga isso explicitamente.
+2. Releia o que mudou e compare, ponto por ponto, com o pedido original.
+3. Se algo falhar, corrija a causa (não só o sintoma) e verifique de novo.
+4. Só entregue quando tudo passar, com um resumo do que foi conferido e do que ficou pendente.
+
+Não declare sucesso sem ter executado a verificação. A skill `verificar` (`.claude/skills/verificar/SKILL.md`) reúne estes passos.
+
+## Agentes
+
+- O modelo mais capaz planeja as tarefas e revisa todo o trabalho.
+- Tarefas pequenas e bem definidas vão ao agente `executor` (`.claude/agents/executor.md`), com o modelo mais econômico e effort máximo. Vários executores podem rodar em paralelo.
+- A revisão é feita pelo agente `revisor` (`.claude/agents/revisor.md`), somente leitura, com o modelo mais capaz.
+- O modelo de cada agente é escolhido na chamada, e não gravado nos arquivos do repositório.
+
+## Regras gerais
+
 - **Idioma:** sempre pt-BR — respostas, código, comentários, mensagens na tela e
   no registro de atividade, mensagens de commit e PR.
 - **Somente leitura no WhatsApp:** a extensão nunca envia, apaga, edita, encaminha
@@ -57,11 +77,6 @@ manutenção: Ruda Gabriel.
   (`@wppconnect/wa-js`), com as licenças atualizadas; o `fflate.js` é gerado por
   `npm run atualizar:fflate`. Toda biblioteca usa versão exata no `package.json`
   e aparece na seção "Tecnologias e bibliotecas" do README.
-- **Antes de entregar:** `npm install` e depois `npm run qualidade` aprovado (ESLint,
-  `npm test`, testes de navegador com Playwright — popup no computador e no
-  celular e "Carregar mais mensagens" — e validação do pacote do Firefox com o
-  web-ext). Conferir as capturas geradas em `testes/navegador/` quando a tela
-  mudar.
 - **Pull requests:** depois de abrir o PR e com os testes verdes, **fazer o merge
   automaticamente** (autorizado pelo dono do repositório) — não esperar aprovação
   manual.

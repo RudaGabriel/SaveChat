@@ -1,5 +1,5 @@
 // WhatSave — testes/projeto.test.js
-// Versão 1.5.0 (2026-11-16): bibliotecas fixadas, fflate no manifesto e licenças de terceiros.
+// Versão 1.5.1 (2026-11-30): testes dos agentes, da skill de verificação e da ausência de nomes de modelo.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -128,4 +128,40 @@ test('as licenças das bibliotecas de terceiros acompanham os arquivos', () => {
   }
   assert.match(ler('inpage/vendor/fflate.js').slice(0, 200), /fflate v\d+\.\d+\.\d+ — MIT License/);
   assert.match(ler('inpage/vendor/wppconnect-wa-wrapped.js').slice(0, 200), /wa-js v\d+\.\d+\.\d+/);
+});
+
+test('os agentes e a skill de verificação existem, com as regras do projeto', () => {
+  const frontmatter = (rel) => {
+    const m = ler(rel).match(/^---\n([\s\S]*?)\n---\n/);
+    assert.ok(m, `${rel}: frontmatter ausente`);
+    const dados = {};
+    for (const linha of m[1].split('\n')) {
+      const i = linha.indexOf(':');
+      if (i > 0) dados[linha.slice(0, i).trim()] = linha.slice(i + 1).trim();
+    }
+    return dados;
+  };
+  const executor = frontmatter('.claude/agents/executor.md');
+  const revisor = frontmatter('.claude/agents/revisor.md');
+  const skill = frontmatter('.claude/skills/verificar/SKILL.md');
+  assert.equal(executor.name, 'executor');
+  assert.equal(executor.effort, 'max');
+  assert.equal(executor.tools, undefined, 'o executor não deve restringir as ferramentas');
+  assert.equal(revisor.name, 'revisor');
+  assert.equal(revisor.effort, 'max');
+  assert.equal(revisor.tools, 'Read, Grep, Glob', 'o revisor deve ser somente leitura');
+  assert.equal(skill.name, 'verificar');
+  assert.ok(skill.description, 'a skill precisa de descrição');
+});
+
+test('nenhum nome de modelo aparece no CLAUDE.md nem nos arquivos de .claude/', () => {
+  const arquivos = [
+    'CLAUDE.md',
+    '.claude/agents/executor.md',
+    '.claude/agents/revisor.md',
+    '.claude/skills/verificar/SKILL.md'
+  ];
+  for (const rel of arquivos) {
+    assert.doesNotMatch(ler(rel), /\b(opus|sonnet|haiku)\b/i, rel);
+  }
 });
