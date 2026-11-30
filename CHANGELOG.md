@@ -27,7 +27,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `testes/links.test.js` | 1.4.0 | 2026-11-13 |
 | `testes/nomes.test.js` | 1.4.0 | 2026-11-13 |
 | `testes/ordem.test.js` | 1.4.0 | 2026-11-13 |
-| `testes/projeto.test.js` | 1.5.0 | 2026-11-16 |
+| `testes/projeto.test.js` | 1.5.1 | 2026-11-30 |
 | `testes/zip.test.js` | 1.5.0 | 2026-11-16 |
 | `testes/navegador/popup.mjs` | 1.5.0 | 2026-11-16 |
 | `testes/carregar-mais.test.js` | 1.4.3 | 2026-11-16 |
@@ -35,6 +35,16 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `ferramentas/gerar-firefox.mjs` | 1.5.0 | 2026-11-16 |
 | `ferramentas/atualizar-fflate.mjs` | 1.5.0 | 2026-11-16 |
 | `eslint.config.mjs` | 1.5.0 | 2026-11-16 |
+| `CLAUDE.md` | 1.1.0 | 2026-11-30 |
+| `.claude/agents/executor.md` | 1.0.0 | 2026-11-30 |
+| `.claude/agents/revisor.md` | 1.0.0 | 2026-11-30 |
+| `.claude/skills/verificar/SKILL.md` | 1.0.0 | 2026-11-30 |
+
+## Desenvolvimento (2026-11-30, sem nova versão da extensão)
+
+- Ciclo de verificação e papéis dos agentes adicionados ao `CLAUDE.md`; a regra "Antes de entregar" foi incorporada ao ciclo.
+- Agentes `executor` e `revisor` e a skill `verificar` criados em `.claude/`.
+- Dois testes novos validam os agentes e a ausência de nomes de modelo nos arquivos do repositório (total de 66 testes).
 
 ## Extensão 1.5.0 (2026-11-16)
 
@@ -181,6 +191,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/projeto.test.js`
 
+- **1.5.1** (2026-11-30): 2 testes novos (agentes e skill de verificação; ausência de nomes de modelo); total de 13.
 - **1.5.0** (2026-11-16): 2 testes novos (versões exatas das bibliotecas e licenças de terceiros); total de 11.
 - **1.4.3** (2026-11-16): 2 testes novos (manifesto sem `background.scripts` e geração do pacote do Firefox); total de 9.
 - **1.4.0** (2026-11-13): criado; 7 testes de consistência de versões, cabeçalhos, CHANGELOG e README.
@@ -217,3 +228,19 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 ### `eslint.config.mjs`
 
 - **1.5.0** (2026-11-16): criado; regras recomendadas do ESLint para cada ambiente do projeto.
+
+### `CLAUDE.md`
+
+- **1.1.0** (2026-11-30): ciclo de verificação e papéis dos agentes adicionados; a regra "Antes de entregar" foi incorporada ao ciclo; título "Regras gerais" separa as regras do restante.
+
+### `.claude/agents/executor.md`
+
+- **1.0.0** (2026-11-30): criado; agente para tarefas pequenas e bem definidas, com effort máximo.
+
+### `.claude/agents/revisor.md`
+
+- **1.0.0** (2026-11-30): criado; agente de revisão somente leitura (ferramentas Read, Grep e Glob), com effort máximo.
+
+### `.claude/skills/verificar/SKILL.md`
+
+- **1.0.0** (2026-11-30): criada; ciclo de verificação obrigatório antes de entregar qualquer tarefa.

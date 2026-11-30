@@ -1,7 +1,7 @@
 # WhatSave
 
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.5.0-e8a33d)
-![Testes](https://img.shields.io/badge/testes-64%20aprovados-2ea043)
+![Testes](https://img.shields.io/badge/testes-66%20aprovados-2ea043)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)
 ![Chrome](https://img.shields.io/badge/Chrome-compat%C3%ADvel-4285F4?logo=googlechrome&logoColor=white)
 ![Edge](https://img.shields.io/badge/Edge-compat%C3%ADvel-0078D7?logo=microsoftedge&logoColor=white)
@@ -186,6 +186,8 @@ As licenças das bibliotecas de terceiros ficam em `inpage/vendor/` (`LICENSE-wa
 | `package.json` / `package-lock.json` | Comandos e versões exatas das bibliotecas. |
 | `CHANGELOG.md` | Histórico completo das versões de cada arquivo. |
 | `PRIVACY.md` | Política de privacidade. |
+| `CLAUDE.md` | Regras do projeto para o assistente de código (ciclo de verificação e agentes). |
+| `.claude/` | Agentes `executor` e `revisor` e a skill `verificar`, usados no desenvolvimento. |
 
 ## Comandos internos (popup → página)
 
@@ -213,7 +215,7 @@ Instala as ferramentas de desenvolvimento nas versões exatas do `package-lock.j
 npm test
 ```
 
-Verifica a sintaxe dos scripts e executa os 64 testes automatizados (legendas,
+Verifica a sintaxe dos scripts e executa os 66 testes automatizados (legendas,
 links, nomes de arquivo, datas, ordem, ZIP com e sem compressão, carregamento de
 mensagens antigas, pacote do Firefox e consistência do projeto). Funciona mesmo
 sem `npm install`.
