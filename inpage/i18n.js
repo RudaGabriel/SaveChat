@@ -1,6 +1,5 @@
 // WhatSave — inpage/i18n.js
-// Versão 1.6.0 (2026-12-01): textos da extensão em pt-BR e en-US e escolha automática
-// do idioma: português, em qualquer variante, usa pt-BR; os demais idiomas usam en-US.
+// Versão 1.6.3 (2026-12-01): textos da opção "Manter atividades" e da interrupção ao fechar o popup.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -59,6 +58,9 @@
       'popup.legendaSeguinte': 'Legenda pela mensagem seguinte',
       'popup.ajudaSeguinte': 'Somente o texto logo após a mídia, do mesmo remetente, em até 15 segundos.',
       'popup.analiseProfunda': 'Análise profunda (mais lenta)',
+      'popup.manterAtividades': 'Manter atividades ao fechar o popup',
+      'popup.ajudaManter': 'Desmarcada, fechar o popup interrompe a exportação e o carregamento de mensagens.',
+      'app.atividadeInterrompida': 'Atividade interrompida porque o popup foi fechado.',
       'popup.pularDuplicados': 'Pular arquivos duplicados',
       'popup.ajudaDuplicados': 'Mantém somente a primeira ocorrência de cada mídia, por conversa.',
       'popup.tamanhoMinimo': 'Tamanho mínimo (KB)',
@@ -249,6 +251,9 @@
       'popup.legendaSeguinte': 'Caption from the next message',
       'popup.ajudaSeguinte': 'Only the text right after the media item, from the same sender, within 15 seconds.',
       'popup.analiseProfunda': 'Deep scan (slower)',
+      'popup.manterAtividades': 'Keep running after closing the popup',
+      'popup.ajudaManter': 'When unchecked, closing the popup stops the export and message loading.',
+      'app.atividadeInterrompida': 'Activity stopped because the popup was closed.',
       'popup.pularDuplicados': 'Skip duplicate files',
       'popup.ajudaDuplicados': 'Keeps only the first occurrence of each media item, per chat.',
       'popup.tamanhoMinimo': 'Minimum size (KB)',

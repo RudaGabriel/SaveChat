@@ -1,6 +1,6 @@
 // WhatSave — popup.js
-// Versão 1.6.2 (2026-12-01): nome da conversa ao lado do título das estatísticas (com o nome
-// completo no title); versão do app (APP_VERSION) 1.6.2.
+// Versão 1.6.3 (2026-12-01): opção "Manter atividades"; conexão aberta com o content.js, que
+// avisa a página quando o popup fecha; versão do app (APP_VERSION) 1.6.3.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -130,6 +130,7 @@ const prefSelectors = {
   minKb: '#minKb',
   maxMb: '#maxMb',
   deepScan: '#deepScan',
+  manterAtividades: '#keepRunning',
   concurrency: '#concurrency'
 };
 
@@ -189,6 +190,13 @@ function syncDateFormatVisibility() {
 }
 
 D('#useDate')?.addEventListener('change', syncDateFormatVisibility);
+// A escolha de "Manter atividades" vale também para a atividade que já está rodando.
+D('#keepRunning')?.addEventListener('change', () => {
+  sendToPage({
+    __from: 'wamd:inpage', type: 'popup:cmd', cmd: 'manterAtividades',
+    payload: { valor: !!D('#keepRunning')?.checked, idioma: IDIOMA }
+  }).catch(() => {});
+});
 D('#dateFormat')?.addEventListener('change', syncDateFormatVisibility);
 
 // Ordem: textos e opções primeiro, depois as preferências salvas.
@@ -309,7 +317,7 @@ async function injectFile(tabId, file) {
 }
 
 // Precisa ser igual a APP_VERSION em inpage/app.js.
-const APP_VERSION = '1.6.2';
+const APP_VERSION = '1.6.3';
 
 function waitForTabComplete(tabId, timeoutMs = 20000) {
   const deadline = Date.now() + timeoutMs;
@@ -393,6 +401,23 @@ async function ensureContentScript(tabId) {
   }
 }
 
+// Conexão aberta com o content.js enquanto o popup estiver aberto. Quando o popup fecha, a
+// conexão cai e a página interrompe as atividades iniciadas por ele (a menos que "Manter
+// atividades" esteja marcado).
+let conexaoComPagina = null;
+function conectarAoContent(tabId) {
+  if (conexaoComPagina || typeof chrome.tabs?.connect !== 'function') return;
+  try {
+    conexaoComPagina = chrome.tabs.connect(tabId, { name: 'wamd-popup' });
+    conexaoComPagina.onDisconnect.addListener(() => {
+      if (chrome.runtime.lastError) { /* aba recarregada ou fechada: reconecta no próximo envio */ }
+      conexaoComPagina = null;
+    });
+  } catch (_) {
+    conexaoComPagina = null;
+  }
+}
+
 async function sendToPage(message) {
   const tab = await getActiveTab();
   await ensureInjected(tab.id);
@@ -402,6 +427,7 @@ async function sendToPage(message) {
     log(T('log.semComunicacao'));
     return false;
   }
+  conectarAoContent(tab.id);
 
   try {
     await chrome.tabs.sendMessage(tab.id, { __to: 'wamd:content', payload: message });
@@ -609,7 +635,7 @@ loadMoreBtn?.addEventListener('click', async () => {
         __from: 'wamd:inpage',
         type: 'popup:cmd',
         cmd: 'loadMore',
-        payload: { selectedChatId, idioma: IDIOMA }
+        payload: { selectedChatId, idioma: IDIOMA, manterAtividades: !!D('#keepRunning')?.checked }
       });
       if (!enviado) {
         cancelarResposta('loadMore', T('log.semComunicacao'));
@@ -756,7 +782,7 @@ D('#start').addEventListener('click', async () => {
       __from: 'wamd:inpage',
       type: 'popup:cmd',
       cmd: 'download',
-      payload: { chatIds, types, dateFrom, dateTo, naming, pack, idioma: IDIOMA }
+      payload: { chatIds, types, dateFrom, dateTo, naming, pack, idioma: IDIOMA, manterAtividades: !!D('#keepRunning')?.checked }
     });
     if (!enviado) {
       cancelarResposta('download', T('log.semComunicacao'));

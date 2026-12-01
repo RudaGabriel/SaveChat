@@ -1,5 +1,6 @@
 // WhatSave — content.js
-// Versão 1.4.0 (2026-11-13): textos e comentários em português do Brasil.
+// Versão 1.6.3 (2026-12-01): avisa a página quando o popup é fechado (fim da conexão aberta
+// pelo popup), para que as atividades iniciadas por ele sejam interrompidas.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -53,6 +54,15 @@
     try {
       chrome.runtime.sendMessage({ __from: 'wamd:content', payload: data });
     } catch {}
+  });
+
+  // Conexão aberta pelo popup enquanto ele estiver aberto. Quando o popup fecha, a conexão
+  // cai e a página é avisada, para interromper as atividades iniciadas por ele.
+  chrome.runtime.onConnect.addListener((porta) => {
+    if (!porta || porta.name !== 'wamd-popup') return;
+    porta.onDisconnect.addListener(() => {
+      try { window.postMessage({ __from: 'wamd:content', type: 'popup:fechado' }, '*'); } catch {}
+    });
   });
 
   // Popup -> página.

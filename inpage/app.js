@@ -1,5 +1,6 @@
 // WhatSave — inpage/app.js
-// Versão 1.6.2 (2026-12-01): versão do app (APP_VERSION) 1.6.2, igual à do popup.
+// Versão 1.6.3 (2026-12-01): atividades iniciadas pelo popup (exportação e "Carregar mais
+// mensagens") param quando o popup é fechado, a menos que "Manter atividades" esteja marcado.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -11,7 +12,7 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.6.2';
+  const APP_VERSION = '1.6.3';
 
   // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
   // comando; sem ele, o idioma é o do próprio navegador.
@@ -564,7 +565,7 @@
     const inicio = Date.now();
     let cresceu = false;
     for (const chamar of variantes) {
-      for (let i = 0; i < 5 && Date.now() - inicio < 15000; i++) {
+      for (let i = 0; i < 5 && Date.now() - inicio < 15000 && !interromperAtividades; i++) {
         const antes = contar();
         let retorno;
         try {
@@ -617,7 +618,7 @@
     let alturaAnterior = lista.scrollHeight;
     let semCrescer = 0;
     let cresceu = false;
-    while (Date.now() - inicio < limiteMs && semCrescer < 3) {
+    while (Date.now() - inicio < limiteMs && semCrescer < 3 && !interromperAtividades) {
       if (!document.contains(lista)) break; // A conversa foi trocada ou fechada.
       lista.scrollTop = 0;
       await esperar(1200);
@@ -699,6 +700,7 @@
 
   async function loadMoreMessages(chatId) {
     await ensureReady();
+    carregandoMais = true;
     try {
       // A conversa precisa estar aberta para a rolagem e para o botão.
       try {
@@ -717,14 +719,14 @@
       const antes = medirMensagensCarregadas(chatId);
       let metodo = '';
 
-      if (chat && await carregarPorApi(chat, contar)) metodo = 'api';
+      if (chat && !interromperAtividades && await carregarPorApi(chat, contar)) metodo = 'api';
 
-      if (!metodo) {
+      if (!metodo && !interromperAtividades) {
         const lista = localizarListaMensagens();
         if (lista && await carregarPorRolagem(lista)) metodo = 'rolagem';
       }
 
-      if (!metodo) {
+      if (!metodo && !interromperAtividades) {
         const botao = localizarBotaoMensagensAntigas();
         if (botao && document.contains(botao)) {
           botao.click();
@@ -749,6 +751,8 @@
     } catch (e) {
       log(T('app.erroCarregarMais', { erro: e?.message || e }));
       return { ok: false, error: String(e?.message || e) };
+    } finally {
+      carregandoMais = false;
     }
   }
 
@@ -1615,7 +1619,7 @@
     // IMPORTANTE: todo o contexto lido é mantido. As mensagens não são filtradas
     // durante a paginação, porque o texto logo após uma mídia pode ser a sua
     // legenda, inclusive quando cai no lote seguinte.
-    while (batchNo < maxBatches) {
+    while (batchNo < maxBatches && !interromperAtividades) {
       batchNo++;
 
       const anchorSerPrev = typeof anchorId === 'string' ? anchorId : (anchorId?._serialized || '');
@@ -2042,12 +2046,31 @@
   // baixar vários arquivos", que só vale para downloads iniciados pela página.
   let downloadSeq = 0;
   let downloadInProgress = false;
+
+  // Interrupção ao fechar o popup: o content.js avisa a página quando a conexão com o popup
+  // cai. Atividades iniciadas pelo popup (exportação e "Carregar mais mensagens") param, a
+  // menos que "Manter atividades" esteja marcado. Exportações iniciadas pelo console da
+  // página não são afetadas.
+  let manterAtividades = false;
+  let atividadeDoPopup = false;
+  let carregandoMais = false;
+  let interromperAtividades = false;
+
+  window.addEventListener('message', (ev) => {
+    if (ev.source && ev.source !== window) return;
+    const data = ev.data;
+    if (!data || data.__from !== 'wamd:content' || data.type !== 'popup:fechado') return;
+    if (!atividadeDoPopup || manterAtividades || interromperAtividades) return;
+    if (!downloadInProgress && !carregandoMais) return;
+    interromperAtividades = true;
+    log(T('app.atividadeInterrompida'));
+  });
   const pendingDownloads = new Map();
 
   // Exportação única, usada pelo popup (pela página) e pelo console da página. A guarda
   // impede duas execuções sobre as mesmas mídias, que dobrariam a carga nos servidores
   // do WhatsApp e poderiam estourar o tempo limite de vídeos grandes.
-  async function executarExportacao(payload) {
+  async function executarExportacao(payload, { pelaPopup = false } = {}) {
     const { chatIds, selectedChatId, types, dateFrom, dateTo, naming, pack } = payload || {};
     const ids = Array.isArray(chatIds) ? chatIds.filter(Boolean) : (selectedChatId ? [selectedChatId] : []);
     // A guarda vem antes da validação: uma chamada sem conversas, feita durante outra
@@ -2055,21 +2078,29 @@
     if (downloadInProgress) return { ok: false, error: T('app.exportacaoEmAndamento'), ocupado: true };
     if (!ids.length) return { ok: false, error: T('app.semConversaSelecionada') };
     downloadInProgress = true;
+    interromperAtividades = false;
+    atividadeDoPopup = pelaPopup;
+    if (pelaPopup) manterAtividades = payload?.manterAtividades === true;
     try {
       const chats = await listChats();
       const map = new Map(chats.map(c => [c.id, c.name]));
       const { from, to } = intervaloDatas(dateFrom, dateTo);
       let totalCount = 0;
       for (let i = 0; i < ids.length; i++) {
+        if (interromperAtividades) break;
         const chatId = ids[i];
         const chatName = map.get(chatId) || chatId;
         if (ids.length > 1) log(T('app.conversaDe', { i: i + 1, n: ids.length, nome: chatName }));
         const res = await downloadMessages({ chatId, chatsFriendlyMap: map, types, from, to, naming, pack });
         totalCount += res?.count || 0;
       }
+      if (interromperAtividades) {
+        return { ok: false, error: T('app.atividadeInterrompida'), interrompida: true, data: { count: totalCount, chats: ids.length } };
+      }
       return { ok: true, data: { count: totalCount, chats: ids.length } };
     } finally {
       downloadInProgress = false;
+      atividadeDoPopup = false;
     }
   }
 
@@ -2294,6 +2325,7 @@
 
     async function runNext() {
       for (;;) {
+        if (interromperAtividades) return;
         const i = cursor++;
         if (i >= items.length) return;
         results[i] = await worker(items[i], i);
@@ -2422,9 +2454,10 @@
 
     const trabalhador = async () => {
       for (;;) {
-        while (proximoBuscar < lista.length && proximoBuscar - proximoConsumir >= janela) {
+        while (!interromperAtividades && proximoBuscar < lista.length && proximoBuscar - proximoConsumir >= janela) {
           await aguardar();
         }
+        if (interromperAtividades) { avisar(); return; }
         const i = proximoBuscar++;
         if (i >= lista.length) return;
         let resultado = null;
@@ -2437,6 +2470,7 @@
 
     const consumidor = async () => {
       while (proximoConsumir < lista.length) {
+        if (interromperAtividades) { avisar(); break; }
         if (!prontos.has(proximoConsumir)) { await aguardar(); continue; }
         const resultado = prontos.get(proximoConsumir);
         prontos.delete(proximoConsumir);
@@ -2447,10 +2481,23 @@
       }
     };
 
-    await Promise.all([
-      consumidor(),
-      ...Array.from({ length: Math.min(concorrencia, lista.length) }, trabalhador)
-    ]);
+    // Enquanto o processamento roda, uma interrupção acorda quem está esperando, para que
+    // ninguém fique parado à espera de um item que não virá.
+    let vigiando = true;
+    const vigiar = () => {
+      if (!vigiando) return;
+      if (interromperAtividades) avisar();
+      setTimeout(vigiar, 250);
+    };
+    vigiar();
+    try {
+      await Promise.all([
+        consumidor(),
+        ...Array.from({ length: Math.min(concorrencia, lista.length) }, trabalhador)
+      ]);
+    } finally {
+      vigiando = false;
+    }
   }
 
   async function downloadMessages({ chatId, chatsFriendlyMap, types, from, to, naming, pack }) {
@@ -2496,6 +2543,7 @@
     const reportProgress = () => busSend('wa:progress', { done: processed, total, saved });
 
     async function prepareEntry(m, i) {
+      if (interromperAtividades) return null;
       const index = i + 1;
       const exportKind = safeRead(m, '__wamdExportKind') || (isLinkMessage(m) ? 'link' : 'media');
       const kind = (m.type || m.mediaType || '').toLowerCase();
@@ -2641,6 +2689,8 @@
         registrarLinha(entry);
         bytesParte += tamanho;
       }, concurrency, log);
+      // Interrompida: a parte em montagem e o índice não são salvos.
+      if (interromperAtividades) return { count: itensNoZip, zip: true, interrompida: true };
       if (pack?.indexCsv && linhasIndice.length) {
         parte.push({ name: `${chatFolder}_indice.csv`, bytes: strToUtf8Bytes(montarIndiceCsv(linhasIndice, T, idioma)), ts: 0, ehIndice: true });
       }
@@ -2674,7 +2724,7 @@
       }, concurrency);
     }
 
-    if (pack?.indexCsv && !pack?.saveAsZip && linhasIndice.length) {
+    if (pack?.indexCsv && !pack?.saveAsZip && linhasIndice.length && !interromperAtividades) {
       const nomeIndice = `${chatFolder}_indice.csv`;
       const csv = strToUtf8Bytes(montarIndiceCsv(linhasIndice, T, idioma));
       const ack = await postDownload({
@@ -2722,15 +2772,32 @@
           window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: T('app.semConversaInformada') }, '*');
           return;
         }
-        const result = await loadMoreMessages(selectedChatId);
+        if (!downloadInProgress) {
+          atividadeDoPopup = true;
+          interromperAtividades = false;
+          manterAtividades = payload?.manterAtividades === true;
+        }
+        let result;
+        try {
+          result = await loadMoreMessages(selectedChatId);
+        } finally {
+          if (!downloadInProgress) atividadeDoPopup = false;
+        }
+        if (interromperAtividades && !downloadInProgress) result = { ...result, fim: true, interrompida: true };
         window.postMessage({ __from: 'wamd:inpage', type: 'inpage:resp', cmd, payload: result }, '*');
+        return;
+      }
+
+      // "Manter atividades" foi marcado ou desmarcado no popup durante uma atividade.
+      if (cmd === 'manterAtividades') {
+        manterAtividades = payload?.valor === true;
         return;
       }
 
       if (cmd === 'download') {
         // Confirma ao popup que o comando chegou (sem isso, a barra de progresso é fechada).
         window.postMessage({ __from: 'wamd:inpage', type: 'inpage:ack', cmd }, '*');
-        const resultado = await executarExportacao(payload);
+        const resultado = await executarExportacao(payload, { pelaPopup: true });
         if (resultado.ok) {
           window.postMessage({ __from: 'wamd:inpage', type: 'inpage:resp', cmd, payload: resultado.data }, '*');
         } else {
@@ -2789,6 +2856,7 @@
       LIMITE_PONTE_BYTES, LIMITE_PARTE_ZIP_BYTES, LIMITE_ITENS_ZIP, PASTA_DOWNLOADS,
       tamanhoDeclarado, dentroDoTamanho, impressaoDoArquivo, pastaDaData, dataDoIndice,
       bytesUtf8, cortarPorBytes, limitarNomeArquivo, nomeDaConversa, itensDeMidia,
+      definirInterrupcao: (valor) => { interromperAtividades = valor === true; },
       escaparCampoCsv, montarIndiceCsv, rotuloTipo, definirIdioma, getIdioma: () => idioma,
       fetchMediaMessages, aguardarConversaCarregada, getChatStats
     });

@@ -1,8 +1,7 @@
 <!doctype html>
 <!--
   WhatSave — popup.html
-  Versão 1.6.2 (2026-12-01): nome da conversa ao lado do título das estatísticas,
-  apagado e com reticências quando não cabe.
+  Versão 1.6.3 (2026-12-01): opção "Manter atividades ao fechar o popup".
   Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
   Histórico completo das versões: CHANGELOG.md no repositório.
 -->
@@ -151,6 +150,9 @@
         <p class="option-help" data-i18n="popup.ajudaIndice">Lista número, arquivo, tipo, data, legenda e tamanho. Abre no Excel.</p>
 
         <label class="check"><input type="checkbox" id="deepScan"> <span data-i18n="popup.analiseProfunda">Análise profunda (mais lenta)</span></label>
+
+        <label class="check"><input type="checkbox" id="keepRunning"> <span data-i18n="popup.manterAtividades">Manter atividades ao fechar o popup</span></label>
+        <p class="option-help" data-i18n="popup.ajudaManter">Desmarcada, fechar o popup interrompe a exportação e o carregamento de mensagens.</p>
       </div>
 
       <div class="field" style="margin-top:12px;">

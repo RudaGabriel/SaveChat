@@ -1,6 +1,6 @@
 // WhatSave — testes/opcoes.test.js
-// Versão 1.6.0 (2026-12-01): índice CSV, pastas por data, filtros de tamanho e de
-// duplicados, e formatação conforme o idioma.
+// Versão 1.6.3 (2026-12-01): interrupção ao fechar o popup (processamento, exportação pelo popup,
+// "Manter atividades" e exportação pelo console).
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
@@ -337,4 +337,65 @@ test('com uma exportação em andamento, uma chamada sem conversas é recusada c
   assert.equal(segunda.ocupado, true, 'a guarda vem antes da validação');
   liberar();
   await primeira;
+});
+
+// --- Interrupção ao fechar o popup ("Manter atividades") ---------------------------
+
+test('processarEmOrdem para quando a atividade é interrompida, sem travar', async () => {
+  const app = carregarApp();
+  const consumidos = [];
+  await app.interno.processarEmOrdem(
+    Array.from({ length: 20 }, (_, i) => i),
+    async (x) => x,
+    async (x) => { consumidos.push(x); if (consumidos.length === 3) app.interno.definirInterrupcao(true); },
+    2
+  );
+  assert.ok(consumidos.length <= 4, `consumiu ${consumidos.length} itens depois da interrupção`);
+  app.interno.definirInterrupcao(false);
+});
+
+async function exportarEFecharPopup({ manter }) {
+  const app = carregarApp();
+  let liberar = () => {};
+  app.janela.WPP = {
+    chat: {
+      list: () => new Promise((resolver) => { liberar = () => resolver([]); }),
+      getMessages: async () => []
+    }
+  };
+  const enviar = (dados) => { for (const f of app.janela.__ouvintesMensagem) f({ data: dados }); };
+  enviar({ __from: 'wamd:inpage', type: 'popup:cmd', cmd: 'download', payload: { chatIds: ['A@c.us', 'B@c.us'], manterAtividades: manter } });
+  await new Promise((r) => setTimeout(r, 20));
+  enviar({ __from: 'wamd:content', type: 'popup:fechado' });
+  liberar();
+  await new Promise((r) => setTimeout(r, 60));
+  return app.mensagens.find((m) => m.cmd === 'download' && (m.type === 'inpage:resp' || m.type === 'inpage:error'));
+}
+
+test('fechar o popup interrompe a exportação iniciada por ele', async () => {
+  const fim = await exportarEFecharPopup({ manter: false });
+  assert.equal(fim?.type, 'inpage:error');
+  assert.equal(fim.error, tPt('app.atividadeInterrompida'));
+});
+
+test('com "Manter atividades", a exportação continua depois de fechar o popup', async () => {
+  const fim = await exportarEFecharPopup({ manter: true });
+  assert.equal(fim?.type, 'inpage:resp', 'a exportação termina normalmente');
+});
+
+test('fechar o popup não interrompe uma exportação iniciada pelo console', async () => {
+  const app = carregarApp();
+  let liberar = () => {};
+  app.janela.WPP = {
+    chat: {
+      list: () => new Promise((resolver) => { liberar = () => resolver([]); }),
+      getMessages: async () => []
+    }
+  };
+  const pendente = app.janela.__WAMD_DIRECT_CMD('download', { chatIds: ['A@c.us'] });
+  await new Promise((r) => setTimeout(r, 20));
+  for (const f of app.janela.__ouvintesMensagem) f({ data: { __from: 'wamd:content', type: 'popup:fechado' } });
+  liberar();
+  const resultado = await pendente;
+  assert.equal(resultado.ok, true);
 });
