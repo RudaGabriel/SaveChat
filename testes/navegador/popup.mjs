@@ -1,6 +1,6 @@
 // WhatSave — testes/navegador/popup.mjs
-// Versão 1.6.2 (2026-12-01): confere o nome da conversa ao lado do título das estatísticas,
-// apagado e com reticências em nomes longos.
+// Versão 1.6.3 (2026-12-01): confere a conexão com o content script, a opção "Manter atividades"
+// e as barras de rolagem estilizadas.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -75,6 +75,7 @@ const TEXTOS = {
     tamanhoNaoNumerico: 'Informe apenas números nos limites de tamanho.',
     semRespostaExportacao: 'A página não confirmou o início da exportação. Recarregue o WhatsApp Web e tente novamente.',
     exportacaoConfirmadaDepois: 'A página confirmou a exportação depois do prazo. A barra de progresso foi reaberta.',
+    manterAtividades: 'Manter atividades ao fechar o popup',
     selecionarVisiveis: 'Selecionar visíveis',
     carregarMais: 'Carregar mais mensagens'
   },
@@ -96,6 +97,7 @@ const TEXTOS = {
     tamanhoNaoNumerico: 'Enter only numbers in the size limits.',
     semRespostaExportacao: 'The page did not confirm the start of the export. Reload WhatsApp Web and try again.',
     exportacaoConfirmadaDepois: 'The page confirmed the export after the deadline. The progress bar was reopened.',
+    manterAtividades: 'Keep running after closing the popup',
     selecionarVisiveis: 'Select visible',
     carregarMais: 'Load more messages'
   }
@@ -252,6 +254,14 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   assert.equal(await contaLog(T.tamanhoNaoNumerico), 1, `${nome}: texto não numérico avisado`);
   await pagina.fill('#maxMb', '');
 
+  // Barras de rolagem estilizadas (finas e no tema), e não as nativas.
+  const rolagem = await pagina.$eval('#log', (el) => {
+    const css = getComputedStyle(el);
+    return { largura: css.scrollbarWidth, cor: css.scrollbarColor };
+  });
+  assert.equal(rolagem.largura, 'thin', `${nome}: barra de rolagem fina`);
+  assert.notEqual(rolagem.cor, 'auto', `${nome}: barra de rolagem com a cor do tema`);
+
   // Sem texto acentuado na interface em inglês (texto visível da página).
   if (idioma === 'en-US') {
     const visivel = await pagina.evaluate(() => document.body.innerText);
@@ -315,7 +325,17 @@ async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   await pagina.waitForTimeout(300);
   await entregar(pagina, { type: 'inpage:resp', cmd: 'listChats', payload: CONVERSAS });
   // Com uma aba do WhatsApp Web ativa, o envio ao content script é feito normalmente.
-  await pagina.evaluate(() => { window.chrome.tabs.query = async () => [{ id: 1, url: 'https://web.whatsapp.com/' }]; });
+  await pagina.evaluate(() => {
+    window.chrome.tabs.query = async () => [{ id: 1, url: 'https://web.whatsapp.com/' }];
+    // Registra as conexões abertas e as mensagens enviadas ao content script.
+    window.__conexoes = [];
+    window.__enviados = [];
+    window.chrome.tabs.connect = (_id, opcoes) => {
+      window.__conexoes.push(opcoes?.name);
+      return { onDisconnect: { addListener() {} }, disconnect() {} };
+    };
+    window.chrome.tabs.sendMessage = async (_id, msg) => { window.__enviados.push(msg?.payload); return { ok: true }; };
+  });
   await pagina.click('#selectAll');
   const contaAviso = async () => (await pagina.textContent('#log')).split(T.semRespostaExportacao).length - 1;
 
@@ -325,6 +345,20 @@ async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   await pagina.waitForTimeout(5600);
   assert.equal(await pagina.isVisible('#progressWrap'), true, `${nome}: barra aberta com a confirmação`);
   assert.equal(await contaAviso(), 0, `${nome}: sem aviso quando há confirmação`);
+
+  // Conexão aberta com o content script (ela cai quando o popup fecha) e a escolha de
+  // "Manter atividades" no comando de exportação.
+  const envio = await pagina.evaluate(() => ({
+    conexoes: window.__conexoes,
+    manter: window.__enviados.find((m) => m?.cmd === 'download')?.payload?.manterAtividades
+  }));
+  assert.deepEqual(envio.conexoes, ['wamd-popup'], `${nome}: uma conexão com o content script`);
+  assert.equal(envio.manter, false, `${nome}: manter atividades desmarcado por padrão`);
+  await pagina.check('#keepRunning');
+  await pagina.waitForTimeout(100);
+  const aviso = await pagina.evaluate(() => window.__enviados.find((m) => m?.cmd === 'manterAtividades')?.payload?.valor);
+  assert.equal(aviso, true, `${nome}: a página é avisada quando a opção muda`);
+  assert.equal((await pagina.textContent('label:has(#keepRunning)')).trim(), T.manterAtividades, `${nome}: rótulo de manter atividades`);
 
   // 2) Sem confirmação: a barra fecha depois de 5 s e o aviso aparece uma vez.
   await pagina.click('#start');

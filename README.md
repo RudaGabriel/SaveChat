@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-1.6.2-e8a33d" alt="Versão 1.6.2" />
-  <img src="https://img.shields.io/badge/testes-137%20aprovados-2ea043" alt="137 testes aprovados" />
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.6.3-e8a33d" alt="Versão 1.6.3" />
+  <img src="https://img.shields.io/badge/testes-141%20aprovados-2ea043" alt="141 testes aprovados" />
   <img src="https://github.com/RudaGabriel/WhatSave/actions/workflows/release.yml/badge.svg" alt="Releases" />
   <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT" />
   <br />
@@ -121,6 +121,8 @@ a partir do popup real.
   abre a conversa no WhatsApp Web, como você faria manualmente, e isso pode marcar as
   mensagens dela como lidas. A exportação e as estatísticas esperam até 3 segundos o
   WhatsApp Web carregar a conversa e só a abrem se ela continuar sem carregar.
+- **Você no controle.** Fechar o popup interrompe a exportação e o carregamento de mensagens,
+  a menos que a opção **Manter atividades ao fechar o popup** esteja marcada.
 - **Código aberto.** Todo o código pode ser auditado neste repositório; as bibliotecas de
   terceiros são os arquivos oficiais publicados, sem alterações.
 
@@ -233,6 +235,7 @@ de abrir antes de buscar, para que o primeiro clique já traga mensagens.
 | Criar um índice CSV para cada conversa | Gera uma planilha com número, arquivo, tipo, data, legenda e tamanho. |
 | Análise profunda | Lê mais mensagens antigas (mais lento). |
 | Downloads simultâneos | Quantos arquivos são buscados ao mesmo tempo: 2, 4, 6 ou 8. |
+| Manter atividades ao fechar o popup | Desmarcada (padrão), fechar o popup interrompe a exportação e o **Carregar mais mensagens**. Marcada, elas continuam com o popup fechado. Vale também para a atividade em andamento. |
 
 As escolhas ficam salvas e voltam na próxima vez que o popup for aberto.
 
@@ -322,6 +325,9 @@ commits e os pull requests do repositório permanecem em português.
   5 segundos após a entrega do comando, a barra de progresso fecha com um aviso; se a
   confirmação chegar depois, a barra volta a aparecer.
 - Somente uma exportação roda por vez. Um segundo pedido recebe a resposta `ocupado: true`.
+- Enquanto está aberto, o popup mantém uma conexão com o `content.js`. Quando o popup fecha, a conexão
+  cai, o `content.js` avisa a página e ela interrompe as atividades iniciadas pelo popup, a menos que
+  **Manter atividades ao fechar o popup** esteja marcado. Exportações iniciadas pelo console não são afetadas.
 
 ### Comandos internos (popup → página)
 
@@ -401,14 +407,14 @@ Instala as ferramentas de desenvolvimento nas versões exatas do `package-lock.j
 npm run qualidade
 ```
 
-Executa a verificação completa exigida antes de cada entrega: ESLint, os 137 testes
+Executa a verificação completa exigida antes de cada entrega: ESLint, os 141 testes
 automatizados, os testes de navegador e a validação do pacote do Firefox.
 
 ```bash
 npm test
 ```
 
-Verifica a sintaxe dos scripts e executa os 137 testes automatizados: textos nos dois
+Verifica a sintaxe dos scripts e executa os 141 testes automatizados: textos nos dois
 idiomas, legendas, links, nomes de arquivo, datas, ordem, ZIP, índice CSV, filtros,
 pacotes, releases, ícones, carregamento de mensagens antigas e consistência do projeto.
 
@@ -467,6 +473,7 @@ arquivo e ciclo de verificação) estão em [CLAUDE.md](CLAUDE.md).
 | "Exportação em andamento. Aguarde." | Já há uma exportação em curso. Espere a barra de progresso terminar. |
 | "A página não confirmou o início da exportação." | Recarregue o WhatsApp Web e tente novamente. Se continuar, reinstale a extensão pelo pacote mais recente. |
 | Não aparece a release nova | Confira a aba **Actions**: o workflow "Releases" precisa ter terminado com sucesso. |
+| A exportação parou ao fechar o popup | É o comportamento padrão. Para continuar com o popup fechado, marque **Manter atividades ao fechar o popup** antes de exportar (ou durante a exportação). |
 | Exportação lenta | Ajuste **Downloads simultâneos** conforme a conexão; vídeos grandes levam mais tempo. |
 
 ## Limitações conhecidas
