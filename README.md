@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-1.6.3-e8a33d" alt="Versão 1.6.3" />
-  <img src="https://img.shields.io/badge/testes-141%20aprovados-2ea043" alt="141 testes aprovados" />
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.6.4-e8a33d" alt="Versão 1.6.4" />
+  <img src="https://img.shields.io/badge/testes-144%20aprovados-2ea043" alt="144 testes aprovados" />
   <img src="https://github.com/RudaGabriel/WhatSave/actions/workflows/release.yml/badge.svg" alt="Releases" />
   <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT" />
   <br />
@@ -119,8 +119,8 @@ a partir do popup real.
   Ela lê apenas o que o WhatsApp Web já carregou na sua própria sessão.
 - **Abertura de conversas.** Para buscar o histórico antigo, o **Carregar mais mensagens**
   abre a conversa no WhatsApp Web, como você faria manualmente, e isso pode marcar as
-  mensagens dela como lidas. A exportação e as estatísticas esperam até 3 segundos o
-  WhatsApp Web carregar a conversa e só a abrem se ela continuar sem carregar.
+  mensagens dela como lidas. A exportação e as estatísticas fazem antes uma checagem rápida
+  (menos de 1 segundo) e só abrem a conversa se o WhatsApp Web ainda não a tiver carregado.
 - **Você no controle.** Fechar o popup interrompe a exportação e o carregamento de mensagens,
   a menos que a opção **Manter atividades ao fechar o popup** esteja marcada.
 - **Código aberto.** Todo o código pode ser auditado neste repositório; as bibliotecas de
@@ -215,7 +215,8 @@ mais antigas:
 
 Quando o WhatsApp precisa pedir o histórico ao celular, a extensão faz o pedido; o
 celular deve estar ligado e conectado à internet. A extensão espera a conversa terminar
-de abrir antes de buscar, para que o primeiro clique já traga mensagens.
+de abrir antes de buscar, para que o primeiro clique já traga mensagens; se a conversa já
+estiver aberta na tela, a busca começa na hora.
 
 ## Opções de exportação
 
@@ -407,14 +408,14 @@ Instala as ferramentas de desenvolvimento nas versões exatas do `package-lock.j
 npm run qualidade
 ```
 
-Executa a verificação completa exigida antes de cada entrega: ESLint, os 141 testes
+Executa a verificação completa exigida antes de cada entrega: ESLint, os 144 testes
 automatizados, os testes de navegador e a validação do pacote do Firefox.
 
 ```bash
 npm test
 ```
 
-Verifica a sintaxe dos scripts e executa os 141 testes automatizados: textos nos dois
+Verifica a sintaxe dos scripts e executa os 144 testes automatizados: textos nos dois
 idiomas, legendas, links, nomes de arquivo, datas, ordem, ZIP, índice CSV, filtros,
 pacotes, releases, ícones, carregamento de mensagens antigas e consistência do projeto.
 
