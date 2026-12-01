@@ -1,5 +1,6 @@
 // WhatSave — testes/navegador/carregar-mais.mjs
-// Versão 1.6.1 (2026-12-01): cenário de primeiro clique, com a conversa ainda abrindo.
+// Versão 1.6.4 (2026-12-01): mede o tempo de cada cenário; conversa já aberta (sem nova abertura)
+// e ids em outro formato (@lid), em que a espera não pode ir até o limite.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -39,7 +40,7 @@ const PAGINA = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><s
 </body></html>`;
 
 // Prepara a página: lista lateral longa, mensagens iniciais e contadores.
-function prepararPagina({ conversa, modo, abreDevagar = false }) {
+function prepararPagina({ conversa, modo, abreDevagar = false, jaAberta = false, idLid = false }) {
   const lateral = document.getElementById('pane-side');
   for (let i = 0; i < 200; i++) lateral.appendChild(Object.assign(document.createElement('div'), { textContent: `Conversa ${i}` }));
   lateral.scrollTop = 500;
@@ -55,7 +56,8 @@ function prepararPagina({ conversa, modo, abreDevagar = false }) {
   let seq = 0;
   const novaLinha = () => {
     const d = document.createElement('div');
-    d.setAttribute('data-id', `false_${conversa}_ID${++seq}`);
+    // Com idLid, as linhas usam outro formato de id da mesma conversa, como no WhatsApp Web atual.
+    d.setAttribute('data-id', `false_${idLid ? '123456789@lid' : conversa}_ID${++seq}`);
     d.textContent = `Mensagem ${seq}`;
     return d;
   };
@@ -96,13 +98,15 @@ function prepararPagina({ conversa, modo, abreDevagar = false }) {
   }
 
   const chat = { id: conversa, msgs: { get models() { return modelos; } } };
+  window.__aberturas = 0;
   const abrir = async () => {
+    window.__aberturas++;
     if (aberta) return;
     aberta = true;
     setTimeout(desenharIniciais, 1500);
   };
   window.WPP = {
-    chat: { list: async () => [], getMessages: async () => [], openChatBottom: abrir, openChatAt: abrir },
+    chat: { list: async () => [], getMessages: async () => [], openChatBottom: abrir, openChatAt: abrir, ...(jaAberta ? { getActiveChat: () => chat } : {}) },
     whatsapp: { ChatStore: { get: (id) => (id === conversa ? chat : undefined) } },
     webpack: {
       search: (predicado) => {
@@ -115,17 +119,20 @@ function prepararPagina({ conversa, modo, abreDevagar = false }) {
   window.__WAMD_MODO_TESTE__ = true;
 }
 
-async function cenario(navegador, modo, abreDevagar = false) {
+async function cenario(navegador, modo, abreDevagar = false, jaAberta = false, idLid = false) {
   const pagina = await navegador.newPage({ viewport: { width: 1000, height: 600 } });
   const erros = [];
   pagina.on('pageerror', e => erros.push(e.message));
   await pagina.setContent(PAGINA);
-  await pagina.evaluate(prepararPagina, { conversa: CONVERSA, modo, abreDevagar });
+  await pagina.evaluate(prepararPagina, { conversa: CONVERSA, modo, abreDevagar, jaAberta, idLid });
   // Dicionário de textos antes do app.js, como o popup faz na injeção real.
   await pagina.addScriptTag({ path: join(raiz, 'inpage', 'i18n.js') });
   await pagina.addScriptTag({ path: join(raiz, 'inpage', 'app.js') });
 
+  const inicio = Date.now();
   const r = await pagina.evaluate((c) => window.__WAMD_INTERNO__.loadMoreMessages(c), CONVERSA);
+  const duracao = Date.now() - inicio;
+  const aberturas = await pagina.evaluate(() => window.__aberturas);
   const estado = await pagina.evaluate(() => ({
     lateral: document.getElementById('pane-side').scrollTop,
     aviso: window.__cliquesAviso,
@@ -143,7 +150,13 @@ async function cenario(navegador, modo, abreDevagar = false) {
   assert.equal(estado.aviso, 0, `${modo}: o aviso de criptografia foi clicado`);
   if (modo === 'rolagem') assert.equal(estado.lista, 'lista', 'painel errado escolhido');
   if (modo === 'celular') assert.equal(estado.celular, 1, 'botão do celular não clicado');
-  console.log(`Carregar mais mensagens aprovado (${modo}${abreDevagar ? ', conversa abrindo no primeiro clique' : ''}): ${r.carregadas} mensagem(ns).`);
+  if (idLid) assert.ok(duracao < 5000, `ids em outro formato: demorou ${duracao} ms (a espera não pode ir até o limite)`);
+  if (jaAberta) {
+    assert.equal(aberturas, 0, 'conversa já aberta não é aberta de novo');
+    assert.ok(duracao < 1500, `conversa já aberta: demorou ${duracao} ms`);
+  }
+  const detalhe = (abreDevagar ? ', conversa abrindo no primeiro clique' : (jaAberta ? ', conversa já aberta' : '')) + (idLid ? ', ids em outro formato' : '');
+  console.log(`Carregar mais mensagens aprovado (${modo}${detalhe}): ${r.carregadas} mensagem(ns) em ${duracao} ms.`);
 }
 
 const navegador = await playwright.chromium.launch();
@@ -151,6 +164,10 @@ try {
   for (const modo of ['api', 'rolagem', 'celular']) await cenario(navegador, modo);
   // Primeiro clique com a conversa ainda fechada: precisa funcionar já na primeira vez.
   await cenario(navegador, 'rolagem', true);
+  // Conversa já aberta na tela: sem nova abertura e sem espera.
+  await cenario(navegador, 'api', false, true);
+  // Primeiro clique com as linhas em outro formato de id (@lid): a espera não pode ir até o limite.
+  await cenario(navegador, 'api', true, false, true);
 } finally {
   await navegador.close();
 }

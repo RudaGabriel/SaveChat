@@ -1,6 +1,8 @@
 // WhatSave — inpage/app.js
-// Versão 1.6.3 (2026-12-01): atividades iniciadas pelo popup (exportação e "Carregar mais
-// mensagens") param quando o popup é fechado, a menos que "Manter atividades" esteja marcado.
+// Versão 1.6.4 (2026-12-01): "Carregar mais mensagens" mais rápido: não reabre a conversa já aberta,
+// reconhece a conversa pronta pelo próprio objeto (independe do formato do id, @c.us ou @lid),
+// mede a cada 200 ms (até 3 s) e segue na rolagem assim que chegam mensagens; a espera antes de
+// exportar é curta (até 0,6 s) e termina na hora quando o armazenamento já tem a conversa.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -12,7 +14,7 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.6.3';
+  const APP_VERSION = '1.6.4';
 
   // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
   // comando; sem ele, o idioma é o do próprio navegador.
@@ -384,14 +386,32 @@
     return rs || m?.chatId || m?.chat?.id?._serialized || m?.chat?.id || '';
   }
 
+  // Diz se o id de conversa de uma mensagem é a conversa pedida. O WhatsApp Web pode
+  // identificar a mesma conversa em formatos diferentes (por exemplo, @c.us e @lid); por
+  // isso, além do texto igual, vale o mesmo número e o mesmo objeto no armazenamento.
+  const usuarioDoId = (id) => String(id || '').split('@')[0];
+  function mesmaConversa(idMensagem, chatId) {
+    if (!idMensagem || idMensagem === chatId) return true;
+    if (usuarioDoId(idMensagem) && usuarioDoId(idMensagem) === usuarioDoId(chatId)) return true;
+    try {
+      const loja = window.WPP?.whatsapp?.ChatStore;
+      const a = loja?.get?.(idMensagem);
+      return !!a && a === loja?.get?.(chatId);
+    } catch (_) {
+      return false;
+    }
+  }
+
   // Espera, sem abrir a conversa, até o wa-js devolver mensagens dela. Abrir a conversa
   // no WhatsApp Web marca as mensagens como lidas; por isso a abertura fica como último
   // recurso, usada só quando as leituras continuam trazendo mensagens de outra conversa.
   // minimoProprio é a fração de mensagens próprias que basta para considerar a conversa
   // carregada: o mesmo critério que a leitura usa para decidir abri-la (40% nas
-  // estatísticas e 20% na busca de mídias). Retorna quando o lote já basta, quando a
-  // conversa não tem mensagens (ou a leitura falha) ou quando o prazo acaba.
-  async function aguardarConversaCarregada(chatId, { limiteMs = 3000, intervaloMs = 500, minimoProprio = 0.4 } = {}) {
+  // estatísticas e 20% na busca de mídias). Retorna logo quando o armazenamento já tem
+  // mensagens da conversa; senão, faz uma checagem curta (0,6 s), porque esperar mais
+  // raramente resolve e só atrasa a abertura.
+  async function aguardarConversaCarregada(chatId, { limiteMs = 600, intervaloMs = 200, minimoProprio = 0.4 } = {}) {
+    if (medirMensagensCarregadas(chatId).quantidade > 0) return;
     const inicio = Date.now();
     for (;;) {
       let lote = null;
@@ -403,7 +423,7 @@
       if (!lote || !lote.length) return;
       const proprias = lote.filter((m) => {
         const c = msgChatSerialized(m);
-        return !c || c === chatId;
+        return mesmaConversa(c, chatId);
       }).length;
       if (proprias >= Math.max(1, Math.ceil(lote.length * minimoProprio))) return;
       if (Date.now() - inicio >= limiteMs) return;
@@ -431,7 +451,7 @@
       if (msgs && msgs.length) {
         const mismatched = msgs.filter(m => {
           const c = msgChatSerialized(m);
-          return c && c !== chatId;
+          return !mesmaConversa(c, chatId);
         });
 
         // Se o wa-js ainda não inicializou esta conversa, pode devolver mensagens de
@@ -450,7 +470,7 @@
 
         msgs = msgs.filter(m => {
           const c = msgChatSerialized(m);
-          return !c || c === chatId;
+          return mesmaConversa(c, chatId);
         });
       }
 
@@ -621,7 +641,9 @@
     while (Date.now() - inicio < limiteMs && semCrescer < 3 && !interromperAtividades) {
       if (!document.contains(lista)) break; // A conversa foi trocada ou fechada.
       lista.scrollTop = 0;
-      await esperar(1200);
+      // Espera até 1,2 s, mas segue assim que o WhatsApp acrescenta mensagens.
+      const limitePasso = Date.now() + 1200;
+      while (Date.now() < limitePasso && lista.scrollHeight <= alturaAnterior + 2) await esperar(150);
       const altura = lista.scrollHeight;
       if (altura > alturaAnterior + 2) {
         alturaAnterior = altura;
@@ -663,12 +685,16 @@
     return false;
   }
 
-  // Id da conversa aberta na tela, quando o wa-js informa (null quando não informa).
-  function conversaAtiva() {
+  // Diz se a conversa pedida é a que está aberta na tela: true, false ou null (quando o
+  // wa-js não informa). Compara o próprio objeto da conversa e, na falta dele, o id.
+  function conversaEstaAtiva(chatId) {
     try {
-      const c = window.WPP?.chat?.getActiveChat?.();
-      const id = c?.id?._serialized || c?.id;
-      return typeof id === 'string' ? id : null;
+      const ativa = window.WPP?.chat?.getActiveChat?.();
+      if (!ativa) return typeof window.WPP?.chat?.getActiveChat === 'function' ? false : null;
+      const modelo = window.WPP?.whatsapp?.ChatStore?.get?.(chatId);
+      if (modelo && ativa === modelo) return true;
+      const id = ativa?.id?._serialized || ativa?.id;
+      return typeof id === 'string' ? mesmaConversa(id, chatId) : null;
     } catch (_) {
       return null;
     }
@@ -677,23 +703,24 @@
   // Logo depois de abrir a conversa, o painel ainda pode mostrar a conversa anterior ou
   // estar vazio, e as estratégias falhariam (era por isso que o primeiro clique em
   // "Carregar mais mensagens" às vezes não trazia nada). Espera a conversa ficar pronta:
-  // ativa, com linhas dela no painel e com a contagem estável por duas medições seguidas.
-  async function aguardarConversaAberta(chatId, contar, limiteMs = 8000) {
+  // ativa (quando o wa-js informa), com o painel de mensagens desenhado e com a contagem
+  // estável por duas medições seguidas. Medições a cada 200 ms, por no máximo 3 s.
+  async function aguardarConversaAberta(chatId, contar, limiteMs = 3000) {
     const inicio = Date.now();
-    const seletor = `#main [data-id*="${String(chatId).replace(/["\\]/g, '')}"]`;
     let anterior = -1;
     let estaveis = 0;
-    while (Date.now() - inicio < limiteMs) {
-      const ativa = conversaAtiva();
-      const pronta = (ativa === null || ativa === chatId) && !!document.querySelector(seletor);
+    while (Date.now() - inicio < limiteMs && !interromperAtividades) {
+      const ativa = conversaEstaAtiva(chatId);
+      const painel = !!document.querySelector('#main [data-id]');
       const n = contar();
+      const pronta = ativa !== false && painel && (ativa === true || n > 0);
       if (pronta && n === anterior) {
         if (++estaveis >= 2) return true;
       } else {
         estaveis = 0;
       }
       anterior = n;
-      await esperar(400);
+      await esperar(200);
     }
     return false;
   }
@@ -702,13 +729,16 @@
     await ensureReady();
     carregandoMais = true;
     try {
-      // A conversa precisa estar aberta para a rolagem e para o botão.
-      try {
-        await window.WPP.chat.openChatBottom(chatId);
-      } catch (_) {
-        try { await window.WPP.chat.openChatAt(chatId); } catch (_) {}
+      // A conversa precisa estar aberta para a rolagem e para o botão. Se ela já é a
+      // conversa aberta na tela, não é aberta de novo nem há espera.
+      if (!(conversaEstaAtiva(chatId) === true && document.querySelector('#main [data-id]'))) {
+        try {
+          await window.WPP.chat.openChatBottom(chatId);
+        } catch (_) {
+          try { await window.WPP.chat.openChatAt(chatId); } catch (_) {}
+        }
+        await aguardarConversaAberta(chatId, () => medirMensagensCarregadas(chatId).quantidade);
       }
-      await aguardarConversaAberta(chatId, () => medirMensagensCarregadas(chatId).quantidade);
 
       const chat = window.WPP?.whatsapp?.ChatStore?.get?.(chatId) || null;
       if (!chat && !document.querySelector('#main')) {
@@ -1642,13 +1672,13 @@
 
       const mismatched = (batch || []).filter(m => {
         const c = msgChatSerialized(m);
-        return c && c !== chatId;
+        return !mesmaConversa(c, chatId);
       });
 
       if (mismatched.length) {
         batch = (batch || []).filter(m => {
           const c = msgChatSerialized(m);
-          return !c || c === chatId;
+          return mesmaConversa(c, chatId);
         });
 
         if (batchNo === 1 && batch.length < Math.max(1, Math.floor(totalRaw * 0.2)) && !didOpenChat) {
@@ -2853,6 +2883,7 @@
       dayRangeToEpochSeconds, intervaloDatas, withinRange,
       processarEmOrdem, runPool, makeZip, makeZipStore, crc32, formatarTamanho,
       ehBotaoMensagensAntigas, localizarListaMensagens, loadMoreMessages, medirMensagensCarregadas, aguardarConversaAberta,
+      mesmaConversa, conversaEstaAtiva,
       LIMITE_PONTE_BYTES, LIMITE_PARTE_ZIP_BYTES, LIMITE_ITENS_ZIP, PASTA_DOWNLOADS,
       tamanhoDeclarado, dentroDoTamanho, impressaoDoArquivo, pastaDaData, dataDoIndice,
       bytesUtf8, cortarPorBytes, limitarNomeArquivo, nomeDaConversa, itensDeMidia,

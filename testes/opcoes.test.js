@@ -1,6 +1,5 @@
 // WhatSave — testes/opcoes.test.js
-// Versão 1.6.3 (2026-12-01): interrupção ao fechar o popup (processamento, exportação pelo popup,
-// "Manter atividades" e exportação pelo console).
+// Versão 1.6.4 (2026-12-01): mesma conversa em formatos de id diferentes e esperas curtas.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
@@ -398,4 +397,38 @@ test('fechar o popup não interrompe uma exportação iniciada pelo console', as
   liberar();
   const resultado = await pendente;
   assert.equal(resultado.ok, true);
+});
+
+// --- Mesma conversa em formatos diferentes e esperas curtas ------------------------
+
+test('a mesma conversa é reconhecida em formatos diferentes de id', () => {
+  const app = carregarApp();
+  const conversa = { id: 'x' };
+  app.janela.WPP = { whatsapp: { ChatStore: { get: (id) => (id === '5500000000001@c.us' || id === '123456789@lid' ? conversa : undefined) } } };
+  assert.equal(app.interno.mesmaConversa('5500000000001@c.us', '5500000000001@c.us'), true);
+  assert.equal(app.interno.mesmaConversa('123456789@lid', '5500000000001@c.us'), true, 'mesmo objeto no armazenamento');
+  assert.equal(app.interno.mesmaConversa('5500000000001@s.whatsapp.net', '5500000000001@c.us'), true, 'mesmo número');
+  assert.equal(app.interno.mesmaConversa('5500000000002@c.us', '5500000000001@c.us'), false, 'outra conversa');
+  assert.equal(app.interno.mesmaConversa('', '5500000000001@c.us'), true, 'mensagem sem id de conversa');
+});
+
+test('a espera termina na hora quando o armazenamento já tem mensagens da conversa', async () => {
+  const app = carregarApp();
+  let leituras = 0;
+  app.janela.WPP = {
+    whatsapp: { ChatStore: { get: () => ({ msgs: { models: [{ t: 1 }] } }) } },
+    chat: { getMessages: async () => { leituras++; return []; } }
+  };
+  const inicio = Date.now();
+  await app.interno.aguardarConversaCarregada('CHAT@c.us');
+  assert.equal(leituras, 0, 'não precisa ler para saber');
+  assert.ok(Date.now() - inicio < 100);
+});
+
+test('sem mensagens no armazenamento, a espera padrão dura no máximo cerca de 0,6 s', async () => {
+  const app = carregarApp();
+  app.janela.WPP = { chat: { getMessages: async () => [{ id: { _serialized: 'o1', remote: { _serialized: 'OUTRA@c.us' } } }] } };
+  const inicio = Date.now();
+  await app.interno.aguardarConversaCarregada('CHAT@c.us');
+  assert.ok(Date.now() - inicio < 1200, `demorou ${Date.now() - inicio} ms`);
 });
