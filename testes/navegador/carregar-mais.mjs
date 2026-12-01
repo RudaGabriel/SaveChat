@@ -1,6 +1,5 @@
 // WhatSave — testes/navegador/carregar-mais.mjs
-// Versão 1.6.4 (2026-12-01): mede o tempo de cada cenário; conversa já aberta (sem nova abertura)
-// e ids em outro formato (@lid), em que a espera não pode ir até o limite.
+// Versão 1.6.6 (2026-12-01): mensagens revisadas para o tom formal.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -152,7 +151,7 @@ async function cenario(navegador, modo, abreDevagar = false, jaAberta = false, i
   if (modo === 'celular') assert.equal(estado.celular, 1, 'botão do celular não clicado');
   if (idLid) assert.ok(duracao < 5000, `ids em outro formato: demorou ${duracao} ms (a espera não pode ir até o limite)`);
   if (jaAberta) {
-    assert.equal(aberturas, 0, 'conversa já aberta não é aberta de novo');
+    assert.equal(aberturas, 0, 'conversa já aberta não é aberta novamente');
     assert.ok(duracao < 1500, `conversa já aberta: demorou ${duracao} ms`);
   }
   const detalhe = (abreDevagar ? ', conversa abrindo no primeiro clique' : (jaAberta ? ', conversa já aberta' : '')) + (idLid ? ', ids em outro formato' : '');

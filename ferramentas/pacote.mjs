@@ -1,6 +1,5 @@
 // WhatSave — ferramentas/pacote.mjs
-// Versão 1.6.0 (2026-12-01): regras compartilhadas dos pacotes de instalação (quais
-// arquivos entram e como o manifesto muda para o Firefox).
+// Versão 1.6.6 (2026-12-01): textos e comentários revisados para o tom formal.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -125,7 +124,7 @@ export function avaliarPastaDeSaida({
 
 // Diz se um manifesto é de uma saída deste pacote do Firefox: tem background.scripts (e não
 // service_worker, que é o do Chrome), o mesmo id e nenhum arquivo do projeto (package.json ou
-// .git). O manifesto de origem tem o mesmo id, por isso o id sozinho não basta.
+// .git). O manifesto de origem tem o mesmo id, por isso o id, isoladamente, não basta.
 export function ehSaidaDoPacoteFirefox({ manifestoDestino, idEsperado, temPackageJson = false, temGit = false }) {
   if (!manifestoDestino || typeof manifestoDestino !== 'object' || !idEsperado) return false;
   const background = manifestoDestino.background || {};

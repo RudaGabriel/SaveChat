@@ -1,5 +1,5 @@
 // WhatSave — testes/nomes.test.js
-// Versão 1.6.0 (2026-12-01): limpeza, limite de bytes e montagem dos nomes de arquivo.
+// Versão 1.6.6 (2026-12-01): nomes de testes revisados para o tom formal.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
@@ -93,7 +93,7 @@ test('limita o nome final a 200 bytes, mantendo o número do item e a extensão'
   assert.ok(nome.endsWith('.jpg'));
 });
 
-test('o corte por bytes não parte emojis nem deixa surrogate sozinho', () => {
+test('o corte por bytes não parte emojis nem deixa surrogate isolado', () => {
   const cabe = interno.limitarNomeArquivo('a'.repeat(192) + '😀' + 'b'.repeat(10) + '.jpg', 200);
   assert.equal(cabe, 'a'.repeat(192) + '😀.jpg');
   const nao = interno.limitarNomeArquivo('a'.repeat(195) + '😀' + 'b'.repeat(10) + '.jpg', 200);

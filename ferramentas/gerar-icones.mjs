@@ -1,7 +1,5 @@
 // WhatSave — ferramentas/gerar-icones.mjs
-// Versão 1.6.0 (2026-12-01): gera os PNG da extensão (icons/) a partir dos desenhos em
-// design/icone/, com o Chromium do Playwright. Os tamanhos 16 e 32 usam o desenho
-// simplificado, com traços mais grossos.
+// Versão 1.6.6 (2026-12-01): textos e comentários revisados para o tom formal.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -16,7 +14,7 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TAMANHOS = [16, 32, 48, 128, 256, 512];
 const DESENHO_PEQUENO_ATE = 32;
 
-// Rótulos das saídas: cada tamanho vira icons/<tamanho>.png.
+// Rótulos das saídas: cada tamanho gera icons/<tamanho>.png.
 export function desenhoPara(tamanho) {
   return tamanho <= DESENHO_PEQUENO_ATE ? 'icone-pequeno.svg' : 'icone.svg';
 }

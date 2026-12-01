@@ -10,7 +10,7 @@ Antes de entregar qualquer tarefa:
 
 1. Rode os testes e o lint: `npm install` (quando necessário) e depois `npm run qualidade`, que executa o ESLint, os testes automatizados, os testes de navegador (popup no computador e no celular e "Carregar mais mensagens") e a validação do pacote do Firefox. Quando a tela mudar, confira também as capturas geradas em `testes/navegador/`. Se algum desses itens não existir, diga isso explicitamente.
 2. Releia o que mudou e compare, ponto por ponto, com o pedido original.
-3. Se algo falhar, corrija a causa (não só o sintoma) e verifique de novo.
+3. Se algo falhar, corrija a causa (não apenas o sintoma) e verifique novamente.
 4. Só entregue quando tudo passar, com um resumo do que foi conferido e do que ficou pendente.
 
 Não declare sucesso sem ter executado a verificação. A skill `verificar` (`.claude/skills/verificar/SKILL.md`) reúne estes passos.
@@ -82,7 +82,7 @@ Não declare sucesso sem ter executado a verificação. A skill `verificar` (`.c
   e aparece na seção "Tecnologias e bibliotecas" do README.
 - **Releases:** são automáticas, criadas pelo GitHub Actions (`.github/workflows/release.yml`)
   quando uma versão nova chega à `main`. Nunca crie release manualmente. Antes de subir
-  a versão, escreva a seção da versão no `CHANGELOG.md`: ela vira o texto da release.
+  a versão, escreva a seção da versão no `CHANGELOG.md`: ela se torna o texto da release.
 - **Ícone:** os desenhos-fonte ficam em `design/icone/` e os PNG são gerados com
   `npm run icones`. Não use logotipos nem cores de marcas de terceiros.
 - **Pull requests:** depois de abrir o PR e com os testes verdes, **fazer o merge
