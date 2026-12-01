@@ -1,0 +1,125 @@
+// WhatSave — testes/pacote.test.js
+// Versão 1.6.0 (2026-12-01): pacotes de instalação, manifesto do Firefox e notas das
+// releases.
+// Autor: Ruda Gabriel.
+// Histórico completo das versões: CHANGELOG.md no repositório.
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { unzipSync, strFromU8 } = require('fflate');
+const { RAIZ } = require('./ambiente');
+
+const importar = (rel) => import(pathToFileURL(path.join(RAIZ, rel)).href);
+
+test('só entram no pacote os arquivos de instalação, em ordem alfabética', async () => {
+  const { listarArquivosDeInstalacao } = await importar('ferramentas/pacote.mjs');
+  const lista = listarArquivosDeInstalacao([
+    'manifest.json', 'README.md', 'inpage/app.js', 'inpage/vendor/x.js', 'testes/a.js',
+    'icons/16.png', 'assets/logo.svg', '_locales/en/messages.json', 'design/icone/icone.svg',
+    '.github/workflows/release.yml', 'LICENSE', 'CHANGELOG.md', 'ferramentas/pacote.mjs'
+  ]);
+  assert.deepEqual([...lista], [
+    'LICENSE', '_locales/en/messages.json', 'assets/logo.svg', 'icons/16.png',
+    'inpage/app.js', 'inpage/vendor/x.js', 'manifest.json'
+  ]);
+});
+
+test('compara versões numericamente, não como texto', async () => {
+  const { compararVersoes } = await importar('ferramentas/pacote.mjs');
+  assert.equal(compararVersoes('1.10.0', '1.9.9'), 1);
+  assert.equal(compararVersoes('1.5.0', '1.5.0'), 0);
+  assert.equal(compararVersoes('1.4.3', '1.5.0'), -1);
+});
+
+test('o pacote do Firefox começa na versão 1.5.0', async () => {
+  const { versaoComFirefox } = await importar('ferramentas/pacote.mjs');
+  assert.equal(versaoComFirefox('1.4.3'), false);
+  assert.equal(versaoComFirefox('1.5.0'), true);
+  assert.equal(versaoComFirefox('1.6.0'), true);
+});
+
+test('o manifesto do Firefox usa background.scripts e declara a coleta de dados', async () => {
+  const { manifestoFirefox } = await importar('ferramentas/pacote.mjs');
+  const chrome = {
+    manifest_version: 3,
+    version: '1.6.0',
+    background: { service_worker: 'background.js' },
+    browser_specific_settings: { gecko: { id: 'whatsave@rudagabriel.github.io' } }
+  };
+  const firefox = manifestoFirefox(chrome);
+  assert.deepEqual(firefox.background, { scripts: ['background.js'] });
+  assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, '140.0');
+  assert.deepEqual(firefox.browser_specific_settings.gecko.data_collection_permissions, { required: ['none'] });
+  assert.equal(firefox.browser_specific_settings.gecko_android.strict_min_version, '142.0');
+  assert.equal(firefox.browser_specific_settings.gecko.id, 'whatsave@rudagabriel.github.io', 'mantém o id');
+  assert.equal(chrome.background.scripts, undefined, 'não altera o original');
+});
+
+test('o manifesto do Firefox exige service_worker de origem', async () => {
+  const { manifestoFirefox } = await importar('ferramentas/pacote.mjs');
+  assert.throws(() => manifestoFirefox({ version: '1.6.0' }), /service_worker/);
+});
+
+test('faltandoArquivos aponta o que não pode faltar num pacote', async () => {
+  const { faltandoArquivos } = await importar('ferramentas/pacote.mjs');
+  const faltam = faltandoArquivos(['manifest.json', 'background.js']);
+  assert.ok(faltam.includes('inpage/app.js'));
+  assert.ok(!faltam.includes('manifest.json'));
+});
+
+test('o gerador monta o pacote do Chrome e o do Firefox, sem arquivos de desenvolvimento', async () => {
+  const { montarPacotes } = await importar('ferramentas/gerar-pacote.mjs');
+  const saida = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-pacote-'));
+  try {
+    const { versao, pacotes } = montarPacotes({ origem: RAIZ, saida, versao: '1.6.0' });
+    assert.equal(versao, '1.6.0');
+    assert.deepEqual(pacotes.map((p) => p.nome), ['WhatSave-1.6.0.zip', 'WhatSave-1.6.0-firefox.zip']);
+
+    const chrome = unzipSync(new Uint8Array(fs.readFileSync(path.join(saida, 'WhatSave-1.6.0.zip'))));
+    const nomes = Object.keys(chrome);
+    assert.ok(nomes.includes('manifest.json'));
+    assert.ok(nomes.includes('inpage/i18n.js'));
+    assert.ok(nomes.includes('_locales/en/messages.json'));
+    assert.equal(nomes.filter((n) => /^(README|CHANGELOG|PRIVACY|CLAUDE|package|testes\/|ferramentas\/|design\/|\.github\/)/.test(n)).length, 0);
+    assert.equal(JSON.parse(strFromU8(chrome['manifest.json'])).background.service_worker, 'background.js');
+
+    const firefox = unzipSync(new Uint8Array(fs.readFileSync(path.join(saida, 'WhatSave-1.6.0-firefox.zip'))));
+    assert.deepEqual(JSON.parse(strFromU8(firefox['manifest.json'])).background, { scripts: ['background.js'] });
+  } finally {
+    fs.rmSync(saida, { recursive: true, force: true });
+  }
+});
+
+test('versões anteriores à 1.5.0 não geram pacote do Firefox', async () => {
+  const { montarPacotes } = await importar('ferramentas/gerar-pacote.mjs');
+  const origem = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-antigo-'));
+  const saida = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-saida-'));
+  try {
+    for (const item of ['background.js', 'content.js', 'popup.html', 'popup.js', 'popup.css', 'icons', 'assets', 'inpage', 'LICENSE']) {
+      fs.cpSync(path.join(RAIZ, item), path.join(origem, item), { recursive: true });
+    }
+    const manifesto = JSON.parse(fs.readFileSync(path.join(RAIZ, 'manifest.json'), 'utf8'));
+    manifesto.version = '1.4.3';
+    fs.writeFileSync(path.join(origem, 'manifest.json'), JSON.stringify(manifesto));
+    const { pacotes } = montarPacotes({ origem, saida, versao: '1.4.3' });
+    assert.deepEqual(pacotes.map((p) => p.nome), ['WhatSave-1.4.3.zip']);
+  } finally {
+    fs.rmSync(origem, { recursive: true, force: true });
+    fs.rmSync(saida, { recursive: true, force: true });
+  }
+});
+
+test('o gerador recusa pacote com versão diferente da pedida', async () => {
+  const { montarPacotes } = await importar('ferramentas/gerar-pacote.mjs');
+  const saida = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-erro-'));
+  try {
+    assert.throws(() => montarPacotes({ origem: RAIZ, saida, versao: '9.9.9' }), /não é 9\.9\.9/);
+  } finally {
+    fs.rmSync(saida, { recursive: true, force: true });
+  }
+});

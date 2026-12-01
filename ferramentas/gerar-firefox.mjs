@@ -1,18 +1,19 @@
 // WhatSave — ferramentas/gerar-firefox.mjs
-// Versão 1.5.0 (2026-11-16): declara data_collection_permissions (nenhuma coleta), exigido pelo Firefox.
-// Autor: Ruda Gabriel.
+// Versão 1.6.0 (2026-12-01): gera a pasta da extensão para o Firefox (dist/firefox),
+// com o manifesto ajustado por ferramentas/pacote.mjs.
+// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
-// O Chrome (Manifest V3) usa "background.service_worker" e mostra um aviso se
-// encontrar "background.scripts". O Firefox, por sua vez, exige
-// "background.scripts". Por isso, o manifest.json do repositório é o do Chrome,
-// e este script copia a extensão para dist/firefox com o manifesto ajustado.
+// O manifest.json do repositório é o do Chrome (background.service_worker). O Firefox
+// usa background.scripts e exige a declaração de coleta de dados. Este script copia a
+// extensão para uma pasta própria, com o manifesto do Firefox.
 //
 // Uso: npm run firefox            (gera em dist/firefox)
 //      node ferramentas/gerar-firefox.mjs <pasta-de-saida>
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { manifestoFirefox } from './pacote.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const destino = resolve(process.argv[2] || join(raiz, 'dist', 'firefox'));
@@ -23,24 +24,9 @@ if (destino === raiz || raiz.startsWith(destino + '/') || raiz.startsWith(destin
   process.exit(1);
 }
 
-const ITENS = ['background.js', 'content.js', 'popup.html', 'popup.js', 'popup.css', 'LICENSE', 'PRIVACY.md', 'assets', 'icons', 'inpage'];
+const ITENS = ['background.js', 'content.js', 'popup.html', 'popup.js', 'popup.css', 'LICENSE', 'assets', 'icons', 'inpage', '_locales'];
 
 const manifesto = JSON.parse(readFileSync(join(raiz, 'manifest.json'), 'utf8'));
-const servico = manifesto.background?.service_worker;
-if (!servico) {
-  console.error('O manifest.json não define background.service_worker.');
-  process.exit(1);
-}
-manifesto.background = { scripts: [servico] };
-// O Firefox exige a declaração de coleta de dados: o WhatSave não coleta nenhum.
-manifesto.browser_specific_settings = manifesto.browser_specific_settings || {};
-manifesto.browser_specific_settings.gecko = {
-  ...(manifesto.browser_specific_settings.gecko || {}),
-  // data_collection_permissions é reconhecido a partir do Firefox 140 (Android: 142).
-  strict_min_version: '140.0',
-  data_collection_permissions: { required: ['none'] }
-};
-manifesto.browser_specific_settings.gecko_android = { strict_min_version: '142.0' };
 
 rmSync(destino, { recursive: true, force: true });
 mkdirSync(destino, { recursive: true });
@@ -52,5 +38,5 @@ for (const item of ITENS) {
   }
   cpSync(origem, join(destino, item), { recursive: true });
 }
-writeFileSync(join(destino, 'manifest.json'), JSON.stringify(manifesto, null, 2) + '\n', 'utf8');
+writeFileSync(join(destino, 'manifest.json'), JSON.stringify(manifestoFirefox(manifesto), null, 2) + '\n', 'utf8');
 console.log(`Pacote do Firefox gerado em: ${destino}`);
