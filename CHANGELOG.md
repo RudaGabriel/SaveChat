@@ -10,14 +10,14 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 | Arquivo | Versão | Data |
 |---|---|---|
-| `manifest.json` | 1.6.4 | 2026-12-01 |
-| `package.json` | 1.6.4 | 2026-12-01 |
+| `manifest.json` | 1.6.5 | 2026-12-01 |
+| `package.json` | 1.6.5 | 2026-12-01 |
 | `background.js` | 1.4.0 | 2026-11-13 |
 | `content.js` | 1.6.3 | 2026-12-01 |
 | `popup.html` | 1.6.3 | 2026-12-01 |
-| `popup.js` | 1.6.4 | 2026-12-01 |
+| `popup.js` | 1.6.5 | 2026-12-01 |
 | `popup.css` | 1.6.3 | 2026-12-01 |
-| `inpage/app.js` | 1.6.4 | 2026-12-01 |
+| `inpage/app.js` | 1.6.5 | 2026-12-01 |
 | `testes/ambiente.js` | 1.6.0 | 2026-12-01 |
 | `testes/fabrica.js` | 1.4.0 | 2026-11-13 |
 | `testes/executar.mjs` | 1.4.0 | 2026-11-13 |
@@ -27,7 +27,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `testes/links.test.js` | 1.4.0 | 2026-11-13 |
 | `testes/nomes.test.js` | 1.6.0 | 2026-12-01 |
 | `testes/ordem.test.js` | 1.4.0 | 2026-11-13 |
-| `testes/projeto.test.js` | 1.6.0 | 2026-12-01 |
+| `testes/projeto.test.js` | 1.6.5 | 2026-12-01 |
 | `testes/zip.test.js` | 1.5.0 | 2026-11-16 |
 | `testes/navegador/popup.mjs` | 1.6.3 | 2026-12-01 |
 | `testes/carregar-mais.test.js` | 1.4.3 | 2026-11-16 |
@@ -50,7 +50,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `ferramentas/notas-da-versao.mjs` | 1.6.0 | 2026-12-01 |
 | `ferramentas/publicar-releases.mjs` | 1.6.0 | 2026-12-01 |
 | `ferramentas/gerar-icones.mjs` | 1.6.0 | 2026-12-01 |
-| `ferramentas/gerar-capturas.mjs` | 1.6.1 | 2026-12-01 |
+| `ferramentas/gerar-capturas.mjs` | 1.6.5 | 2026-12-01 |
 | `.github/workflows/release.yml` | 1.6.0 | 2026-12-01 |
 | `.github/historico-versoes.json` | 1.0.0 | 2026-12-01 |
 | `_locales/en/messages.json` | 1.0.0 | 2026-12-01 |
@@ -60,6 +60,12 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `design/icone/icone.svg` | 1.0.0 | 2026-12-01 |
 | `design/icone/icone-pequeno.svg` | 1.0.0 | 2026-12-01 |
 | `assets/logo.svg` | 1.1.0 | 2026-12-01 |
+
+## Extensão 1.6.5 (2026-12-01)
+
+- **README no novo formato:** banner no topo, título com o ícone, frase de apresentação, badges principais e uma imagem do popup aberto sobre a aba do navegador. As capturas ficam em tabelas lado a lado; os recursos, as limitações e a solução de problemas viram listas com destaque em negrito; o uso no dia a dia ganha a tabela "Para… | Faça isto"; e há seções novas de Permissões (o motivo de cada permissão) e Contribuição. A tabela de comandos internos passa a incluir o comando `manterAtividades`.
+- **Banner e cena do navegador gerados automaticamente:** o `npm run capturas` também gera `docs/branding/banner.png` e `docs/capturas/popup-no-navegador.png` a partir do popup real, com fundo neutro e conversas de exemplo.
+- **Teste novo:** todas as imagens locais citadas no README precisam existir.
 
 ## Extensão 1.6.4 (2026-12-01)
 
@@ -148,6 +154,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `manifest.json`
 
+- **1.6.5** (2026-12-01): versão 1.6.5.
 - **1.6.4** (2026-12-01): versão 1.6.4.
 - **1.6.3** (2026-12-01): versão 1.6.3.
 - **1.6.2** (2026-12-01): versão 1.6.2.
@@ -163,6 +170,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `package.json`
 
+- **1.6.5** (2026-12-01): versão 1.6.5.
 - **1.6.4** (2026-12-01): versão 1.6.4.
 - **1.6.3** (2026-12-01): versão 1.6.3.
 - **1.6.2** (2026-12-01): versão 1.6.2.
@@ -198,6 +206,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.js`
 
+- **1.6.5** (2026-12-01): versão do app (APP_VERSION) 1.6.5.
 - **1.6.4** (2026-12-01): versão do app (APP_VERSION) 1.6.4.
 - **1.6.3** (2026-12-01): opção "Manter atividades" (salva nas preferências, enviada em cada exportação e em cada "Carregar mais" e avisada à página quando muda); conexão aberta com o content script enquanto o popup estiver aberto; versão do app 1.6.3.
 - **1.6.2** (2026-12-01): preenche o nome da conversa ao lado do título das estatísticas, com o nome completo no `title`; versão do app 1.6.2.
@@ -222,6 +231,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/app.js`
 
+- **1.6.5** (2026-12-01): versão do app (APP_VERSION) 1.6.5.
 - **1.6.4** (2026-12-01): `mesmaConversa` reconhece a mesma conversa em formatos de id diferentes; `conversaEstaAtiva` compara o objeto da conversa ativa; `aguardarConversaAberta` mede a cada 200 ms (até 3 s) sem exigir o id no `data-id`; a conversa já aberta não é reaberta; a rolagem segue assim que chegam mensagens; `aguardarConversaCarregada` espera até 0,6 s e termina na hora quando o armazenamento tem a conversa.
 - **1.6.3** (2026-12-01): interrupção das atividades iniciadas pelo popup quando ele é fechado (exportação, busca de mídias, downloads em fila, ZIP, índice e "Carregar mais mensagens"), a menos que "Manter atividades" esteja marcado; o processamento em ordem para sem travar; comando `manterAtividades`; versão do app 1.6.3.
 - **1.6.2** (2026-12-01): versão do app (APP_VERSION) 1.6.2.
@@ -277,6 +287,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/projeto.test.js`
 
+- **1.6.5** (2026-12-01): confere se todas as imagens locais citadas no README existem, incluindo o banner e o popup aberto no navegador.
 - **1.6.0** (2026-12-01): confere o idioma `pt` genérico em `_locales`, o badge de testes e a consistência das versões.
 - **1.5.1** (2026-11-30): 2 testes novos (agentes e skill de verificação; ausência de nomes de modelo); total de 13.
 - **1.5.0** (2026-11-16): 2 testes novos (versões exatas das bibliotecas e licenças de terceiros); total de 11.
@@ -388,6 +399,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `ferramentas/gerar-capturas.mjs`
 
+- **1.6.5** (2026-12-01): também gera o banner do README (`docs/branding/banner.png`), a cena do popup aberto no navegador (`docs/capturas/popup-no-navegador.png`, com fundo neutro) e a captura do topo do popup usada nas duas imagens (`docs/capturas/popup-topo.png`).
 - **1.6.1** (2026-12-01): criado; gera as capturas de tela do README em `docs/capturas/`, com dados de exemplo neutros.
 
 ### `ferramentas/gerar-icones.mjs`

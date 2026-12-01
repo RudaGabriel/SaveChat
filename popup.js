@@ -1,5 +1,5 @@
 // WhatSave — popup.js
-// Versão 1.6.4 (2026-12-01): versão do app (APP_VERSION) 1.6.4.
+// Versão 1.6.5 (2026-12-01): versão do app (APP_VERSION) 1.6.5.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -316,7 +316,7 @@ async function injectFile(tabId, file) {
 }
 
 // Precisa ser igual a APP_VERSION em inpage/app.js.
-const APP_VERSION = '1.6.4';
+const APP_VERSION = '1.6.5';
 
 function waitForTabComplete(tabId, timeoutMs = 20000) {
   const deadline = Date.now() + timeoutMs;

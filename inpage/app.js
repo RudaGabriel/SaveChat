@@ -1,8 +1,5 @@
 // WhatSave — inpage/app.js
-// Versão 1.6.4 (2026-12-01): "Carregar mais mensagens" mais rápido: não reabre a conversa já aberta,
-// reconhece a conversa pronta pelo próprio objeto (independe do formato do id, @c.us ou @lid),
-// mede a cada 200 ms (até 3 s) e segue na rolagem assim que chegam mensagens; a espera antes de
-// exportar é curta (até 0,6 s) e termina na hora quando o armazenamento já tem a conversa.
+// Versão 1.6.5 (2026-12-01): versão do app (APP_VERSION) 1.6.5.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -14,7 +11,7 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.6.4';
+  const APP_VERSION = '1.6.5';
 
   // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
   // comando; sem ele, o idioma é o do próprio navegador.
