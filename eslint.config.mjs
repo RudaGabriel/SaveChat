@@ -1,5 +1,5 @@
 // WhatSave — eslint.config.mjs
-// Versão 1.5.0 (2026-11-16): configuração do ESLint (análise estática do código).
+// Versão 1.6.0 (2026-12-01): configuração do ESLint (análise estática do código); inclui o dicionário de textos.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -13,7 +13,7 @@ export default [
   { ignores: ['inpage/vendor/**', 'node_modules/**', 'dist/**', 'coverage/**'] },
   js.configs.recommended,
   {
-    files: ['popup.js', 'content.js', 'inpage/app.js'],
+    files: ['popup.js', 'content.js', 'inpage/app.js', 'inpage/i18n.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'script',

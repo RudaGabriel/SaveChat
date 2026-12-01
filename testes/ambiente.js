@@ -1,5 +1,5 @@
 // WhatSave — testes/ambiente.js
-// Versão 1.5.0 (2026-11-16): opção de carregar o fflate antes do app.js.
+// Versão 1.6.0 (2026-12-01): carrega o dicionário de textos (i18n.js) e simula o idioma do navegador.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -14,9 +14,12 @@ const vm = require('node:vm');
 const RAIZ = path.resolve(__dirname, '..');
 const CAMINHO_APP = path.join(RAIZ, 'inpage', 'app.js');
 const CAMINHO_FFLATE = path.join(RAIZ, 'inpage', 'vendor', 'fflate.js');
+const CAMINHO_I18N = path.join(RAIZ, 'inpage', 'i18n.js');
 const CODIGO_APP = fs.readFileSync(CAMINHO_APP, 'utf8');
 
-function carregarApp({ comFflate = false } = {}) {
+// Idiomas de navegador usados nos testes: pt-BR por padrão (como o desenvolvedor).
+function carregarApp({ comFflate = false, idiomas = ['pt-BR'] } = {}) {
+
   const mensagens = [];
   const janela = {
     __WAMD_MODO_TESTE__: true,
@@ -27,6 +30,7 @@ function carregarApp({ comFflate = false } = {}) {
   const contexto = vm.createContext({
     window: janela,
     self: janela, // No navegador, self === window.
+    navigator: { languages: idiomas, language: idiomas[0] },
     console,
     setTimeout,
     clearTimeout,
@@ -39,6 +43,9 @@ function carregarApp({ comFflate = false } = {}) {
     DataView,
     ArrayBuffer
   });
+  // Dicionário de textos antes do app.js, como o popup faz na injeção real.
+  vm.runInContext(fs.readFileSync(CAMINHO_I18N, 'utf8'), contexto, { filename: CAMINHO_I18N });
+  if (!janela.WAMD_I18N) throw new Error('O dicionário de textos não foi carregado.');
   if (comFflate) {
     vm.runInContext(fs.readFileSync(CAMINHO_FFLATE, 'utf8'), contexto, { filename: CAMINHO_FFLATE });
     if (!janela.fflate) throw new Error('O fflate não foi registrado em window.fflate.');
@@ -46,7 +53,7 @@ function carregarApp({ comFflate = false } = {}) {
   // Caminho absoluto: permite que a cobertura (c8) associe o código ao arquivo.
   vm.runInContext(CODIGO_APP, contexto, { filename: CAMINHO_APP });
   if (!janela.__WAMD_INTERNO__) throw new Error('As funções internas não foram expostas.');
-  return { interno: janela.__WAMD_INTERNO__, mensagens };
+  return { interno: janela.__WAMD_INTERNO__, mensagens, janela };
 }
 
 module.exports = { carregarApp, RAIZ };

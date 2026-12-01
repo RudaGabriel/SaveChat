@@ -1,0 +1,170 @@
+// WhatSave — testes/opcoes.test.js
+// Versão 1.6.0 (2026-12-01): índice CSV, pastas por data, filtros de tamanho e de
+// duplicados, e formatação conforme o idioma.
+// Autor: Ruda Gabriel.
+// Histórico completo das versões: CHANGELOG.md no repositório.
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { carregarApp } = require('./ambiente');
+
+require(path.join(__dirname, '..', 'inpage', 'i18n.js'));
+const I18N = globalThis.WAMD_I18N;
+
+const { interno } = carregarApp();
+const tPt = I18N.criarTradutor('pt-BR');
+const tEn = I18N.criarTradutor('en-US');
+const ts = (ano, mes, dia, h = 12, min = 0, s = 0) => Math.floor(new Date(ano, mes - 1, dia, h, min, s).getTime() / 1000);
+
+test('escapa campos do CSV: aspas, separador, quebra de linha e fórmulas', () => {
+  assert.equal(interno.escaparCampoCsv('a;b', ';'), '"a;b"');
+  assert.equal(interno.escaparCampoCsv('diz "oi"', ';'), '"diz ""oi"""');
+  assert.equal(interno.escaparCampoCsv('linha\nnova', ';'), '"linha\nnova"');
+  assert.equal(interno.escaparCampoCsv('=SOMA(A1)', ';'), "'=SOMA(A1)");
+  assert.equal(interno.escaparCampoCsv('+1', ','), "'+1");
+  assert.equal(interno.escaparCampoCsv('-2', ','), "'-2");
+  assert.equal(interno.escaparCampoCsv('@x', ','), "'@x");
+  assert.equal(interno.escaparCampoCsv(null, ';'), '');
+  assert.equal(interno.escaparCampoCsv(42, ';'), '42');
+});
+
+test('o índice em português usa ";", cabeçalho traduzido, BOM e CRLF', () => {
+  const linhas = [{ numero: 1, arquivo: '0001_Chat.jpg', tipo: 'Imagem', data: '2026-01-02 03:04:05', legenda: 'Legenda; com ponto e vírgula', tamanho: 1234 }];
+  const csv = interno.montarIndiceCsv(linhas, tPt, 'pt-BR');
+  assert.equal(csv.charCodeAt(0), 0xFEFF, 'BOM UTF-8');
+  const corpo = csv.slice(1);
+  assert.equal(corpo, 'Número;Arquivo;Tipo;Data;Legenda;Tamanho (bytes)\r\n'
+    + '1;0001_Chat.jpg;Imagem;2026-01-02 03:04:05;"Legenda; com ponto e vírgula";1234\r\n');
+});
+
+test('o índice em inglês usa "," e cabeçalho em inglês', () => {
+  const linhas = [{ numero: 2, arquivo: 'a.txt', tipo: 'Link', data: '2026-02-03 04:05:06', legenda: '', tamanho: 99 }];
+  const csv = interno.montarIndiceCsv(linhas, tEn, 'en-US');
+  assert.equal(csv.slice(1), 'Number,File,Type,Date,Caption,Size (bytes)\r\n2,a.txt,Link,2026-02-03 04:05:06,,99\r\n');
+});
+
+test('pasta por data usa AAAA/MM no horário local', () => {
+  assert.equal(interno.pastaDaData(ts(2026, 9, 23)), '2026/09');
+  assert.equal(interno.pastaDaData(ts(2025, 12, 31, 23, 59)), '2025/12');
+});
+
+test('data do índice usa AAAA-MM-DD HH:mm:ss no horário local', () => {
+  assert.equal(interno.dataDoIndice(ts(2026, 9, 23, 15, 30, 45)), '2026-09-23 15:30:45');
+});
+
+test('tamanho declarado vem só de fileLength em bytes (ou null)', () => {
+  assert.equal(interno.tamanhoDeclarado({ mediaData: { fileLength: 2048 } }), 2048);
+  assert.equal(interno.tamanhoDeclarado({ fileLength: '512' }), 512);
+  assert.equal(interno.tamanhoDeclarado({ mediaData: { fileLength: 0 } }), null);
+  assert.equal(interno.tamanhoDeclarado({}), null);
+  assert.equal(interno.tamanhoDeclarado({ size: 99999 }), null, 'size não é usado');
+});
+
+test('limites de tamanho são inclusivos e aceitam ausência de limite', () => {
+  assert.equal(interno.dentroDoTamanho(100, 50, 200), true);
+  assert.equal(interno.dentroDoTamanho(50, 50, 50), true);
+  assert.equal(interno.dentroDoTamanho(40, 50, null), false);
+  assert.equal(interno.dentroDoTamanho(300, null, 200), false);
+  assert.equal(interno.dentroDoTamanho(100, null, null), true);
+  assert.equal(interno.dentroDoTamanho(NaN, 50, 200), true, 'tamanho desconhecido não é descartado');
+});
+
+test('impressão digital do arquivo vem do filehash, sem espaços', () => {
+  assert.equal(interno.impressaoDoArquivo({ mediaData: { filehash: ' ABC= ' } }), 'ABC=');
+  assert.equal(interno.impressaoDoArquivo({ filehash: 'X' }), 'X');
+  assert.equal(interno.impressaoDoArquivo({}), '');
+});
+
+test('rótulos de tipo seguem o idioma', () => {
+  assert.equal(interno.rotuloTipo('image', tEn), 'Image');
+  assert.equal(interno.rotuloTipo('ptt', tPt), 'Áudio');
+  assert.equal(interno.rotuloTipo('sticker', tPt), 'Figurinha');
+  assert.equal(interno.rotuloTipo('link', tEn), 'Link');
+  assert.equal(interno.rotuloTipo('qualquer', tEn), 'Media');
+});
+
+test('o tamanho usa vírgula em português e ponto em inglês', () => {
+  assert.equal(interno.formatarTamanho(5.5 * 1024 * 1024), '5,5 MB');
+  const en = carregarApp({ idiomas: ['en-US'] }).interno;
+  assert.equal(en.getIdioma(), 'en-US');
+  assert.equal(en.formatarTamanho(5.5 * 1024 * 1024), '5.5 MB');
+  assert.equal(en.formatarTamanho(1.25 * 1024 * 1024 * 1024), '1.25 GB');
+});
+
+test('o idioma muda quando o popup envia outro idioma no comando', () => {
+  const app = carregarApp();
+  assert.equal(app.interno.getIdioma(), 'pt-BR');
+  app.interno.definirIdioma('en-US');
+  assert.equal(app.interno.getIdioma(), 'en-US');
+  app.interno.definirIdioma('xx-YY');
+  assert.equal(app.interno.getIdioma(), 'en-US', 'idioma inválido cai para en-US');
+});
+
+// --- Filtros aplicados pela busca de mídias (antes da numeração) ----------------
+
+function conversaFalsa(chatId, mensagens) {
+  const ordenadas = [...mensagens].sort((a, b) => a.t - b.t);
+  return {
+    async getMessages(_chat, opts = {}) {
+      const fim = opts.id ? ordenadas.findIndex((m) => m.id._serialized === opts.id) : ordenadas.length;
+      if (fim <= 0) return [];
+      const inicio = Math.max(0, fim - (opts.count || 50));
+      return ordenadas.slice(inicio, fim).reverse();
+    }
+  };
+}
+
+function imagem(id, t, { fileLength = null, filehash = null } = {}) {
+  const md = {};
+  if (fileLength !== null) md.fileLength = fileLength;
+  if (filehash !== null) md.filehash = filehash;
+  return {
+    id: { _serialized: `false_chat_${id}`, id, remote: { _serialized: 'chat' } },
+    t,
+    type: 'image',
+    mediaData: md
+  };
+}
+
+const TIPOS = ['image', 'video', 'audio', 'document'];
+
+test('sem filtros, todas as mídias recebem números sequenciais', async () => {
+  const app = carregarApp();
+  app.janela.WPP = { chat: conversaFalsa('chat', [imagem('A', 100), imagem('B', 101), imagem('C', 102)]) };
+  const itens = await app.interno.fetchMediaMessages({ chatId: 'chat', types: TIPOS, filtros: {} });
+  // Arrays criados no contexto vm não são iguais aos do Node: convertemos antes de comparar.
+  assert.deepEqual(Array.from(itens, (m) => m.__wamdExportIndex), [1, 2, 3]);
+});
+
+test('duplicados pelo filehash ficam só na primeira ocorrência, sem lacunas', async () => {
+  const app = carregarApp();
+  app.janela.WPP = { chat: conversaFalsa('chat', [
+    imagem('A', 100, { filehash: 'H1' }),
+    imagem('B', 101, { filehash: 'H1' }),
+    imagem('C', 102, { filehash: 'H2' }),
+    imagem('D', 103)
+  ]) };
+  const itens = await app.interno.fetchMediaMessages({
+    chatId: 'chat', types: TIPOS, filtros: { skipDuplicates: true }
+  });
+  assert.deepEqual(Array.from(itens, (m) => m.id.id), ['A', 'C', 'D']);
+  // Arrays criados no contexto vm não são iguais aos do Node: convertemos antes de comparar.
+  assert.deepEqual(Array.from(itens, (m) => m.__wamdExportIndex), [1, 2, 3]);
+});
+
+test('o filtro de tamanho declarado descarta antes da numeração e mantém quem não declara', async () => {
+  const app = carregarApp();
+  app.janela.WPP = { chat: conversaFalsa('chat', [
+    imagem('A', 100, { fileLength: 100 }),
+    imagem('B', 101, { fileLength: 5000 }),
+    imagem('C', 102, { fileLength: 200 }),
+    imagem('D', 103)
+  ]) };
+  const itens = await app.interno.fetchMediaMessages({
+    chatId: 'chat', types: TIPOS, filtros: { minBytes: 150, maxBytes: 1000 }
+  });
+  assert.deepEqual(Array.from(itens, (m) => m.id.id), ['C', 'D']);
+  assert.deepEqual(Array.from(itens, (m) => m.__wamdExportIndex), [1, 2]);
+});

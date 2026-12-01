@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "WhatSave",
-  "description": "Exporte em massa mídias, legendas reais, respostas diretas e links do WhatsApp Web, na ordem cronológica da conversa.",
-  "version": "1.5.0",
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "1.6.0",
   "author": "Ruda Gabriel",
   "homepage_url": "https://github.com/RudaGabriel/WhatSave",
   "icons": {
@@ -48,6 +48,7 @@
   "web_accessible_resources": [
     {
       "resources": [
+        "inpage/i18n.js",
         "inpage/vendor/wppconnect-wa-wrapped.js",
         "inpage/vendor/fflate.js",
         "inpage/app.js",
@@ -57,5 +58,6 @@
         "https://web.whatsapp.com/*"
       ]
     }
-  ]
+  ],
+  "default_locale": "en"
 }

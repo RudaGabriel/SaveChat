@@ -1,8 +1,7 @@
 // WhatSave — inpage/app.js
-// Versão 1.5.0 (2026-11-16): ZIP com compressão pelo fflate (texto e documentos
-// comuns comprimidos; mídias apenas armazenadas; data da mensagem em cada
-// arquivo), com o gerador próprio como alternativa automática; ajustes
-// apontados pelo ESLint.
+// Versão 1.6.0 (2026-12-01): textos em pt-BR ou en-US conforme o idioma do usuário;
+// filtros de tamanho e de duplicados (antes da numeração); pastas por ano e mês;
+// índice CSV de cada conversa; tamanho formatado conforme o idioma.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -14,11 +13,26 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.5.0';
+  const APP_VERSION = '1.6.0';
+
+  // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
+  // comando; sem ele, o idioma é o do próprio navegador.
+  const I18N = window.WAMD_I18N;
+  const preferenciasIdioma = () => (typeof navigator !== 'undefined' && Array.isArray(navigator.languages) && navigator.languages.length)
+    ? navigator.languages
+    : [typeof navigator !== 'undefined' ? navigator.language : ''];
+  let idioma = I18N ? I18N.idiomaDoUsuario(preferenciasIdioma()) : 'en-US';
+  let T = I18N ? I18N.criarTradutor(idioma) : (chave) => chave;
+  function definirIdioma(valor) {
+    if (I18N && I18N.IDIOMAS.includes(valor) && valor !== idioma) {
+      idioma = valor;
+      T = I18N.criarTradutor(valor);
+    }
+  }
 
   // Evita a injeção dupla do script.
   if (window.__WAMD_APP_LOADED__) {
-    window.postMessage({ __from: 'wamd:inpage', type: 'wa:log', message: 'O app.js já estava carregado.' }, '*');
+    window.postMessage({ __from: 'wamd:inpage', type: 'wa:log', message: T('app.jaCarregado') }, '*');
     return;
   }
   window.__WAMD_APP_LOADED__ = true;
@@ -128,7 +142,7 @@
 
   async function resolveSenderName(message) {
     if (!message) return '';
-    if (message.fromMe || message.id?.fromMe) return 'Eu';
+    if (message.fromMe || message.id?.fromMe) return T('app.remetenteProprio');
 
     const embedded = [
       message.senderObj?.formattedName,
@@ -162,7 +176,7 @@
         contact?.formattedName || contact?.pushname || contact?.name || contact?.shortName || ''
       );
     } catch (e) {
-      log(`resolveSenderName(): falha ao consultar o contato ${senderId}: ${e?.message || e}`);
+      log(T('app.falhaContato', { id: senderId, erro: e?.message || e }));
     }
 
     if (!resolved) resolved = cleanSenderFallback(senderId);
@@ -296,7 +310,7 @@
       await new Promise(r => setTimeout(r, 100));
     }
 
-    log('ensureReady(): as APIs do WPP.chat ainda não estão disponíveis; a operação continuará assim mesmo.');
+    log(T('app.apisIndisponiveis'));
     return false;
   }
 
@@ -309,7 +323,7 @@
         name: c?.formattedTitle || c?.contact?.pushname || c?.contact?.name || c?.name || c?.id?.user || 'Chat'
       }));
     } catch (e) {
-      log('listChats(): erro: ' + (e?.message || e));
+      log(T('app.erroListar', { erro: e?.message || e }));
       return [];
     }
   }
@@ -327,11 +341,11 @@
       try {
         msgs = await window.WPP.chat.getMessages(chatId, { count: 10000 });
       } catch (e1) {
-        log('getChatStats(): getMessages(10000) falhou; nova tentativa com 3000: ' + (e1?.message || e1));
+        log(T('app.retentativa10000', { erro: e1?.message || e1 }));
         try {
           msgs = await window.WPP.chat.getMessages(chatId, { count: 3000 });
         } catch (e2) {
-          log('getChatStats(): getMessages(3000) falhou; nova tentativa com os valores padrão: ' + (e2?.message || e2));
+          log(T('app.retentativa3000', { erro: e2?.message || e2 }));
           msgs = await window.WPP.chat.getMessages(chatId);
         }
       }
@@ -351,7 +365,7 @@
             await new Promise(r => setTimeout(r, 250));
             msgs = await window.WPP.chat.getMessages(chatId, { count: 5000 });
           } catch (e3) {
-            log('getChatStats(): a nova tentativa após abrir a conversa falhou: ' + (e3?.message || e3));
+            log(T('app.retentativaAbrir', { erro: e3?.message || e3 }));
           }
         }
 
@@ -366,7 +380,7 @@
       // inconsistente entre versões do WhatsApp Web.
 
       if (!msgs || msgs.length === 0) {
-        return { dateRange: 'Nenhuma mensagem carregada', totalMedia: 0, links: 0, totalItems: 0, images: 0, videos: 0, audio: 0, documents: 0 };
+        return { dateRange: T('app.semMensagens'), totalMedia: 0, links: 0, totalItems: 0, images: 0, videos: 0, audio: 0, documents: 0 };
       }
 
       // Registra os links da conversa exibida antes de classificar as mensagens.
@@ -397,7 +411,7 @@
         }
       });
 
-      let dateRange = 'Desconhecido';
+      let dateRange = T('app.desconhecido');
       if (oldestDate && newestDate) {
         const formatDate = (ts) => {
           const d = new Date(ts * 1000);
@@ -408,8 +422,8 @@
 
       return { dateRange, totalMedia: mediaMessages.length, links: linkMessages.length, totalItems: mediaMessages.length + linkMessages.length, images, videos, audio, documents };
     } catch (e) {
-      log('getChatStats(): erro: ' + (e?.message || e));
-      return { dateRange: 'Erro ao carregar as estatísticas', totalMedia: 0, links: 0, totalItems: 0, images: 0, videos: 0, audio: 0, documents: 0 };
+      log(T('app.erroStats', { erro: e?.message || e }));
+      return { dateRange: T('app.erroEstatisticas'), totalMedia: 0, links: 0, totalItems: 0, images: 0, videos: 0, audio: 0, documents: 0 };
     }
   }
 
@@ -481,7 +495,7 @@
         try {
           retorno = await withTimeout(Promise.resolve().then(chamar), 8000, 'loadEarlierMsgs');
         } catch (e) {
-          log(`Carregamento interno indisponível: ${e?.message || e}`);
+          log(T('app.cargaInternaIndisponivel', { erro: e?.message || e }));
           break;
         }
         await esperar(300);
@@ -586,7 +600,7 @@
 
       const chat = window.WPP?.whatsapp?.ChatStore?.get?.(chatId) || null;
       if (!chat && !document.querySelector('#main')) {
-        return { ok: false, error: 'Abra a conversa no WhatsApp Web e tente novamente.' };
+        return { ok: false, error: T('app.abrirConversa') };
       }
 
       const contar = () => medirMensagensCarregadas(chatId).quantidade;
@@ -623,7 +637,7 @@
         fim
       };
     } catch (e) {
-      log('loadMoreMessages(): erro: ' + (e?.message || e));
+      log(T('app.erroCarregarMais', { erro: e?.message || e }));
       return { ok: false, error: String(e?.message || e) };
     }
   }
@@ -1072,7 +1086,7 @@
         }
       }
     } catch (e) {
-      log(`collectDomLinkCache(): ${e?.message || e}`);
+      log(T('app.erroCacheLinks', { erro: e?.message || e }));
     }
     return added;
   }
@@ -1141,7 +1155,7 @@
         break;
       }
     } catch (e) {
-      log(`extractDomLinksForMessage(): ${e?.message || e}`);
+      log(T('app.erroLinkDom', { erro: e?.message || e }));
     }
   }
 
@@ -1263,7 +1277,7 @@
         }
       }
     } catch (e) {
-      log(`assignDomOrder(): ${e?.message || e}`);
+      log(T('app.erroOrdem', { erro: e?.message || e }));
     }
   }
 
@@ -1426,7 +1440,7 @@
         media.__wamdCaptionSource = 'reply';
         media.__wamdCaptionMessageId = replyId;
         usedCaptionMessageIds.add(replyId);
-        log(`Legenda por resposta: ${msgSerializedId(media)}`);
+        log(T('app.legendaResposta', { id: msgSerializedId(media) }));
       }
     }
 
@@ -1455,7 +1469,7 @@
         media.__wamdCaptionSource = 'standalone-next';
         media.__wamdCaptionMessageId = nextId;
         usedCaptionMessageIds.add(nextId);
-        log(`Legenda pela mensagem seguinte: ${msgSerializedId(media)}`);
+        log(T('app.legendaSeguinte', { id: msgSerializedId(media) }));
       }
     }
   }
@@ -1467,7 +1481,7 @@
 
   // Percorre o histórico da conversa de trás para frente, reunindo as mensagens
   // que atendem aos tipos e ao intervalo de datas pedidos.
-  async function fetchMediaMessages({ chatId, types, from, to, captureNextMessageCaption = false, captureReplyCaption = false, estimatedBatch = 200, maxBatches = 20 }) {
+  async function fetchMediaMessages({ chatId, types, from, to, captureNextMessageCaption = false, captureReplyCaption = false, estimatedBatch = 200, maxBatches = 20, filtros = {} }) {
     const contextMessages = [];
     const seenIds = new Set();
     const wanted = new Set(types || []);
@@ -1477,7 +1491,7 @@
     let sameAnchorRepeats = 0;
     let didOpenChat = false;
 
-    log(`Analisando a conversa…`);
+    log(T('app.analisando'));
 
     const msgId = (m) => {
       if (typeof m === 'string') return m;
@@ -1503,7 +1517,7 @@
       try {
         batch = await window.WPP.chat.getMessages(chatId, opts);
       } catch (e) {
-        log(`getMessages(): erro no lote nº ${batchNo}: ${e?.message || e}`);
+        log(T('app.erroLote', { n: batchNo, erro: e?.message || e }));
         break;
       }
 
@@ -1534,10 +1548,10 @@
             seenIds.clear();
             noNewRepeats = 0;
             sameAnchorRepeats = 0;
-            log('Conversa aberta; análise reiniciada.');
+            log(T('app.conversaReaberta'));
             continue;
           } catch (e) {
-            log('Falha ao abrir a conversa: ' + (e?.message || e));
+            log(T('app.falhaAbrirConversa', { erro: e?.message || e }));
           }
         }
       }
@@ -1637,7 +1651,7 @@
     // A lista de exportação é derivada da linha do tempo já ordenada. Nenhum item
     // recebe número antes deste ponto; assim, a numeração não depende dos lotes
     // nem da ordem de término dos downloads.
-    const mediaMessages = orderedContext.filter(m => {
+    let mediaMessages = orderedContext.filter(m => {
       if (!isMediaMessage(m)) return false;
       const ts = messageTimestamp(m);
       if (!withinRange(ts, from, to)) return false;
@@ -1646,6 +1660,36 @@
       return !(wanted.size && !wanted.has(norm) && !(wanted.has('ptt') && kind === 'ptt'));
     });
 
+
+    // Filtros aplicados antes da numeração, para que ela não tenha lacunas: tamanho
+    // declarado e duplicados (pela impressão digital). Sem declaração de tamanho, o
+    // limite é aplicado depois do download (ver prepareEntry).
+    const { minBytes = null, maxBytes = null, skipDuplicates = false } = filtros || {};
+    if (minBytes != null || maxBytes != null || skipDuplicates) {
+      const vistos = new Set();
+      let ignoradosTamanho = 0;
+      let ignoradosDuplicados = 0;
+      mediaMessages = mediaMessages.filter((m) => {
+        const declarado = tamanhoDeclarado(m);
+        if (declarado !== null && !dentroDoTamanho(declarado, minBytes, maxBytes)) {
+          ignoradosTamanho++;
+          return false;
+        }
+        if (skipDuplicates) {
+          const impressao = impressaoDoArquivo(m);
+          if (impressao) {
+            if (vistos.has(impressao)) {
+              ignoradosDuplicados++;
+              return false;
+            }
+            vistos.add(impressao);
+          }
+        }
+        return true;
+      });
+      if (ignoradosDuplicados) log(T('app.duplicadosIgnorados', { n: ignoradosDuplicados }));
+      if (ignoradosTamanho) log(T('app.foraDoTamanho', { n: ignoradosTamanho }));
+    }
 
     if (captureNextMessageCaption || captureReplyCaption) {
       attachRecoveredCaptions(mediaMessages, orderedContext, from, to, {
@@ -1680,8 +1724,8 @@
     });
 
     const recovered = mediaMessages.filter(m => !!m.__wamdCaption).length;
-    if (recovered) log(`${recovered} legenda(s) recuperada(s).`);
-    log(`${mediaMessages.length} mídia(s) e ${linkMessages.length} link(s) para exportar.`);
+    if (recovered) log(T('app.legendasRecuperadas', { n: recovered }));
+    log(T('app.resumoAnalise', { m: mediaMessages.length, l: linkMessages.length }));
     return exportItems;
   }
 
@@ -1838,7 +1882,7 @@
       blob = await getBlobFromMessageCaches(message, id);
       if (blob) return blob;
 
-      throw new Error(`message.downloadMedia() terminou, mas nenhum arquivo ficou em cache para ${id}`);
+      throw new Error(T('app.semCache', { id }));
     }
 
     // Alternativa: a API de nível mais baixo, WPP.chat.
@@ -1853,7 +1897,7 @@
     if (dlFnName === 'downloadMedia(id)') return await W.downloadMedia(id);
     if (dlFnName === 'downloadMessage(id)') return await W.downloadMessage(id);
 
-    throw new Error('Nenhuma API de download de mídia está disponível nesta versão do WhatsApp Web');
+    throw new Error(T('app.semApiMidia'));
   }
 
   async function safeDownloadBlob(m, { timeoutMs = 45000, retries = 1 } = {}) {
@@ -1864,13 +1908,13 @@
       try {
         const blob = await withTimeout(downloadAnyMedia(m), timeoutMs, `downloadAnyMedia kind=${kind} id=${mid} attempt=${attempt}`);
 
-        if (!blob || typeof blob.arrayBuffer !== 'function') throw new Error('o download retornou um arquivo inválido');
-        if (typeof blob.size === 'number' && blob.size === 0) throw new Error('arquivo vazio (mídia indisponível)');
+        if (!blob || typeof blob.arrayBuffer !== 'function') throw new Error(T('app.arquivoInvalido'));
+        if (typeof blob.size === 'number' && blob.size === 0) throw new Error(T('app.arquivoVazio'));
 
         return blob;
       } catch (e) {
         if (attempt > retries) {
-          log(`Ignorado (${kind}): ${e?.message || e}`);
+          log(T('app.ignorado', { tipo: kind, erro: e?.message || e }));
         }
         if (attempt <= retries) await new Promise(r => setTimeout(r, 400));
       }
@@ -1917,7 +1961,7 @@
 
       const timer = setTimeout(() => {
         pendingDownloads.delete(id);
-        resolve({ ok: false, error: 'a extensão não confirmou o salvamento a tempo' });
+        resolve({ ok: false, error: T('app.naoConfirmou') });
       }, timeoutMs);
 
       pendingDownloads.set(id, { resolve, timer });
@@ -1960,10 +2004,10 @@
     try {
       const res = await requestDownload({ arrayBuffer, filename, mime });
       if (res?.ok) return { ok: true };
-      log(`Falha ao salvar: ${filename}, ${res?.error || 'erro desconhecido'}`);
-      return { ok: false, error: res?.error || 'erro desconhecido' };
+      log(T('app.falhaSalvar', { arquivo: filename, erro: res?.error || T('app.erroDesconhecido') }));
+      return { ok: false, error: res?.error || T('app.erroDesconhecido') };
     } catch (e) {
-      log(`Falha ao salvar: ${filename}, ${e?.message || e}`);
+      log(T('app.falhaSalvar', { arquivo: filename, erro: e?.message || e }));
       return { ok: false, error: String(e?.message || e) };
     }
   }
@@ -2093,7 +2137,7 @@
       try {
         return makeZipFflate(entries, F);
       } catch (e) {
-        log(`Compactação indisponível (${e?.message || e}); usando ZIP sem compressão.`);
+        log(T('app.compactacaoIndisponivel', { erro: e?.message || e }));
       }
     }
     return makeZipStore(entries);
@@ -2132,10 +2176,84 @@
 
   function formatarTamanho(bytes) {
     const n = Number(bytes) || 0;
-    if (n >= 1024 * 1024 * 1024) return `${(n / (1024 * 1024 * 1024)).toFixed(2).replace('.', ',')} GB`;
-    if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+    const decimal = (valor, casas) => {
+      const texto = valor.toFixed(casas);
+      return idioma === 'pt-BR' ? texto.replace('.', ',') : texto;
+    };
+    if (n >= 1024 * 1024 * 1024) return `${decimal(n / (1024 * 1024 * 1024), 2)} GB`;
+    if (n >= 1024 * 1024) return `${decimal(n / (1024 * 1024), 1)} MB`;
     if (n >= 1024) return `${Math.round(n / 1024)} KB`;
     return `${n} B`;
+  }
+
+  // --- Organização e filtros da exportação em massa ---
+  // Tamanho em bytes informado pelo WhatsApp antes do download (fileLength). Quando
+  // não existe, o limite de tamanho é aplicado depois do download.
+  function tamanhoDeclarado(m) {
+    const md = m?.mediaData || m?._mediaData || null;
+    const n = Number(md?.fileLength ?? m?.fileLength);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  // Verdadeiro quando o tamanho está dentro dos limites (null = sem limite).
+  function dentroDoTamanho(bytes, minBytes, maxBytes) {
+    if (!Number.isFinite(bytes)) return true;
+    if (minBytes != null && bytes < minBytes) return false;
+    if (maxBytes != null && bytes > maxBytes) return false;
+    return true;
+  }
+
+  // Impressão digital do arquivo (filehash), informada pelo WhatsApp: arquivos iguais
+  // têm o mesmo valor. Sem ela, o arquivo nunca é tratado como duplicado.
+  function impressaoDoArquivo(m) {
+    const md = m?.mediaData || m?._mediaData || null;
+    const h = md?.filehash || m?.filehash || '';
+    return typeof h === 'string' ? h.trim() : '';
+  }
+
+  // Pasta por ano e mês, a partir do horário da mensagem (horário local): AAAA/MM.
+  function pastaDaData(ts) {
+    const d = new Date((ts || Math.floor(Date.now() / 1000)) * 1000);
+    return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  // Data e hora do índice (horário local): AAAA-MM-DD HH:mm:ss.
+  function dataDoIndice(ts) {
+    const d = new Date((ts || Math.floor(Date.now() / 1000)) * 1000);
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+
+  // Campo de CSV: entre aspas quando preciso. Campos iniciados por = + - @ ou
+  // tabulação recebem apóstrofo, para o Excel não tratá-los como fórmula.
+  function escaparCampoCsv(valor, separador) {
+    let texto = valor === null || valor === undefined ? '' : String(valor);
+    if (/^[=+\-@\t\r]/.test(texto)) texto = `'${texto}`;
+    const precisaAspas = texto.includes(separador) || /["\r\n]/.test(texto);
+    return precisaAspas ? `"${texto.replace(/"/g, '""')}"` : texto;
+  }
+
+  // Índice da conversa: UTF-8 com BOM (acentos corretos no Excel) e quebras CRLF.
+  // Separador ";" em português (padrão do Excel no Brasil) e "," nos demais idiomas.
+  function montarIndiceCsv(linhas, t, idiomaCsv) {
+    const separador = idiomaCsv === 'pt-BR' ? ';' : ',';
+    const cabecalho = [t('csv.numero'), t('csv.arquivo'), t('csv.tipo'), t('csv.data'), t('csv.legenda'), t('csv.tamanho')];
+    const corpo = linhas.map((l) => [l.numero, l.arquivo, l.tipo, l.data, l.legenda, l.tamanho]);
+    return '\uFEFF' + [cabecalho, ...corpo]
+      .map((campos) => campos.map((c) => escaparCampoCsv(c, separador)).join(separador))
+      .join('\r\n') + '\r\n';
+  }
+
+  function rotuloTipo(kind, t) {
+    switch (kind) {
+      case 'image': return t('tipo.imagem');
+      case 'video': return t('tipo.video');
+      case 'ptt': case 'audio': return t('tipo.audio');
+      case 'document': return t('tipo.documento');
+      case 'sticker': return t('tipo.figurinha');
+      case 'link': return t('tipo.link');
+      default: return t('tipo.midia');
+    }
   }
 
   // --- Processamento em ordem com busca paralela ---
@@ -2163,7 +2281,7 @@
         if (i >= lista.length) return;
         let resultado = null;
         try { resultado = await preparar(lista[i], i); }
-        catch (e) { registrar(`Erro no item ${i + 1}: ${e?.message || e}`); }
+        catch (e) { registrar(T('app.erroItem', { n: i + 1, erro: e?.message || e })); }
         prontos.set(i, resultado);
         avisar();
       }
@@ -2176,7 +2294,7 @@
         prontos.delete(proximoConsumir);
         const i = proximoConsumir++;
         try { await consumir(resultado, i); }
-        catch (e) { registrar(`Erro ao salvar o item ${i + 1}: ${e?.message || e}`); }
+        catch (e) { registrar(T('app.erroSalvarItem', { n: i + 1, erro: e?.message || e })); }
         avisar();
       }
     };
@@ -2191,7 +2309,7 @@
     await ensureReady();
 
     if (!chatId) {
-      log('Nenhuma conversa selecionada.');
+      log(T('app.semConversa'));
       return { count: 0 };
     }
 
@@ -2202,11 +2320,16 @@
       captureNextMessageCaption: pack?.captureNextMessageCaption !== false,
       captureReplyCaption: pack?.captureReplyCaption !== false,
       estimatedBatch: pack?.deepScan ? 1000 : 700,
-      maxBatches: pack?.deepScan ? 200 : 80
+      maxBatches: pack?.deepScan ? 200 : 80,
+      filtros: {
+        minBytes: pack?.minBytes ?? null,
+        maxBytes: pack?.maxBytes ?? null,
+        skipDuplicates: !!pack?.skipDuplicates
+      }
     });
 
     if (!msgs.length) {
-      log('Nada encontrado com esses filtros.');
+      log(T('app.nadaEncontrado'));
       return { count: 0 };
     }
 
@@ -2214,7 +2337,7 @@
     // quando solicitado, também nos salvamentos.
     const preserveChatOrder = pack?.preserveChatOrder !== false;
 
-    log(`Baixando ${msgs.length} item(ns)…`);
+    log(T('app.baixando', { n: msgs.length }));
 
     const chatName = chatsFriendlyMap.get(chatId) || 'Chat';
     const chatFolder = sanitizeFilename(chatName) || 'Chat';
@@ -2235,7 +2358,7 @@
       if (exportKind === 'link') {
         try {
           const links = extractMessageLinks(m);
-          if (!links.length) throw new Error('o item de link não tem endereço aproveitável');
+          if (!links.length) throw new Error(T('app.linkSemEndereco'));
           const senderName = naming?.includeSenderName ? await resolveSenderName(m) : '';
           const primary = links[0];
           const linkPart = linkFilenamePart(primary);
@@ -2262,19 +2385,19 @@
           // Windows, sem duplicar a extensão quando o corte não é necessário.
           const filename = Array.from(rawFilename).length <= 200 ? rawFilename : `${finalizeFilenamePart(rawFilename, 196)}.txt`;
           const text = [
-            'WhatSave: exportação de link',
+            T('app.tituloLink'),
             '',
-            ...links.map(url => `Endereço: ${url}`),
+            ...links.map(url => T('app.enderecoLink', { url })),
             ''
           ].join('\r\n');
           const bytes = strToUtf8Bytes(text);
           const arrayBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-          result = { filename, mime: 'text/plain;charset=utf-8', arrayBuffer, bytes, ts };
+          result = { filename, mime: 'text/plain;charset=utf-8', arrayBuffer, bytes, ts, index, kind: 'link', legenda: '' };
         } catch (e) {
-          log(`Erro no item ${index}: ${e?.message || e}`);
+          log(T('app.erroItem', { n: index, erro: e?.message || e }));
         }
       } else if (isProbablyUnavailableByMessage(m)) {
-        log(`Item ${index} ignorado: mídia indisponível.`);
+        log(T('app.itemIndisponivel', { n: index }));
       } else {
         try {
           const blob = await safeDownloadBlob(m, { timeoutMs: getTimeoutForMedia(m), retries: 1 });
@@ -2282,16 +2405,23 @@
             // safeDownloadBlob() já registrou o motivo.
           } else {
             const arrayBuffer = await blob.arrayBuffer();
-            const mime = blob.type || m.mimetype || 'application/octet-stream';
-            const senderName = naming?.includeSenderName ? await resolveSenderName(m) : '';
-            const filename = makeFilename({
-              chatName, senderName, ts, index, mime,
-              caption: m.__wamdCaption || getOwnMediaCaption(m) || '', extHint: '', naming, message: m, kind
-            });
-            result = { filename, mime, arrayBuffer, bytes: new Uint8Array(arrayBuffer), ts };
+            if (!dentroDoTamanho(arrayBuffer.byteLength, pack?.minBytes ?? null, pack?.maxBytes ?? null)) {
+              // Item fora do limite de tamanho: não é salvo. Como o tamanho só é conhecido
+              // depois do download, a numeração deste item fica como lacuna.
+              log(T('app.ignoradoTamanho', { tamanho: formatarTamanho(arrayBuffer.byteLength), arquivo: String(index).padStart(4, '0') }));
+            } else {
+              const mime = blob.type || m.mimetype || 'application/octet-stream';
+              const senderName = naming?.includeSenderName ? await resolveSenderName(m) : '';
+              const caption = m.__wamdCaption || getOwnMediaCaption(m) || '';
+              const filename = makeFilename({
+                chatName, senderName, ts, index, mime,
+                caption, extHint: '', naming, message: m, kind
+              });
+              result = { filename, mime, arrayBuffer, bytes: new Uint8Array(arrayBuffer), ts, index, kind, legenda: caption };
+            }
           }
         } catch (e) {
-          log(`Erro no item ${index}: ${e?.message || e}`);
+          log(T('app.erroItem', { n: index, erro: e?.message || e }));
         }
       }
 
@@ -2301,6 +2431,21 @@
     }
 
     const pastaBase = `${PASTA_DOWNLOADS}/${chatFolder}`;
+    // Pasta de cada item: a da conversa, ou AAAA/MM dentro dela, quando solicitado.
+    const pastaDoItem = (entry) => (pack?.byYearMonth ? `${pastaBase}/${pastaDaData(entry.ts)}` : pastaBase);
+
+    // Linhas do índice da conversa: uma por item salvo.
+    const linhasIndice = [];
+    const registrarLinha = (entry) => {
+      linhasIndice.push({
+        numero: entry.index,
+        arquivo: entry.filename,
+        tipo: rotuloTipo(entry.kind, T),
+        data: dataDoIndice(entry.ts),
+        legenda: entry.legenda || '',
+        tamanho: entry.bytes?.length ?? 0
+      });
+    };
 
     // Salva um arquivo individual. Acima do limite de mensagens da extensão, o
     // arquivo vai direto pela página (cai na raiz de Downloads, com o nome da
@@ -2308,12 +2453,12 @@
     const salvarIndividual = async (entry) => {
       const tamanho = entry.arrayBuffer?.byteLength || 0;
       if (tamanho > LIMITE_PONTE_BYTES) {
-        log(`Arquivo grande (${formatarTamanho(tamanho)}) salvo na pasta Downloads: ${entry.filename}`);
+        log(T('app.arquivoGrande', { tamanho: formatarTamanho(tamanho), arquivo: entry.filename }));
         const res = saveBlobFromPage(new Blob([entry.arrayBuffer], { type: entry.mime || 'application/octet-stream' }), `${chatFolder}_${entry.filename}`);
-        if (!res.ok) log(`Falha ao salvar: ${entry.filename}, ${res.error}`);
+        if (!res.ok) log(T('app.falhaSalvar', { arquivo: entry.filename, erro: res.error }));
         return res.ok;
       }
-      const ack = await postDownload({ arrayBuffer: entry.arrayBuffer, filename: `${pastaBase}/${entry.filename}`, mime: entry.mime });
+      const ack = await postDownload({ arrayBuffer: entry.arrayBuffer, filename: `${pastaDoItem(entry)}/${entry.filename}`, mime: entry.mime });
       return !!ack?.ok;
     };
 
@@ -2331,11 +2476,11 @@
         numeroParte++;
         const sufixo = (ultima && numeroParte === 1) ? '' : `_parte${String(numeroParte).padStart(2, '0')}`;
         const zipName = `${chatFolder}_WhatSave${sufixo}.zip`;
-        log(`Gerando ${zipName} (${formatarTamanho(bytesParte)})…`);
+        log(T('app.gerandoZip', { zip: zipName, tamanho: formatarTamanho(bytesParte) }));
         const blob = makeZip(parte);
         const res = saveBlobFromPage(blob, zipName);
         if (res.ok) itensNoZip += parte.length;
-        else log(`Falha ao salvar: ${zipName}, ${res.error}`);
+        else log(T('app.falhaSalvar', { arquivo: zipName, erro: res.error }));
         parte = [];
         bytesParte = 0;
       };
@@ -2346,17 +2491,21 @@
         if (parte.length && (bytesParte + tamanho > LIMITE_PARTE_ZIP_BYTES || parte.length >= LIMITE_ITENS_ZIP)) {
           await fecharParte(false);
         }
-        parte.push({ name: entry.filename, bytes: entry.bytes, ts: entry.ts });
+        parte.push({ name: pack?.byYearMonth ? `${pastaDaData(entry.ts)}/${entry.filename}` : entry.filename, bytes: entry.bytes, ts: entry.ts });
+        registrarLinha(entry);
         bytesParte += tamanho;
       }, concurrency, log);
+      if (pack?.indexCsv && linhasIndice.length) {
+        parte.push({ name: `${chatFolder}_indice.csv`, bytes: strToUtf8Bytes(montarIndiceCsv(linhasIndice, T, idioma)), ts: 0 });
+      }
       await fecharParte(true);
 
       if (!numeroParte) {
-        log('Nenhum item pôde ser baixado.');
+        log(T('app.nenhumItem'));
         return { count: 0, zip: true };
       }
       saved = itensNoZip;
-      log(`Concluído: ${saved}/${total} item(ns) em ${numeroParte} ZIP(s).`);
+      log(T('app.concluidoZip', { s: saved, t: total, p: numeroParte }));
       return { count: saved, zip: true };
     }
 
@@ -2365,21 +2514,32 @@
       // acontecem um a um, na ordem do chat (janela deslizante limitada).
       await processarEmOrdem(msgs, prepareEntry, async (entry) => {
         if (!entry) return;
-        if (await salvarIndividual(entry)) saved++;
+        if (await salvarIndividual(entry)) { saved++; registrarLinha(entry); }
         reportProgress();
       }, concurrency, log);
     } else {
       await runPool(msgs, async (m, i) => {
         let entry = null;
         try { entry = await prepareEntry(m, i); }
-        catch (e) { log(`Erro no item ${i + 1}: ${e?.message || e}`); }
+        catch (e) { log(T('app.erroItem', { n: i + 1, erro: e?.message || e })); }
         if (!entry) return;
-        if (await salvarIndividual(entry)) saved++;
+        if (await salvarIndividual(entry)) { saved++; registrarLinha(entry); }
         reportProgress();
       }, concurrency);
     }
 
-    log(`Concluído: ${saved}/${total} item(ns).`);
+    if (pack?.indexCsv && !pack?.saveAsZip && linhasIndice.length) {
+      const nomeIndice = `${chatFolder}_indice.csv`;
+      const csv = strToUtf8Bytes(montarIndiceCsv(linhasIndice, T, idioma));
+      const ack = await postDownload({
+        arrayBuffer: csv.buffer.slice(csv.byteOffset, csv.byteOffset + csv.byteLength),
+        filename: `${pastaBase}/${nomeIndice}`,
+        mime: 'text/csv;charset=utf-8'
+      });
+      if (ack?.ok) log(T('app.indiceSalvo', { arquivo: nomeIndice, n: linhasIndice.length }));
+    }
+
+    log(T('app.concluido', { s: saved, t: total }));
     return { count: saved };
   }
 
@@ -2390,6 +2550,7 @@
     if (!data || data.__from !== 'wamd:inpage' || data.type !== 'popup:cmd') return;
 
     const { cmd, payload } = data;
+    definirIdioma(payload?.idioma);
 
     try {
       if (cmd === 'listChats') {
@@ -2401,7 +2562,7 @@
       if (cmd === 'getStats') {
         const { selectedChatId } = payload || {};
         if (!selectedChatId) {
-          window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: 'Nenhuma conversa informada' }, '*');
+          window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: T('app.semConversaInformada') }, '*');
           return;
         }
         const stats = await getChatStats(selectedChatId);
@@ -2412,7 +2573,7 @@
       if (cmd === 'loadMore') {
         const { selectedChatId } = payload || {};
         if (!selectedChatId) {
-          window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: 'Nenhuma conversa informada' }, '*');
+          window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: T('app.semConversaInformada') }, '*');
           return;
         }
         const result = await loadMoreMessages(selectedChatId);
@@ -2425,7 +2586,7 @@
         const ids = Array.isArray(chatIds) ? chatIds.filter(Boolean) : [];
 
         if (!ids.length) {
-          window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: 'Nenhuma conversa selecionada' }, '*');
+          window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: T('app.semConversaSelecionada') }, '*');
           return;
         }
 
@@ -2433,7 +2594,7 @@
         // dobrariam a carga nos servidores do WhatsApp, o suficiente para estourar o
         // tempo limite de vídeos grandes.
         if (downloadInProgress) {
-          log('Exportação em andamento. Aguarde.');
+          log(T('app.exportacaoEmAndamento'));
           return;
         }
         downloadInProgress = true;
@@ -2448,7 +2609,7 @@
           for (let i = 0; i < ids.length; i++) {
             const chatId = ids[i];
             const chatName = map.get(chatId) || chatId;
-            if (ids.length > 1) log(`Conversa ${i + 1}/${ids.length}: ${chatName}`);
+            if (ids.length > 1) log(T('app.conversaDe', { i: i + 1, n: ids.length, nome: chatName }));
 
             const res = await downloadMessages({ chatId, chatsFriendlyMap: map, types, from, to, naming, pack });
             totalCount += res?.count || 0;
@@ -2464,7 +2625,7 @@
         return;
       }
 
-      window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: 'Comando desconhecido' }, '*');
+      window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: T('app.comandoDesconhecido') }, '*');
     } catch (e) {
       window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: String(e?.message || e) }, '*');
     }
@@ -2481,7 +2642,7 @@
       if (cmd === 'download') {
         const { chatIds, selectedChatId, types, dateFrom, dateTo, naming, pack } = payload || {};
         const ids = Array.isArray(chatIds) ? chatIds.filter(Boolean) : (selectedChatId ? [selectedChatId] : []);
-        if (!ids.length) return { ok: false, error: 'Nenhuma conversa informada' };
+        if (!ids.length) return { ok: false, error: T('app.semConversaInformada') };
 
         const chats = await listChats();
         const map = new Map(chats.map(c => [c.id, c.name]));
@@ -2495,7 +2656,7 @@
         return { ok: true, data: { count: totalCount, chats: ids.length } };
       }
 
-      return { ok: false, error: 'Comando desconhecido' };
+      return { ok: false, error: T('app.comandoDesconhecido') };
     } catch (e) {
       return { ok: false, error: String(e?.message || e) };
     }
@@ -2513,7 +2674,10 @@
       dayRangeToEpochSeconds, intervaloDatas, withinRange,
       processarEmOrdem, runPool, makeZip, makeZipStore, crc32, formatarTamanho,
       ehBotaoMensagensAntigas, localizarListaMensagens, loadMoreMessages, medirMensagensCarregadas,
-      LIMITE_PONTE_BYTES, LIMITE_PARTE_ZIP_BYTES, LIMITE_ITENS_ZIP, PASTA_DOWNLOADS
+      LIMITE_PONTE_BYTES, LIMITE_PARTE_ZIP_BYTES, LIMITE_ITENS_ZIP, PASTA_DOWNLOADS,
+      tamanhoDeclarado, dentroDoTamanho, impressaoDoArquivo, pastaDaData, dataDoIndice,
+      escaparCampoCsv, montarIndiceCsv, rotuloTipo, definirIdioma, getIdioma: () => idioma,
+      fetchMediaMessages
     });
   }
 })();
