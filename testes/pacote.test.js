@@ -1,6 +1,5 @@
 // WhatSave — testes/pacote.test.js
-// Versão 1.6.0 (2026-12-01): pacotes de instalação, manifesto do Firefox e notas das
-// releases.
+// Versão 1.6.1 (2026-12-01): o teste do gerador lê a versão do manifesto, em vez de fixá-la.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
@@ -76,11 +75,12 @@ test('o gerador monta o pacote do Chrome e o do Firefox, sem arquivos de desenvo
   const { montarPacotes } = await importar('ferramentas/gerar-pacote.mjs');
   const saida = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-pacote-'));
   try {
-    const { versao, pacotes } = montarPacotes({ origem: RAIZ, saida, versao: '1.6.0' });
-    assert.equal(versao, '1.6.0');
-    assert.deepEqual(pacotes.map((p) => p.nome), ['WhatSave-1.6.0.zip', 'WhatSave-1.6.0-firefox.zip']);
+    const VERSAO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'manifest.json'), 'utf8')).version;
+    const { versao, pacotes } = montarPacotes({ origem: RAIZ, saida, versao: VERSAO });
+    assert.equal(versao, VERSAO);
+    assert.deepEqual(pacotes.map((p) => p.nome), [`WhatSave-${VERSAO}.zip`, `WhatSave-${VERSAO}-firefox.zip`]);
 
-    const chrome = unzipSync(new Uint8Array(fs.readFileSync(path.join(saida, 'WhatSave-1.6.0.zip'))));
+    const chrome = unzipSync(new Uint8Array(fs.readFileSync(path.join(saida, `WhatSave-${VERSAO}.zip`))));
     const nomes = Object.keys(chrome);
     assert.ok(nomes.includes('manifest.json'));
     assert.ok(nomes.includes('inpage/i18n.js'));
@@ -88,7 +88,7 @@ test('o gerador monta o pacote do Chrome e o do Firefox, sem arquivos de desenvo
     assert.equal(nomes.filter((n) => /^(README|CHANGELOG|PRIVACY|CLAUDE|package|testes\/|ferramentas\/|design\/|\.github\/)/.test(n)).length, 0);
     assert.equal(JSON.parse(strFromU8(chrome['manifest.json'])).background.service_worker, 'background.js');
 
-    const firefox = unzipSync(new Uint8Array(fs.readFileSync(path.join(saida, 'WhatSave-1.6.0-firefox.zip'))));
+    const firefox = unzipSync(new Uint8Array(fs.readFileSync(path.join(saida, `WhatSave-${VERSAO}-firefox.zip`))));
     assert.deepEqual(JSON.parse(strFromU8(firefox['manifest.json'])).background, { scripts: ['background.js'] });
   } finally {
     fs.rmSync(saida, { recursive: true, force: true });

@@ -1,8 +1,7 @@
 // WhatSave — inpage/app.js
-// Versão 1.6.0 (2026-12-01): textos em pt-BR ou en-US conforme o idioma do usuário;
-// filtros de tamanho e de duplicados (antes da numeração); pastas por ano e mês;
-// índice CSV de cada conversa; tamanho formatado conforme o idioma; confirmação do
-// comando de exportação ao popup e espera pela conversa antes de abri-la.
+// Versão 1.6.1 (2026-12-01): "Carregar mais mensagens" espera a conversa aberta ficar pronta
+// (ativa, desenhada e com a contagem estável) antes de buscar o histórico, para que o primeiro
+// clique funcione.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -14,7 +13,7 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.6.0';
+  const APP_VERSION = '1.6.1';
 
   // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
   // comando; sem ele, o idioma é o do próprio navegador.
@@ -665,6 +664,41 @@
     return false;
   }
 
+  // Id da conversa aberta na tela, quando o wa-js informa (null quando não informa).
+  function conversaAtiva() {
+    try {
+      const c = window.WPP?.chat?.getActiveChat?.();
+      const id = c?.id?._serialized || c?.id;
+      return typeof id === 'string' ? id : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // Logo depois de abrir a conversa, o painel ainda pode mostrar a conversa anterior ou
+  // estar vazio, e as estratégias falhariam (era por isso que o primeiro clique em
+  // "Carregar mais mensagens" às vezes não trazia nada). Espera a conversa ficar pronta:
+  // ativa, com linhas dela no painel e com a contagem estável por duas medições seguidas.
+  async function aguardarConversaAberta(chatId, contar, limiteMs = 8000) {
+    const inicio = Date.now();
+    const seletor = `#main [data-id*="${String(chatId).replace(/["\\]/g, '')}"]`;
+    let anterior = -1;
+    let estaveis = 0;
+    while (Date.now() - inicio < limiteMs) {
+      const ativa = conversaAtiva();
+      const pronta = (ativa === null || ativa === chatId) && !!document.querySelector(seletor);
+      const n = contar();
+      if (pronta && n === anterior) {
+        if (++estaveis >= 2) return true;
+      } else {
+        estaveis = 0;
+      }
+      anterior = n;
+      await esperar(400);
+    }
+    return false;
+  }
+
   async function loadMoreMessages(chatId) {
     await ensureReady();
     try {
@@ -674,7 +708,7 @@
       } catch (_) {
         try { await window.WPP.chat.openChatAt(chatId); } catch (_) {}
       }
-      await esperar(600);
+      await aguardarConversaAberta(chatId, () => medirMensagensCarregadas(chatId).quantidade);
 
       const chat = window.WPP?.whatsapp?.ChatStore?.get?.(chatId) || null;
       if (!chat && !document.querySelector('#main')) {
@@ -2753,7 +2787,7 @@
       compareMessages, messageTimestamp, messageStanzaId, replyTargetsMedia,
       dayRangeToEpochSeconds, intervaloDatas, withinRange,
       processarEmOrdem, runPool, makeZip, makeZipStore, crc32, formatarTamanho,
-      ehBotaoMensagensAntigas, localizarListaMensagens, loadMoreMessages, medirMensagensCarregadas,
+      ehBotaoMensagensAntigas, localizarListaMensagens, loadMoreMessages, medirMensagensCarregadas, aguardarConversaAberta,
       LIMITE_PONTE_BYTES, LIMITE_PARTE_ZIP_BYTES, LIMITE_ITENS_ZIP, PASTA_DOWNLOADS,
       tamanhoDeclarado, dentroDoTamanho, impressaoDoArquivo, pastaDaData, dataDoIndice,
       bytesUtf8, cortarPorBytes, limitarNomeArquivo, nomeDaConversa, itensDeMidia,
