@@ -118,3 +118,8 @@ test('o corte não separa bandeiras nem sequências com ZWJ', () => {
   assert.equal(cortado, 'a'.repeat(10));
   assert.ok(!cortado.endsWith('\u200D'));
 });
+
+test('o nome de uma legenda longa não termina com meia bandeira', () => {
+  const bandeira = '\u{1F1E7}\u{1F1F7}';
+  assert.equal(interno.sanitizeFilename('x'.repeat(119) + bandeira + 'z'), 'x'.repeat(119) + bandeira);
+});

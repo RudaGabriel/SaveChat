@@ -74,6 +74,7 @@ const TEXTOS = {
     tamanhoMaximoZero: 'O tamanho máximo precisa ser maior que zero (ao menos 1 byte).',
     tamanhoNaoNumerico: 'Informe apenas números nos limites de tamanho.',
     semRespostaExportacao: 'A página não confirmou o início da exportação. Recarregue o WhatsApp Web e tente novamente.',
+    exportacaoConfirmadaDepois: 'A página confirmou a exportação depois do prazo. A barra de progresso foi reaberta.',
     selecionarVisiveis: 'Selecionar visíveis',
     carregarMais: 'Carregar mais mensagens'
   },
@@ -94,6 +95,7 @@ const TEXTOS = {
     tamanhoMaximoZero: 'The maximum size must be greater than zero (at least 1 byte).',
     tamanhoNaoNumerico: 'Enter only numbers in the size limits.',
     semRespostaExportacao: 'The page did not confirm the start of the export. Reload WhatsApp Web and try again.',
+    exportacaoConfirmadaDepois: 'The page confirmed the export after the deadline. The progress bar was reopened.',
     selecionarVisiveis: 'Select visible',
     carregarMais: 'Load more messages'
   }
@@ -111,6 +113,8 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   const nome = `${idioma} ${dispositivo}`;
   const contexto = await navegador.newContext({ locale: idioma, ...contextoOpcoes });
   const pagina = await contexto.newPage();
+  // Quantas vezes um texto aparece no registro (o registro não é limpo entre os passos).
+  const contaLog = async (trecho) => (await pagina.textContent('#log')).split(trecho).length - 1;
   const erros = [];
   pagina.on('pageerror', (e) => erros.push(e.message));
   await pagina.addInitScript(simularChrome);
@@ -143,7 +147,7 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 3, `${nome}: filtro limpo`);
 
   // Selecionar visíveis marca só as conversas exibidas. Com "Caixa", só uma aparece; ao
-  // limpar o filtro, as outras precisam continuar sem marca (conferido sem clicar de novo).
+  // limpar o filtro, as outras precisam continuar sem marca (conferido sem clicar novamente).
   await pagina.fill('#chatFilter', 'Caixa');
   await pagina.click('#selectAll');
   assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 1, `${nome}: uma conversa exibida`);
@@ -195,13 +199,13 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   // para que o valor negativo do teste anterior não apareça primeiro.
   await pagina.fill('#minKb', '');
   await pagina.fill('#maxMb', '0');
+  const zerosAntes = await contaLog(T.tamanhoMaximoZero);
   await pagina.click('#start');
-  assert.ok((await pagina.textContent('#log')).includes(T.tamanhoMaximoZero), `${nome}: máximo zero`);
+  assert.equal(await contaLog(T.tamanhoMaximoZero), zerosAntes + 1, `${nome}: máximo zero`);
   await pagina.fill('#maxMb', '');
   await pagina.fill('#minKb', '');
 
   // Unidades diferentes: 100 KB de mínimo e 5 MB de máximo são válidos (a comparação é em bytes).
-  const contaLog = async (trecho) => (await pagina.textContent('#log')).split(trecho).length - 1;
   const invalidosAntes = await contaLog(T.tamanhoInvalido);
   await pagina.fill('#minKb', '100');
   await pagina.fill('#maxMb', '5');
@@ -216,8 +220,9 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   // Máximo tão pequeno que vale 0 byte: recusado, e não tratado como "sem limite".
   await pagina.fill('#minKb', '');
   await pagina.fill('#maxMb', '0.0000001');
+  const zerosBytesAntes = await contaLog(T.tamanhoMaximoZero);
   await pagina.click('#start');
-  assert.ok((await pagina.textContent('#log')).includes(T.tamanhoMaximoZero), `${nome}: máximo que vale 0 byte`);
+  assert.equal(await contaLog(T.tamanhoMaximoZero), zerosBytesAntes + 1, `${nome}: máximo que vale 0 byte`);
   // Texto que o campo numérico não aceita: aviso, em vez de ignorar o limite.
   await pagina.fill('#maxMb', '');
   await pagina.focus('#maxMb');
@@ -277,7 +282,8 @@ async function verificarPreferenciasDeData(navegador, idioma) {
 }
 
 // Confirmação da página: a barra de progresso só continua aberta se a página confirmar o
-// comando. Sem confirmação, ela fecha e o aviso aparece (por exemplo, se o app.js não carregou).
+// comando depois que ele é entregue. Sem confirmação, ela fecha com aviso; uma confirmação
+// que chega depois do prazo reabre a barra.
 async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   const T = TEXTOS[idioma];
   const nome = `${idioma} confirmação`;
@@ -292,18 +298,25 @@ async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   // Com uma aba do WhatsApp Web ativa, o envio ao content script é feito normalmente.
   await pagina.evaluate(() => { window.chrome.tabs.query = async () => [{ id: 1, url: 'https://web.whatsapp.com/' }]; });
   await pagina.click('#selectAll');
+  const contaAviso = async () => (await pagina.textContent('#log')).split(T.semRespostaExportacao).length - 1;
 
-  // Com a confirmação, a barra continua aberta.
+  // 1) Confirmação antes do prazo: a barra continua aberta depois de 5 s, sem aviso.
   await pagina.click('#start');
   await entregar(pagina, { type: 'inpage:ack', cmd: 'download' });
-  await pagina.waitForTimeout(200);
-  assert.equal(await pagina.isVisible('#progressWrap'), true, `${nome}: barra aberta depois da confirmação`);
+  await pagina.waitForTimeout(5600);
+  assert.equal(await pagina.isVisible('#progressWrap'), true, `${nome}: barra aberta com a confirmação`);
+  assert.equal(await contaAviso(), 0, `${nome}: sem aviso quando há confirmação`);
 
-  // Sem a confirmação, a barra fecha e o aviso aparece.
+  // 2) Sem confirmação: a barra fecha depois de 5 s e o aviso aparece uma vez.
   await pagina.click('#start');
   await pagina.waitForTimeout(5600);
   assert.equal(await pagina.isVisible('#progressWrap'), false, `${nome}: barra fechada sem confirmação`);
-  assert.ok((await pagina.textContent('#log')).includes(T.semRespostaExportacao), `${nome}: aviso de falta de confirmação`);
+  assert.equal(await contaAviso(), 1, `${nome}: aviso uma vez`);
+
+  // 3) Confirmação que chega depois do prazo: a barra volta a aparecer e o registro diz por quê.
+  await entregar(pagina, { type: 'inpage:ack', cmd: 'download' });
+  assert.equal(await pagina.isVisible('#progressWrap'), true, `${nome}: barra reaberta pela confirmação tardia`);
+  assert.ok((await pagina.textContent('#log')).includes(T.exportacaoConfirmadaDepois), `${nome}: aviso da confirmação tardia`);
   assert.deepEqual(erros, [], `${nome}: erros de JavaScript`);
   await contexto.close();
   console.log(`Confirmação aprovada (${nome}).`);

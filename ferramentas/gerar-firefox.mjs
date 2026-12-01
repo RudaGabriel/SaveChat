@@ -13,28 +13,68 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { avaliarPastaDeSaida, manifestoFirefox } from './pacote.mjs';
+import { avaliarPastaDeSaida, ehSaidaDoPacoteFirefox, manifestoFirefox } from './pacote.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const destino = resolve(process.argv[2] || join(raiz, 'dist', 'firefox'));
 const manifesto = JSON.parse(readFileSync(join(raiz, 'manifest.json'), 'utf8'));
 
 // Fatos sobre a pasta de saída. A decisão de apagar e recriar fica em avaliarPastaDeSaida
-// (pacote.mjs), que protege a raiz do disco, o projeto e pastas que não são saídas deste pacote.
+// (pacote.mjs). Caminho e nome não bastam: um link simbólico, uma junção ou outro nome para o
+// projeto aponta para o mesmo diretório, por isso também é comparado o inode (dev e ino) da
+// pasta de saída com o da raiz e o de cada pasta acima dela.
 const idDoFirefox = (m) => m?.browser_specific_settings?.gecko?.id || null;
 const existe = existsSync(destino);
 const ehPasta = existe && statSync(destino).isDirectory();
 const vazia = ehPasta && readdirSync(destino).length === 0;
-let saidaAnterior = false;
-if (ehPasta && idDoFirefox(manifesto) && existsSync(join(destino, 'manifest.json'))) {
+
+const lerManifesto = (caminho) => {
   try {
-    saidaAnterior = idDoFirefox(JSON.parse(readFileSync(join(destino, 'manifest.json'), 'utf8'))) === idDoFirefox(manifesto);
+    return JSON.parse(readFileSync(caminho, 'utf8'));
   } catch (_) {
-    saidaAnterior = false;
+    return null;
+  }
+};
+
+let saidaAnterior = false;
+if (ehPasta && existsSync(join(destino, 'manifest.json'))) {
+  saidaAnterior = ehSaidaDoPacoteFirefox({
+    manifestoDestino: lerManifesto(join(destino, 'manifest.json')),
+    idEsperado: idDoFirefox(manifesto),
+    temPackageJson: existsSync(join(destino, 'package.json')),
+    temGit: existsSync(join(destino, '.git'))
+  });
+}
+
+// Verdadeiro quando a pasta de saída é, pelo inode, o projeto ou uma pasta que o contém.
+// Na dúvida (uma pasta acima do projeto não pode ser lida), recusa.
+function ehOProjetoOuAncestral() {
+  if (!existe) return false;
+  try {
+    const alvo = statSync(destino);
+    if (!alvo.ino) return false; // alguns sistemas de arquivos não informam o inode
+    let atual = raiz;
+    for (;;) {
+      const s = statSync(atual);
+      if (s.dev === alvo.dev && s.ino === alvo.ino) return true;
+      const pai = dirname(atual);
+      if (pai === atual) return false;
+      atual = pai;
+    }
+  } catch (_) {
+    return true;
   }
 }
+
 const avaliacao = avaliarPastaDeSaida({
-  destino, raiz, saidaPadrao: join(raiz, 'dist'), existe, ehPasta, vazia, saidaAnterior
+  destino,
+  raiz,
+  saidaPadrao: join(raiz, 'dist'),
+  existe,
+  ehPasta,
+  vazia,
+  saidaAnterior,
+  mesmoQueProjetoOuAncestral: ehOProjetoOuAncestral()
 });
 if (!avaliacao.ok) {
   console.error(`Pasta de saída recusada (${avaliacao.motivo}): ${destino}`);

@@ -167,7 +167,7 @@ test('pasta de saída externa: só quando não existe, está vazia ou é saída 
   assert.equal(avalia('/tmp/arquivo.txt', { existe: true, ehPasta: false }).ok, false, 'arquivo');
 });
 
-test('pasta de saída no Windows: compara sem diferenciar maiúsculas e aceita só dist\\firefox', async () => {
+test('pasta de saída no Windows: compara sem diferenciar maiúsculas e aceita pastas dentro de dist', async () => {
   const { avaliarPastaDeSaida } = await importar('ferramentas/pacote.mjs');
   const raiz = 'C:\\Users\\dev\\WhatSave';
   const avalia = (destino, extra = {}) => avaliarPastaDeSaida({
@@ -178,4 +178,63 @@ test('pasta de saída no Windows: compara sem diferenciar maiúsculas e aceita s
   assert.equal(avalia('C:\\Users\\dev').ok, false, 'pasta que contém o projeto');
   assert.equal(avalia('C:\\Users\\dev\\WhatSave\\dist\\firefox').ok, true, 'dentro de dist');
   assert.equal(avalia('D:\\saida', { existe: false }).ok, true, 'outra unidade, inexistente');
+});
+
+test('pasta de saída: um nome que começa com dois pontos continua dentro do projeto', async () => {
+  const { avaliarPastaDeSaida } = await importar('ferramentas/pacote.mjs');
+  const raiz = '/home/dev/WhatSave';
+  const resultado = avaliarPastaDeSaida({ destino: `${raiz}/..saida`, raiz, saidaPadrao: `${raiz}/dist`, caminho: path.posix });
+  assert.equal(resultado.ok, false, 'fora de dist, mesmo sem existir');
+});
+
+test('pasta de saída: o mesmo diretório do projeto por link ou outro nome é recusado', async () => {
+  const { avaliarPastaDeSaida } = await importar('ferramentas/pacote.mjs');
+  const resultado = avaliarPastaDeSaida({
+    destino: '/tmp/atalho', raiz: '/home/dev/WhatSave', saidaPadrao: '/home/dev/WhatSave/dist',
+    existe: true, vazia: true, mesmoQueProjetoOuAncestral: true, caminho: path.posix
+  });
+  assert.equal(resultado.ok, false, 'mesmo com pasta vazia');
+});
+
+test('identifica uma saída anterior: manifesto do Firefox sem arquivos do projeto', async () => {
+  const { ehSaidaDoPacoteFirefox } = await importar('ferramentas/pacote.mjs');
+  const id = 'whatsave@rudagabriel.github.io';
+  const origem = { background: { service_worker: 'background.js' }, browser_specific_settings: { gecko: { id } } };
+  const saida = { background: { scripts: ['background.js'] }, browser_specific_settings: { gecko: { id } } };
+  assert.equal(ehSaidaDoPacoteFirefox({ manifestoDestino: origem, idEsperado: id }), false, 'o manifesto de origem não é saída');
+  assert.equal(ehSaidaDoPacoteFirefox({ manifestoDestino: saida, idEsperado: id }), true);
+  assert.equal(ehSaidaDoPacoteFirefox({ manifestoDestino: saida, idEsperado: id, temPackageJson: true }), false, 'com package.json é o projeto');
+  assert.equal(ehSaidaDoPacoteFirefox({ manifestoDestino: saida, idEsperado: id, temGit: true }), false, 'com .git é o projeto');
+  assert.equal(ehSaidaDoPacoteFirefox({ manifestoDestino: { ...saida, browser_specific_settings: { gecko: { id: 'outro@x' } } }, idEsperado: id }), false, 'outro id');
+  assert.equal(ehSaidaDoPacoteFirefox({ manifestoDestino: null, idEsperado: id }), false, 'manifesto ilegível');
+});
+
+test('o gerador recusa, com status 1 e sem apagar nada, uma pasta com conteúdo que não é saída', async () => {
+  const { spawnSync } = require('node:child_process');
+  const os = require('node:os');
+  const fs = require('node:fs');
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-firefox-'));
+  try {
+    fs.writeFileSync(path.join(pasta, 'arquivo-do-usuario.txt'), 'não apagar');
+    const r = spawnSync(process.execPath, [path.join(RAIZ, 'ferramentas', 'gerar-firefox.mjs'), pasta], { encoding: 'utf8' });
+    assert.equal(r.status, 1, r.stderr);
+    assert.equal(fs.readFileSync(path.join(pasta, 'arquivo-do-usuario.txt'), 'utf8'), 'não apagar');
+  } finally {
+    fs.rmSync(pasta, { recursive: true, force: true });
+  }
+});
+
+test('o gerador recusa uma cópia do projeto (mesmo id) como se fosse saída anterior', async () => {
+  const { spawnSync } = require('node:child_process');
+  const os = require('node:os');
+  const fs = require('node:fs');
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-copia-'));
+  try {
+    fs.copyFileSync(path.join(RAIZ, 'manifest.json'), path.join(pasta, 'manifest.json'));
+    const r = spawnSync(process.execPath, [path.join(RAIZ, 'ferramentas', 'gerar-firefox.mjs'), pasta], { encoding: 'utf8' });
+    assert.equal(r.status, 1, r.stderr);
+    assert.ok(fs.existsSync(path.join(pasta, 'manifest.json')), 'a cópia continua intacta');
+  } finally {
+    fs.rmSync(pasta, { recursive: true, force: true });
+  }
 });

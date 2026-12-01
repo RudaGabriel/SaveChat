@@ -2,7 +2,8 @@
 // Versão 1.6.0 (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador;
 // idioma enviado a cada comando da página; filtro e "Selecionar visíveis" para as
 // conversas; atalhos de período; opções de pastas por data, índice CSV, tamanho e
-// duplicados, com validação dos limites.
+// duplicados, com validação dos limites; confirmação da exportação pela página (prazo de 5 s,
+// contado a partir da entrega do comando).
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -471,6 +472,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     log(T('log.conversasEncontradas', { n: chats.length }));
   } else if (data.type === 'inpage:resp' && data.cmd === 'getStats') {
     displayStats(data.payload || {});
+  } else if (data.type === 'inpage:ack' && !pendente) {
+    // Confirmação que chegou depois do prazo: a exportação está rodando, então a barra volta.
+    progWrap.style.display = 'block';
+    log(T('log.exportacaoConfirmadaDepois'));
   } else if (data.type === 'inpage:error') {
     log(T('log.erro', { erro: data.error }));
     // Uma exportação já em andamento não encerra a barra de progresso que está rodando.
@@ -735,9 +740,10 @@ D('#start').addEventListener('click', async () => {
   progWrap.style.display = 'block';
   bar.style.width = '4%';
 
-  // A página confirma logo que recebe o comando. Sem confirmação (por exemplo, se o
-  // app.js não carregou), a barra de progresso é fechada e o usuário é avisado.
-  const confirmacao = aguardarResposta('download', 5000);
+  // A espera pela confirmação da página é registrada antes do envio (a confirmação pode
+  // chegar logo), mas o prazo de 5 s só começa depois que o comando foi entregue. Assim, a
+  // injeção do app.js (que pode recarregar a aba) não conta como página sem resposta.
+  const confirmacao = aguardarResposta('download', 60000);
   try {
     const enviado = await sendToPage({
       __from: 'wamd:inpage',
@@ -750,8 +756,14 @@ D('#start').addEventListener('click', async () => {
       progWrap.style.display = 'none';
       return;
     }
-    const resposta = await confirmacao;
+    let prazo = null;
+    const esperaDoPrazo = new Promise((resolve) => {
+      prazo = setTimeout(() => resolve({ timeout: true }), 5000);
+    });
+    const resposta = await Promise.race([confirmacao, esperaDoPrazo]);
+    clearTimeout(prazo);
     if (resposta.timeout) {
+      cancelarResposta('download', T('log.semRespostaExportacao'));
       log(T('log.semRespostaExportacao'));
       progWrap.style.display = 'none';
     }

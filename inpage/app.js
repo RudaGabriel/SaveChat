@@ -1,7 +1,8 @@
 // WhatSave — inpage/app.js
 // Versão 1.6.0 (2026-12-01): textos em pt-BR ou en-US conforme o idioma do usuário;
 // filtros de tamanho e de duplicados (antes da numeração); pastas por ano e mês;
-// índice CSV de cada conversa; tamanho formatado conforme o idioma.
+// índice CSV de cada conversa; tamanho formatado conforme o idioma; confirmação do
+// comando de exportação ao popup e espera pela conversa antes de abri-la.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -117,7 +118,7 @@
   // Corta por code point (nunca parte um emoji/par substituto ao meio), remove
   // pontos/espaços finais (proibidos no Windows) e evita nomes reservados.
   function safeSlice(str, max) {
-    const chars = Array.from(String(str || ''));
+    const chars = caracteresVisiveis(String(str || ''));
     return chars.length <= max ? chars.join('') : chars.slice(0, max).join('');
   }
 
@@ -128,7 +129,7 @@
   }
 
   // Quantidade de bytes UTF-8 de um texto, contada por ponto de código (sem codificar
-  // o texto inteiro de novo).
+  // o texto inteiro novamente).
   function bytesUtf8(texto) {
     let total = 0;
     for (const caractere of String(texto || '')) {
@@ -388,9 +389,11 @@
   // Espera, sem abrir a conversa, até o wa-js devolver mensagens dela. Abrir a conversa
   // no WhatsApp Web marca as mensagens como lidas; por isso a abertura fica como último
   // recurso, usada só quando as leituras continuam trazendo mensagens de outra conversa.
-  // Retorna quando o lote já é da conversa, quando ela não tem mensagens (ou quando a
-  // leitura falha) ou quando o prazo acaba.
-  async function aguardarConversaCarregada(chatId, limiteMs = 3000, intervaloMs = 500) {
+  // minimoProprio é a fração de mensagens próprias que basta para considerar a conversa
+  // carregada: o mesmo critério que a leitura usa para decidir abri-la (40% nas
+  // estatísticas e 20% na busca de mídias). Retorna quando o lote já basta, quando a
+  // conversa não tem mensagens (ou a leitura falha) ou quando o prazo acaba.
+  async function aguardarConversaCarregada(chatId, { limiteMs = 3000, intervaloMs = 500, minimoProprio = 0.4 } = {}) {
     const inicio = Date.now();
     for (;;) {
       let lote = null;
@@ -404,16 +407,16 @@
         const c = msgChatSerialized(m);
         return !c || c === chatId;
       }).length;
-      if (proprias >= Math.max(1, Math.ceil(lote.length * 0.4))) return;
+      if (proprias >= Math.max(1, Math.ceil(lote.length * minimoProprio))) return;
       if (Date.now() - inicio >= limiteMs) return;
       await esperar(intervaloMs);
     }
   }
 
-  async function getChatStats(chatId) {
+  async function getChatStats(chatId, opcoesEspera = {}) {
     await ensureReady();
     try {
-      await aguardarConversaCarregada(chatId);
+      await aguardarConversaCarregada(chatId, opcoesEspera);
       let msgs = null;
       try {
         msgs = await window.WPP.chat.getMessages(chatId, { count: 10000 });
@@ -1568,7 +1571,7 @@
 
     log(T('app.analisando'));
     // Espera a conversa carregar, sem abri-la (abrir marca as mensagens como lidas).
-    await aguardarConversaCarregada(chatId);
+    await aguardarConversaCarregada(chatId, { minimoProprio: 0.2 });
 
     const msgId = (m) => {
       if (typeof m === 'string') return m;
@@ -2015,8 +2018,10 @@
   async function executarExportacao(payload) {
     const { chatIds, selectedChatId, types, dateFrom, dateTo, naming, pack } = payload || {};
     const ids = Array.isArray(chatIds) ? chatIds.filter(Boolean) : (selectedChatId ? [selectedChatId] : []);
-    if (!ids.length) return { ok: false, error: T('app.semConversaSelecionada') };
+    // A guarda vem antes da validação: uma chamada sem conversas, feita durante outra
+    // exportação, não pode ser lida como erro de quem acompanha a barra de progresso.
     if (downloadInProgress) return { ok: false, error: T('app.exportacaoEmAndamento'), ocupado: true };
+    if (!ids.length) return { ok: false, error: T('app.semConversaSelecionada') };
     downloadInProgress = true;
     try {
       const chats = await listChats();
@@ -2718,9 +2723,14 @@
       }
 
       if (cmd === 'download') {
-        const resultado = await executarExportacao(payload);
+        let resultado;
+        try {
+          resultado = await executarExportacao(payload);
+        } catch (e) {
+          resultado = { ok: false, error: String(e?.message || e) };
+        }
         // Informa também o popup, para que a barra de progresso feche se a exportação
-        // tiver sido iniciada pelo console da página.
+        // tiver sido iniciada pelo console da página (inclusive quando ela falha).
         if (resultado.ok) window.postMessage({ __from: 'wamd:inpage', type: 'inpage:resp', cmd, payload: resultado.data }, '*');
         else window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: resultado.error, ocupado: resultado.ocupado === true }, '*');
         return resultado;
@@ -2748,7 +2758,7 @@
       tamanhoDeclarado, dentroDoTamanho, impressaoDoArquivo, pastaDaData, dataDoIndice,
       bytesUtf8, cortarPorBytes, limitarNomeArquivo, nomeDaConversa, itensDeMidia,
       escaparCampoCsv, montarIndiceCsv, rotuloTipo, definirIdioma, getIdioma: () => idioma,
-      fetchMediaMessages, aguardarConversaCarregada
+      fetchMediaMessages, aguardarConversaCarregada, getChatStats
     });
   }
 })();

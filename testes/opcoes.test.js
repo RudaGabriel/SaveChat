@@ -212,7 +212,7 @@ test('espera o wa-js carregar a conversa, sem abri-la', async () => {
       openChatBottom: async (id) => { abertas.push(id); }
     }
   };
-  await app.interno.aguardarConversaCarregada('CHAT@c.us', 5000, 1);
+  await app.interno.aguardarConversaCarregada('CHAT@c.us', { limiteMs: 5000, intervaloMs: 1 });
   assert.equal(leitura.chamadas.length, 3, 'relê até a conversa aparecer');
   assert.equal(abertas.length, 0, 'não abre a conversa');
 });
@@ -227,7 +227,7 @@ test('no prazo esgotado, devolve sem abrir (a abertura é decidida por quem cham
       openChatBottom: async () => { abertas.push(1); }
     }
   };
-  await app.interno.aguardarConversaCarregada('CHAT@c.us', 30, 5);
+  await app.interno.aguardarConversaCarregada('CHAT@c.us', { limiteMs: 30, intervaloMs: 5 });
   assert.ok(leitura.chamadas.length >= 2, 'tenta mais de uma vez dentro do prazo');
   assert.equal(abertas.length, 0);
 });
@@ -236,14 +236,14 @@ test('conversa sem mensagens não gera espera', async () => {
   const leitura = leituraEmSequencia([[]]);
   const app = carregarApp();
   app.janela.WPP = { chat: { getMessages: (id, opts) => leitura.getMessages(id, opts) } };
-  await app.interno.aguardarConversaCarregada('CHAT@c.us', 5000, 1000);
+  await app.interno.aguardarConversaCarregada('CHAT@c.us', { limiteMs: 5000, intervaloMs: 1000 });
   assert.equal(leitura.chamadas.length, 1);
 });
 
-test('erro ao ler mensagens não interrompe a espera', async () => {
+test('erro ao ler mensagens encerra a espera sem lançar exceção', async () => {
   const app = carregarApp();
   app.janela.WPP = { chat: { getMessages: async () => { throw new Error('indisponível'); } } };
-  await assert.doesNotReject(app.interno.aguardarConversaCarregada('CHAT@c.us', 50, 5));
+  await assert.doesNotReject(app.interno.aguardarConversaCarregada('CHAT@c.us', { limiteMs: 50, intervaloMs: 5 }));
 });
 
 test('uma exportação em andamento recusa outra, e o idioma não muda enquanto ela roda', async () => {
@@ -264,4 +264,77 @@ test('uma exportação em andamento recusa outra, e o idioma não muda enquanto 
   liberar();
   const concluida = await primeira;
   assert.equal(concluida.ok, true);
+});
+
+// --- Confirmação, espera e abertura (conferidas pelas mensagens publicadas) ----------
+
+const propriaDaConversa = (id) => ({ id: { _serialized: `p${id}`, remote: { _serialized: 'CHAT@c.us' } } });
+const deOutraConversa = (id) => ({ id: { _serialized: `o${id}`, remote: { _serialized: 'OUTRA@c.us' } } });
+
+test('estatísticas esperam a conversa carregar e só a abrem se ela não carregar', async () => {
+  // Caso 1: a primeira leitura traz outra conversa; depois, a conversa certa aparece. Não abre.
+  const app1 = carregarApp();
+  let leituras1 = 0;
+  let abertas1 = 0;
+  app1.janela.WPP = {
+    chat: {
+      list: async () => [],
+      getMessages: async () => {
+        leituras1++;
+        return leituras1 === 1 ? [deOutraConversa(1), deOutraConversa(2)] : [propriaDaConversa(1), propriaDaConversa(2)];
+      },
+      openChatBottom: async () => { abertas1++; }
+    }
+  };
+  await app1.interno.getChatStats('CHAT@c.us', { limiteMs: 200, intervaloMs: 1 });
+  assert.equal(abertas1, 0, 'não abre quando a espera basta');
+
+  // Caso 2: a conversa nunca carrega. Depois do prazo, abre uma vez, como último recurso.
+  const app2 = carregarApp();
+  let abertas2 = 0;
+  app2.janela.WPP = {
+    chat: {
+      list: async () => [],
+      getMessages: async () => [deOutraConversa(1), deOutraConversa(2)],
+      openChatBottom: async () => { abertas2++; }
+    }
+  };
+  await app2.interno.getChatStats('CHAT@c.us', { limiteMs: 20, intervaloMs: 1 });
+  assert.equal(abertas2, 1, 'abre uma vez, como último recurso');
+});
+
+test('a página confirma o comando de exportação logo no início', async () => {
+  const app = carregarApp();
+  app.janela.WPP = { chat: { list: async () => [], getMessages: async () => [] } };
+  for (const ouvinte of app.janela.__ouvintesMensagem) {
+    ouvinte({ data: { __from: 'wamd:inpage', type: 'popup:cmd', cmd: 'download', payload: { chatIds: [] } } });
+  }
+  await new Promise((r) => setTimeout(r, 30));
+  const confirmacao = app.mensagens.find((m) => m.type === 'inpage:ack' && m.cmd === 'download');
+  assert.ok(confirmacao, 'o popup recebe a confirmação');
+});
+
+test('a exportação pelo console informa o resultado também ao popup, mesmo sem conversas', async () => {
+  const app = carregarApp();
+  app.janela.WPP = { chat: { list: async () => [], getMessages: async () => [] } };
+  const resultado = await app.janela.__WAMD_DIRECT_CMD('download', { chatIds: [] });
+  assert.equal(resultado.ok, false);
+  assert.ok(app.mensagens.some((m) => m.type === 'inpage:error' && m.cmd === 'download'), 'o popup recebe o erro');
+});
+
+test('com uma exportação em andamento, uma chamada sem conversas é recusada como ocupada', async () => {
+  const app = carregarApp();
+  let liberar = () => {};
+  app.janela.WPP = {
+    chat: {
+      list: () => new Promise((resolver) => { liberar = () => resolver([]); }),
+      getMessages: async () => []
+    }
+  };
+  const primeira = app.janela.__WAMD_DIRECT_CMD('download', { chatIds: ['CHAT@c.us'] });
+  await new Promise((r) => setTimeout(r, 20));
+  const segunda = await app.janela.__WAMD_DIRECT_CMD('download', {});
+  assert.equal(segunda.ocupado, true, 'a guarda vem antes da validação');
+  liberar();
+  await primeira;
 });

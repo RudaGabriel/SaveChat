@@ -125,6 +125,8 @@ export function lerOpcoes(argv) {
     else if (argv[i] === '--existentes') {
       opcoes.existentes = valorDe(i, '--existentes').split(',').map((v) => v.trim()).filter(Boolean);
       i++;
+    } else {
+      throw new Error(`Opção desconhecida: ${argv[i]}.`);
     }
   }
   return opcoes;

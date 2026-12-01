@@ -99,17 +99,20 @@ export function faltandoArquivos(caminhos, versao = null) {
 }
 
 // Decide se a pasta de saída do pacote do Firefox pode ser apagada e recriada. Não toca no
-// disco: recebe os fatos (existe, é pasta, está vazia, é saída anterior deste pacote) e o
-// módulo de caminhos (posix ou win32). Protege a raiz do disco, o projeto e as pastas que o
-// contêm; dentro do projeto, só dist/; fora dele, só pasta vazia, inexistente ou saída anterior.
+// disco: recebe os fatos e o módulo de caminhos (posix ou win32). Recusa a raiz do disco, o
+// projeto e as pastas que o contêm; quando o chamador detecta, por inode, que a pasta é o
+// projeto ou uma pasta que o contém (link, junção ou outro nome), também recusa. Dentro do
+// projeto, só dist/; fora dele, só pasta vazia, inexistente ou saída anterior deste pacote.
 export function avaliarPastaDeSaida({
-  destino, raiz, saidaPadrao, existe = false, ehPasta = true, vazia = false, saidaAnterior = false, caminho = path
+  destino, raiz, saidaPadrao, existe = false, ehPasta = true, vazia = false,
+  saidaAnterior = false, mesmoQueProjetoOuAncestral = false, caminho = path
 }) {
   const dentro = (filho, pai) => {
     const relativo = caminho.relative(pai, filho);
-    return relativo !== '' && !relativo.startsWith('..') && !caminho.isAbsolute(relativo);
+    return relativo !== '' && relativo !== '..' && !relativo.startsWith('..' + caminho.sep) && !caminho.isAbsolute(relativo);
   };
   if (existe && !ehPasta) return { ok: false, motivo: 'o caminho é um arquivo' };
+  if (mesmoQueProjetoOuAncestral) return { ok: false, motivo: 'a pasta é o projeto ou uma pasta que o contém' };
   if (caminho.relative(destino, raiz) === '' || dentro(raiz, destino)) {
     return { ok: false, motivo: 'a pasta contém o projeto' };
   }
@@ -118,4 +121,15 @@ export function avaliarPastaDeSaida({
   }
   if (!existe || vazia || saidaAnterior) return { ok: true };
   return { ok: false, motivo: 'a pasta não está vazia e não é uma saída anterior deste pacote' };
+}
+
+// Diz se um manifesto é de uma saída deste pacote do Firefox: tem background.scripts (e não
+// service_worker, que é o do Chrome), o mesmo id e nenhum arquivo do projeto (package.json ou
+// .git). O manifesto de origem tem o mesmo id, por isso o id sozinho não basta.
+export function ehSaidaDoPacoteFirefox({ manifestoDestino, idEsperado, temPackageJson = false, temGit = false }) {
+  if (!manifestoDestino || typeof manifestoDestino !== 'object' || !idEsperado) return false;
+  const background = manifestoDestino.background || {};
+  if (!Array.isArray(background.scripts) || background.service_worker) return false;
+  if (manifestoDestino.browser_specific_settings?.gecko?.id !== idEsperado) return false;
+  return !temPackageJson && !temGit;
 }

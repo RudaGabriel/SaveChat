@@ -73,7 +73,8 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 - **Numeração:** os itens descartados antes do download (tamanho declarado e duplicados) não deixam lacunas. Os descartados só depois do download, por falta de tamanho declarado, deixam lacunas, que refletem a ordem real da conversa.
 - **Ícone novo:** balão de conversa com seta de download, desenhado para o projeto e sem o logotipo de terceiros.
 - **Releases automáticas:** o GitHub Actions cria a release de cada versão publicada na main, com os pacotes de instalação (Chrome/Edge e Firefox) e as notas desta seção.
-- **Leitura sem abrir a conversa:** a exportação espera o WhatsApp Web carregar a conversa antes de abri-la, o que reduz a marcação de mensagens como lidas. O botão "Carregar mais mensagens" continua abrindo a conversa, porque precisa dela para mostrar o histórico antigo.
+- **Leitura sem abrir a conversa:** a exportação e as estatísticas esperam até 3 segundos o WhatsApp Web carregar a conversa antes de abri-la, o que reduz a marcação de mensagens como lidas. O botão "Carregar mais mensagens" continua abrindo a conversa, porque precisa dela para mostrar o histórico antigo.
+- **Segurança da exportação:** uma exportação não começa enquanto outra roda; a barra de progresso fecha com aviso se a página não confirmar o comando em 5 segundos; os nomes de arquivo são limitados a 200 bytes, sem dividir caracteres visíveis.
 
 ## Desenvolvimento (2026-11-30, sem nova versão da extensão)
 
@@ -166,7 +167,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.js`
 
-- **1.6.0** (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador; idioma enviado a cada comando; filtro e "Selecionar visíveis"; atalhos de 7, 30 e 365 dias contados em dias; limites de tamanho comparados em bytes, com aviso para máximo que vale zero byte e para texto não numérico; formato de data sincronizado após carregar as preferências; "Carregar mais mensagens" registra erros e cancela a espera; barra de progresso fecha sem confirmação da página.
+- **1.6.0** (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador; idioma enviado a cada comando; filtro e "Selecionar visíveis"; atalhos de 7, 30 e 365 dias contados em dias; limites de tamanho comparados em bytes, com aviso para máximo que vale zero byte e para texto não numérico; formato de data sincronizado após carregar as preferências; "Carregar mais mensagens" registra erros e cancela a espera; prazo de 5 s para a confirmação da página, contado a partir da entrega do comando, com a barra reaberta se a confirmação chegar depois.
 - **1.5.0** (2026-11-16): injeta o fflate antes do app.js.
 - **1.4.3** (2026-11-16): "Carregar mais mensagens" aguarda a resposta real da página, informa quantas mensagens vieram e para quando não há mais histórico.
 - **1.4.2** (2026-11-13): mensagens do registro de atividade resumidas; `APP_VERSION` 1.4.2.
@@ -184,7 +185,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/app.js`
 
-- **1.6.0** (2026-12-01): exportação em massa (filtros, pastas por data, índice CSV, limites de tamanho e duplicados); nomes limitados a 200 bytes sem dividir caracteres visíveis (`limitarNomeArquivo`); contagem de itens do ZIP sem o índice CSV (`itensDeMidia`); exportação única (`executarExportacao`) para o popup e para o console, com a guarda de execução e o idioma fixos durante a exportação; confirmação ao popup (`inpage:ack`); tempo limite traduzido; data das estatísticas pelo idioma; índice ordenado por número; espera, sem abrir a conversa, antes de recorrer a abri-la (`aguardarConversaCarregada`).
+- **1.6.0** (2026-12-01): exportação em massa (filtros, pastas por data, índice CSV, limites de tamanho e duplicados); nomes limitados a 200 bytes sem dividir caracteres visíveis (`limitarNomeArquivo`); contagem de itens do ZIP sem o índice CSV (`itensDeMidia`); exportação única (`executarExportacao`) para o popup e para o console, com a guarda de execução antes da validação e o idioma fixo durante a exportação; confirmação ao popup (`inpage:ack`); espera, sem abrir a conversa, antes das estatísticas e da busca de mídias (`aguardarConversaCarregada`); tempo limite traduzido; data das estatísticas pelo idioma; índice ordenado por número.
 - **1.5.0** (2026-11-16): ZIP com compressão pelo fflate (texto e documentos comprimidos, mídias apenas armazenadas, data da mensagem em cada arquivo), com o gerador próprio (`makeZipStore`) como alternativa automática; ajustes apontados pelo ESLint (variável sem uso, bloco vazio e escapes desnecessários).
 - **1.4.3** (2026-11-16): `loadMoreMessages` reescrito (função interna do WhatsApp, rolagem somente de `#main`, botão do celular reconhecido pelo texto); removidas `findScrollContainer` e `findLoadEarlierButton`.
 - **1.4.2** (2026-11-13): mensagens do registro de atividade resumidas; `APP_VERSION` 1.4.2.
@@ -248,7 +249,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/navegador/popup.mjs`
 
-- **1.6.0** (2026-12-01): valida o popup em pt-BR e en-US (computador e celular): textos, filtro e "Selecionar visíveis", atalhos de 7, 30 e 365 dias, limites de tamanho (KB e MB, texto não numérico e máximo que vale zero byte), preferências de data, confirmação da exportação e "Carregar mais mensagens".
+- **1.6.0** (2026-12-01): valida o popup em pt-BR e en-US (computador e celular): textos, filtro e "Selecionar visíveis", atalhos de 7, 30 e 365 dias, limites de tamanho (KB e MB, texto não numérico e máximo que vale zero byte), preferências de data, confirmação da exportação (com prazo e confirmação tardia) e "Carregar mais mensagens".
 - **1.5.0** (2026-11-16): o Playwright passa a ser instalado com `npm install`.
 - **1.4.2** (2026-11-13): verificação da nova mensagem de período inválido.
 - **1.4.0** (2026-11-13): criado; valida o popup no Chromium, no computador e no celular.
@@ -297,23 +298,23 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/i18n.js`
 
-- **1.6.0** (2026-12-01): criado; dicionário de textos (pt-BR e en-US) e escolha automática do idioma pelo navegador; `popup.selecionarVisiveis` substitui `popup.selecionarTodas`; chaves sem uso removidas; textos de ajuda em tom formal.
+- **1.6.0** (2026-12-01): criado; dicionário de textos (pt-BR e en-US) e escolha automática do idioma pelo navegador; chaves sem uso removidas; textos de ajuda em tom formal.
 
 ### `testes/i18n.test.js`
 
-- **1.6.0** (2026-12-01): testes de paridade entre os idiomas, de marcadores e de chaves usadas no código.
+- **1.6.0** (2026-12-01): criado; testes de paridade entre os idiomas, de marcadores e de chaves usadas no código.
 
 ### `testes/opcoes.test.js`
 
-- **1.6.0** (2026-12-01): testes do CSV (aspas, fórmulas, ordem e idioma), da contagem de itens do ZIP, da guarda de exportação em andamento e da espera pela conversa.
+- **1.6.0** (2026-12-01): criado; testes do CSV, da contagem de itens do ZIP, da guarda de exportação, da espera pela conversa, da confirmação e do resultado publicado pelo console.
 
 ### `testes/pacote.test.js`
 
-- **1.6.0** (2026-12-01): testes da lista de arquivos obrigatórios por versão, da pasta de saída do pacote do Firefox (posix e Windows) e do empacotamento.
+- **1.6.0** (2026-12-01): criado; testes da lista de arquivos obrigatórios por versão, da pasta de saída do Firefox (posix e Windows), da identificação de saída anterior e do gerador.
 
 ### `testes/releases.test.js`
 
-- **1.6.0** (2026-12-01): checagem do workflow pelo texto do YAML, sem Python; opções do publicador (`lerOpcoes`) que recusam valor ausente ou que comece com `--`; notas das releases e plano de publicação.
+- **1.6.0** (2026-12-01): criado; checagem do workflow pelo texto do YAML (sem Python), notas das releases, plano de publicação e opções do publicador.
 
 ### `testes/icones.test.js`
 
@@ -321,19 +322,19 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `ferramentas/pacote.mjs`
 
-- **1.6.0** (2026-12-01): lista de arquivos obrigatórios por versão (`arquivosObrigatorios`), para que as versões anteriores à 1.6.0 não exijam os arquivos de idioma nem o logotipo; `avaliarPastaDeSaida`, que decide se a pasta de saída do pacote do Firefox pode ser apagada.
+- **1.6.0** (2026-12-01): criado; lista de arquivos de instalação e obrigatórios por versão (`arquivosObrigatorios`), manifesto do Firefox, `avaliarPastaDeSaida` e `ehSaidaDoPacoteFirefox`, que decidem se a pasta de saída pode ser apagada.
 
 ### `ferramentas/gerar-pacote.mjs`
 
-- **1.6.0** (2026-12-01): confere os arquivos obrigatórios da própria versão gerada.
+- **1.6.0** (2026-12-01): criado; gera os pacotes de instalação (Chrome/Edge e, a partir da 1.5.0, Firefox) e confere os arquivos obrigatórios da própria versão.
 
 ### `ferramentas/notas-da-versao.mjs`
 
-- **1.6.0** (2026-12-01): instrução do Firefox para o computador, com a extensão temporária; a nota não afirma que o `about:debugging` serve ao Firefox para Android.
+- **1.6.0** (2026-12-01): criado; monta o texto de cada release a partir do CHANGELOG (seção da versão, instruções de instalação e, a partir da 1.5.0, o pacote do Firefox para o computador).
 
 ### `ferramentas/publicar-releases.mjs`
 
-- **1.6.0** (2026-12-01): remove as pastas temporárias mesmo quando algo falha; `lerOpcoes` exportada e recusa valor ausente ou que comece com `--` (por exemplo, `--existentes --simular`).
+- **1.6.0** (2026-12-01): criado; publica as releases que ainda não existem, com os pacotes e as notas; remove as pastas temporárias mesmo quando algo falha; `lerOpcoes` recusa opções desconhecidas e valores ausentes.
 
 ### `ferramentas/gerar-icones.mjs`
 

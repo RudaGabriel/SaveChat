@@ -100,3 +100,10 @@ test('opções do publicador: uma opção não engole outra no lugar do valor', 
   assert.deepEqual(ok.existentes, ['1.5.0', '1.4.3']);
   assert.deepEqual(lerOpcoes(['--existentes', '']).existentes, [], 'lista vazia é aceita');
 });
+
+test('opções do publicador: argumento desconhecido é recusado, para que um erro de digitação não publique', async () => {
+  const { lerOpcoes } = await importar('ferramentas/publicar-releases.mjs');
+  assert.throws(() => lerOpcoes(['--simulr']), /Opção desconhecida/);
+  assert.throws(() => lerOpcoes(['--existentes=1.5.0']), /Opção desconhecida/);
+  assert.throws(() => lerOpcoes(['historico']), /Opção desconhecida/);
+});

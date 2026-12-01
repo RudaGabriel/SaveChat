@@ -1,7 +1,7 @@
 # WhatSave
 
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.6.0-e8a33d)
-![Testes](https://img.shields.io/badge/testes-126%20aprovados-2ea043)
+![Testes](https://img.shields.io/badge/testes-137%20aprovados-2ea043)
 ![Releases](https://github.com/RudaGabriel/WhatSave/actions/workflows/release.yml/badge.svg)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)
 ![Chrome](https://img.shields.io/badge/Chrome-compat%C3%ADvel-4285F4?logo=googlechrome&logoColor=white)
@@ -101,7 +101,7 @@ mensagens anteriores em até 5 rodadas e informa em **Atividade** quantas vieram
 e a data da mais antiga. Quando o WhatsApp precisa pedir o histórico ao
 celular, a extensão faz o pedido; o celular deve estar conectado à internet.
 
-**Atenção:** para ler o histórico antigo, a extensão precisa abrir a conversa no WhatsApp Web, como você faria manualmente. Isso pode marcar as mensagens dela como lidas. A exportação comum não abre a conversa: ela espera o WhatsApp Web carregar a conversa e só a abre se isso não acontecer.
+**Atenção:** o **Carregar mais mensagens** precisa abrir a conversa no WhatsApp Web, como você faria manualmente, para ler o histórico antigo. Isso pode marcar as mensagens dela como lidas. A exportação e as estatísticas (exibidas ao selecionar uma única conversa) esperam até 3 segundos o WhatsApp Web carregar a conversa; só se ela continuar sem carregar a extensão a abre, o que também pode marcar as mensagens como lidas.
 
 ### Opções
 
@@ -261,7 +261,7 @@ mensagens internas (`popup:cmd`). Todo comando traz também o `idioma` escolhido
 | `loadMore` | `selectedChatId`, `idioma` | Pede ao WhatsApp Web mensagens mais antigas. |
 | `download` | `chatIds`, `types`, `dateFrom`, `dateTo`, `naming`, `pack`, `idioma` | Quantidade de itens exportados. |
 
-Ao receber a exportação, a página confirma logo no início (`inpage:ack`). Sem essa confirmação em 5 segundos, a barra de progresso é fechada e o aviso aparece. Se já houver uma exportação em andamento, a resposta traz `ocupado: true`. O console da página também aceita `window.__WAMD_DIRECT_CMD(cmd, payload)` para uso técnico; nesse caso, o popup recebe o resultado.
+Depois que o comando é entregue à página, ela confirma logo no início (`inpage:ack`). Sem essa confirmação em 5 segundos, a barra de progresso é fechada e o aviso aparece; se a confirmação chegar depois, a barra volta a aparecer. Se já houver uma exportação em andamento, a resposta traz `ocupado: true`. O console da página também aceita `window.__WAMD_DIRECT_CMD(cmd, payload)` para uso técnico; nesse caso, o popup recebe o resultado.
 
 ## Desenvolvimento e testes
 
@@ -277,7 +277,7 @@ Instala as ferramentas de desenvolvimento nas versões exatas do `package-lock.j
 npm test
 ```
 
-Verifica a sintaxe dos scripts e executa os 126 testes automatizados (textos nos dois
+Verifica a sintaxe dos scripts e executa os 137 testes automatizados (textos nos dois
 idiomas, legendas, links, nomes de arquivo, datas, ordem, ZIP, índice CSV, filtros,
 pacotes, releases, ícones, carregamento de mensagens antigas e consistência do projeto).
 Antes, rode `npm install`: alguns testes usam as bibliotecas de desenvolvimento.
@@ -330,11 +330,11 @@ npx playwright install chromium
 | O navegador pergunta se o site pode baixar vários arquivos | Ocorre com arquivos acima de 40 MB ou com ZIP em várias partes, salvos pela própria página. Clique em **Permitir**. |
 | "Período inválido" | Corrija o período: a data inicial deve ser anterior ou igual à final. |
 | "Tamanho inválido" | O tamanho mínimo não pode ser maior que o máximo. Ajuste os campos. |
-| "O tamanho máximo precisa ser maior que zero." | Informe um valor maior que zero no tamanho máximo, ou deixe o campo vazio para não aplicar limite. |
+| "O tamanho máximo precisa ser maior que zero (ao menos 1 byte)." | Informe um tamanho máximo de pelo menos 1 byte (valores muito pequenos em MB contam como zero), ou deixe o campo vazio para não aplicar limite. |
 | "Informe apenas números iguais ou maiores que zero" | Os limites de tamanho não aceitam números negativos. Ajuste os campos. |
 | "Informe apenas números nos limites de tamanho." | O campo de tamanho aceita somente números. Corrija o valor digitado. |
 | "Exportação em andamento. Aguarde." | Já há uma exportação em curso. Espere a barra de progresso terminar antes de iniciar outra. |
-| "A página não confirmou o início da exportação." | Recarregue o WhatsApp Web e tente de novo. Se o problema continuar, reinstale a extensão pelo pacote mais recente. |
+| "A página não confirmou o início da exportação." | Recarregue o WhatsApp Web e tente novamente. Se o problema continuar, reinstale a extensão pelo pacote mais recente. |
 | Exportação lenta | Reduza ou aumente **Downloads simultâneos** conforme a conexão; vídeos grandes levam mais tempo. |
 
 ## Limitações

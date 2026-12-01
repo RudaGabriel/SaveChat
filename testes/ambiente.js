@@ -21,10 +21,12 @@ const CODIGO_APP = fs.readFileSync(CAMINHO_APP, 'utf8');
 function carregarApp({ comFflate = false, idiomas = ['pt-BR'] } = {}) {
 
   const mensagens = [];
+  const ouvintesMensagem = [];
   const janela = {
     __WAMD_MODO_TESTE__: true,
     postMessage: (dados) => { mensagens.push(dados); },
-    addEventListener: () => {},
+    addEventListener: (tipo, fn) => { if (tipo === 'message') ouvintesMensagem.push(fn); },
+    __ouvintesMensagem: ouvintesMensagem,
     location: { href: 'https://web.whatsapp.com/' }
   };
   const contexto = vm.createContext({
