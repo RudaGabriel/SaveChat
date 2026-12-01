@@ -44,4 +44,4 @@ https://github.com/RudaGabriel/WhatSave
 
 Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
-Última atualização: novembro de 2026.
+Última atualização: dezembro de 2026.

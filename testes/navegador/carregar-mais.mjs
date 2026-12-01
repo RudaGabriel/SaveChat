@@ -1,5 +1,5 @@
 // WhatSave — testes/navegador/carregar-mais.mjs
-// Versão 1.5.0 (2026-11-16): o Playwright passa a ser instalado com npm install.
+// Versão 1.6.0 (2026-12-01): valida "Carregar mais mensagens" com o dicionário de textos carregado.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -111,6 +111,8 @@ async function cenario(navegador, modo) {
   pagina.on('pageerror', e => erros.push(e.message));
   await pagina.setContent(PAGINA);
   await pagina.evaluate(prepararPagina, { conversa: CONVERSA, modo });
+  // Dicionário de textos antes do app.js, como o popup faz na injeção real.
+  await pagina.addScriptTag({ path: join(raiz, 'inpage', 'i18n.js') });
   await pagina.addScriptTag({ path: join(raiz, 'inpage', 'app.js') });
 
   const r = await pagina.evaluate((c) => window.__WAMD_INTERNO__.loadMoreMessages(c), CONVERSA);

@@ -1,15 +1,27 @@
 // WhatSave — popup.js
-// Versão 1.5.0 (2026-11-16): injeta o fflate (inpage/vendor/fflate.js) antes do
-// app.js, para a compactação do ZIP.
+// Versão 1.6.0 (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador;
+// idioma enviado a cada comando da página; filtro e "Selecionar visíveis" para as
+// conversas; atalhos de período; opções de pastas por data, índice CSV, tamanho e
+// duplicados, com validação dos limites; confirmação da exportação pela página (prazo de 5 s,
+// contado a partir da entrega do comando).
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Liga a interface do popup ao script da página, por meio do content.js.
 const D = (sel) => document.querySelector(sel);
+
+// Idioma da interface: a primeira preferência do navegador decide (português vira
+// pt-BR; os demais idiomas, en-US). O mesmo idioma segue em cada comando à página.
+const IDIOMA = window.WAMD_I18N.idiomaDoUsuario(
+  Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language]
+);
+const T = window.WAMD_I18N.criarTradutor(IDIOMA);
+
 const logEl = D('#log');
 const progWrap = D('#progressWrap');
 const bar = D('#bar');
 const chatSel = D('#chatSelect');
+const chatFilter = D('#chatFilter');
 const statsSection = D('#statsSection');
 const statDateRange = D('#statDateRange');
 const statMediaCount = D('#statMediaCount');
@@ -32,6 +44,76 @@ try {
 
 const WHATSAPP_URL = 'https://web.whatsapp.com/';
 const FORMATO_DATA_PADRAO = 'YYYY-MM-DD_HH-mm-ss';
+const FORMATOS_DATA = ['YYYY-MM-DD_HH-mm-ss', 'YYYY-MM-DD', 'DD-MM-YYYY_HH-mm-ss', 'DD-MM-YYYY', 'YYYYMMDD_HHmmss', 'YYYYMMDD', 'YYMMDD_HHmmss'];
+const CONCORRENCIAS = [2, 4, 6, 8];
+
+// --- Textos fixos e opções que dependem do idioma ---
+function formatDateExample(pattern, d = new Date(2026, 8, 23, 15, 30, 45)) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const YYYY = String(d.getFullYear());
+  const YY = YYYY.slice(-2);
+  const MM = pad(d.getMonth() + 1);
+  const DD = pad(d.getDate());
+  const HH = pad(d.getHours());
+  const mm = pad(d.getMinutes());
+  const ss = pad(d.getSeconds());
+  const formats = {
+    'YYYY-MM-DD_HH-mm-ss': `${YYYY}-${MM}-${DD}_${HH}-${mm}-${ss}`,
+    'YYYY-MM-DD': `${YYYY}-${MM}-${DD}`,
+    'DD-MM-YYYY_HH-mm-ss': `${DD}-${MM}-${YYYY}_${HH}-${mm}-${ss}`,
+    'DD-MM-YYYY': `${DD}-${MM}-${YYYY}`,
+    'YYYYMMDD_HHmmss': `${YYYY}${MM}${DD}_${HH}${mm}${ss}`,
+    'YYYYMMDD': `${YYYY}${MM}${DD}`,
+    'YYMMDD_HHmmss': `${YY}${MM}${DD}_${HH}${mm}${ss}`
+  };
+  return formats[pattern] || formats[FORMATO_DATA_PADRAO];
+}
+
+// Em português, o ano aparece como AAAA; em inglês, como YYYY.
+function rotuloFormato(pattern) {
+  return IDIOMA === 'pt-BR' ? pattern.replace(/YYYY/g, 'AAAA').replace(/YY/g, 'AA') : pattern;
+}
+
+function preencherFormatosData() {
+  const sel = D('#dateFormat');
+  if (!sel) return;
+  const atual = sel.value || FORMATO_DATA_PADRAO;
+  sel.innerHTML = '';
+  for (const formato of FORMATOS_DATA) {
+    const opt = document.createElement('option');
+    opt.value = formato;
+    opt.textContent = `${formatDateExample(formato)}  —  ${rotuloFormato(formato)}`;
+    sel.appendChild(opt);
+  }
+  sel.value = FORMATOS_DATA.includes(atual) ? atual : FORMATO_DATA_PADRAO;
+}
+
+function preencherConcorrencia() {
+  const sel = D('#concurrency');
+  if (!sel) return;
+  const atual = sel.value || '4';
+  sel.innerHTML = '';
+  for (const n of CONCORRENCIAS) {
+    const opt = document.createElement('option');
+    opt.value = String(n);
+    opt.textContent = T('popup.arquivosPorVez', { n });
+    sel.appendChild(opt);
+  }
+  sel.value = CONCORRENCIAS.includes(Number(atual)) ? atual : '4';
+}
+
+// Aplica o idioma aos textos fixos (data-i18n) e recria as opções dinâmicas.
+function aplicarIdioma() {
+  document.documentElement.lang = IDIOMA;
+  document.title = 'WhatSave';
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-placeholder]')) el.placeholder = T(el.dataset.i18nPlaceholder);
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', T(el.dataset.i18nAria));
+  preencherFormatosData();
+  preencherConcorrencia();
+  syncDateFormatVisibility();
+  if (loadMoreBtn && !loadMoreBtn.disabled) loadMoreBtn.textContent = T('popup.carregarMais');
+}
 
 // --- Preferências da interface mantidas entre aberturas do popup ---
 const PREFS_KEY = 'wamd_prefs';
@@ -45,6 +127,11 @@ const prefSelectors = {
   appendOrigNameAll: '#appendOrigNameAll',
   saveAsZip: '#saveAsZip',
   preserveChatOrder: '#preserveChatOrder',
+  byYearMonth: '#byYearMonth',
+  indexCsv: '#indexCsv',
+  skipDuplicates: '#skipDuplicates',
+  minKb: '#minKb',
+  maxMb: '#maxMb',
   deepScan: '#deepScan',
   concurrency: '#concurrency'
 };
@@ -85,32 +172,11 @@ function savePrefs() {
 
 function bindPrefPersistence() {
   loadPrefs();
+  // As preferências podem trocar o formato da data: sincroniza depois de carregá-las.
+  syncDateFormatVisibility();
   for (const selector of Object.values(prefSelectors)) {
     D(selector)?.addEventListener('change', savePrefs);
   }
-}
-
-bindPrefPersistence();
-
-function formatDateExample(pattern, d = new Date(2026, 8, 23, 15, 30, 45)) {
-  const pad = (n) => String(n).padStart(2, '0');
-  const YYYY = String(d.getFullYear());
-  const YY = YYYY.slice(-2);
-  const MM = pad(d.getMonth() + 1);
-  const DD = pad(d.getDate());
-  const HH = pad(d.getHours());
-  const mm = pad(d.getMinutes());
-  const ss = pad(d.getSeconds());
-  const formats = {
-    'YYYY-MM-DD_HH-mm-ss': `${YYYY}-${MM}-${DD}_${HH}-${mm}-${ss}`,
-    'YYYY-MM-DD': `${YYYY}-${MM}-${DD}`,
-    'DD-MM-YYYY_HH-mm-ss': `${DD}-${MM}-${YYYY}_${HH}-${mm}-${ss}`,
-    'DD-MM-YYYY': `${DD}-${MM}-${YYYY}`,
-    'YYYYMMDD_HHmmss': `${YYYY}${MM}${DD}_${HH}${mm}${ss}`,
-    'YYYYMMDD': `${YYYY}${MM}${DD}`,
-    'YYMMDD_HHmmss': `${YY}${MM}${DD}_${HH}${mm}${ss}`
-  };
-  return formats[pattern] || formats[FORMATO_DATA_PADRAO];
 }
 
 function syncDateFormatVisibility() {
@@ -120,15 +186,20 @@ function syncDateFormatVisibility() {
   const preview = D('#dateFormatPreview');
   if (group) group.style.display = enabled ? 'block' : 'none';
   if (select) select.disabled = !enabled;
-  if (preview) preview.textContent = `Exemplo: 0001_Chat_${formatDateExample(select?.value || FORMATO_DATA_PADRAO)}.jpg`;
+  if (preview) preview.textContent = T('popup.exemploNome', {
+    nome: `0001_Chat_${formatDateExample(select?.value || FORMATO_DATA_PADRAO)}.jpg`
+  });
 }
 
 D('#useDate')?.addEventListener('change', syncDateFormatVisibility);
 D('#dateFormat')?.addEventListener('change', syncDateFormatVisibility);
-syncDateFormatVisibility();
+
+// Ordem: textos e opções primeiro, depois as preferências salvas.
+aplicarIdioma();
+bindPrefPersistence();
 
 function log(msg) {
-  const line = `[${new Date().toLocaleTimeString('pt-BR')}] ${msg}`;
+  const line = `[${new Date().toLocaleTimeString(IDIOMA)}] ${msg}`;
   logEl.textContent = (logEl.textContent + '\n' + line).trim();
 
   // Limita o registro para que um lote muito grande (centenas de arquivos)
@@ -142,8 +213,64 @@ function log(msg) {
   logEl.scrollTop = logEl.scrollHeight;
 }
 
+// --- Conversas: lista em memória, filtro e seleção que sobrevive ao filtro ---
+let conversas = [];            // [{ id, name }]
+const escolhidas = new Set();  // ids selecionados, mesmo quando o filtro os esconde
+
 function getSelectedChatIds() {
-  return Array.from(chatSel.selectedOptions).map(o => o.value).filter(Boolean);
+  return conversas.filter((c) => escolhidas.has(c.id)).map((c) => c.id);
+}
+
+function desenharConversas() {
+  const termo = (chatFilter?.value || '').trim().toLowerCase();
+  chatSel.innerHTML = '';
+  let visiveis = 0;
+  for (const c of conversas) {
+    const texto = `${c.name} (${c.id})`;
+    if (termo && !texto.toLowerCase().includes(termo)) continue;
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = texto;
+    opt.selected = escolhidas.has(c.id);
+    chatSel.appendChild(opt);
+    visiveis++;
+  }
+  return visiveis;
+}
+
+// Mantém na seleção apenas as conversas que ainda existem na lista.
+function sincronizarEscolhas() {
+  const existentes = new Set(conversas.map((c) => c.id));
+  for (const id of [...escolhidas]) if (!existentes.has(id)) escolhidas.delete(id);
+}
+
+function atualizarEscolhasPelaTela() {
+  for (const opt of chatSel.options) {
+    if (!opt.value) continue;
+    if (opt.selected) escolhidas.add(opt.value);
+    else escolhidas.delete(opt.value);
+  }
+}
+
+chatFilter?.addEventListener('input', () => {
+  const visiveis = desenharConversas();
+  if ((chatFilter.value || '').trim()) log(T('log.filtroConversas', { n: visiveis }));
+});
+
+D('#selectAll')?.addEventListener('click', () => {
+  const termo = (chatFilter?.value || '').trim().toLowerCase();
+  for (const c of conversas) {
+    const texto = `${c.name} (${c.id})`.toLowerCase();
+    if (!termo || texto.includes(termo)) escolhidas.add(c.id);
+  }
+  desenharConversas();
+  log(T('log.todasSelecionadas', { n: escolhidas.size }));
+  loadChatStats().catch((e) => log(T('log.erro', { erro: e.message })));
+});
+
+// --- Caminho da comunicação com a aba do WhatsApp Web ---
+function logErro(e) {
+  log(T('log.erro', { erro: e?.message || String(e) }));
 }
 
 async function getActiveTab() {
@@ -162,7 +289,7 @@ async function getActiveTab() {
     try { window.close(); } catch (_) {}
   }, 50);
 
-  throw new Error('WhatsApp Web aberto em nova aba. Reabra a extensão após o carregamento.');
+  throw new Error(T('log.abaNova'));
 }
 
 async function runInMain(tabId, func, ...args) {
@@ -185,7 +312,7 @@ async function injectFile(tabId, file) {
 }
 
 // Precisa ser igual a APP_VERSION em inpage/app.js.
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 
 function waitForTabComplete(tabId, timeoutMs = 20000) {
   const deadline = Date.now() + timeoutMs;
@@ -216,26 +343,32 @@ async function ensureInjected(tabId) {
   }));
 
   if (injected?.loaded && injected.version !== APP_VERSION) {
-    log('Versão anterior na aba. Recarregando o WhatsApp Web…');
+    log(T('log.versaoAnterior'));
     await chrome.tabs.reload(tabId);
     await waitForTabComplete(tabId);
   }
 
   const hasWpp = await runInMain(tabId, () => !!window.WPP);
   if (!hasWpp) {
-    await injectFile(tabId, 'inpage/vendor/wppconnect-wa-wrapped.js').catch(e => log('Erro ao carregar o wa-js: ' + e.message));
+    await injectFile(tabId, 'inpage/vendor/wppconnect-wa-wrapped.js').catch(e => log(T('log.erroWaJs', { erro: e.message })));
   }
 
   // Biblioteca de compactação do ZIP (opcional: sem ela, o ZIP sai sem compressão).
   const hasFflate = await runInMain(tabId, () => !!(window.fflate && window.fflate.Zip));
   if (!hasFflate) {
-    await injectFile(tabId, 'inpage/vendor/fflate.js').catch(e => log('Erro ao carregar o fflate: ' + e.message));
+    await injectFile(tabId, 'inpage/vendor/fflate.js').catch(e => log(T('log.erroFflate', { erro: e.message })));
+  }
+
+  // Textos do idioma (usados pelo app.js para o registro e as mensagens).
+  const hasI18n = await runInMain(tabId, () => !!window.WAMD_I18N);
+  if (!hasI18n) {
+    await injectFile(tabId, 'inpage/i18n.js').catch(e => log(T('log.erroI18n', { erro: e.message })));
   }
 
   const appLoaded = await runInMain(tabId, () => !!window.__WAMD_APP_LOADED__);
   if (!appLoaded) {
-    log('Carregando…');
-    await injectFile(tabId, 'inpage/app.js').catch(e => log('Erro ao carregar o app.js: ' + e.message));
+    log(T('log.carregandoPagina'));
+    await injectFile(tabId, 'inpage/app.js').catch(e => log(T('log.erroAppJs', { erro: e.message })));
   }
 }
 
@@ -269,7 +402,7 @@ async function sendToPage(message) {
 
   const ok = await ensureContentScript(tab.id);
   if (!ok) {
-    log('Sem comunicação com a página. Recarregue o WhatsApp Web.');
+    log(T('log.semComunicacao'));
     return false;
   }
 
@@ -282,7 +415,7 @@ async function sendToPage(message) {
       await chrome.tabs.sendMessage(tab.id, { __to: 'wamd:content', payload: message });
       return true;
     }
-    log('Erro ao enviar o comando: ' + (err?.message || String(err)));
+    log(T('log.erroEnvio', { erro: err?.message || String(err) }));
     return false;
   }
 }
@@ -294,10 +427,10 @@ const respostasPendentes = new Map();
 function aguardarResposta(cmd, limiteMs = 60000) {
   return new Promise((resolve) => {
     const anterior = respostasPendentes.get(cmd);
-    if (anterior) anterior({ ok: false, error: 'substituída por uma nova solicitação' });
+    if (anterior) anterior({ ok: false, error: T('log.respostaSubstituida') });
     const timer = setTimeout(() => {
       respostasPendentes.delete(cmd);
-      resolve({ ok: false, error: 'a página não respondeu a tempo' });
+      resolve({ ok: false, error: T('log.paginaSemResposta'), timeout: true });
     }, limiteMs);
     respostasPendentes.set(cmd, (resposta) => {
       clearTimeout(timer);
@@ -307,6 +440,12 @@ function aguardarResposta(cmd, limiteMs = 60000) {
   });
 }
 
+// Encerra a espera de um comando que não chegou à página, sem esperar o tempo limite.
+function cancelarResposta(cmd, motivo) {
+  const pendente = respostasPendentes.get(cmd);
+  if (pendente) pendente({ ok: false, error: motivo });
+}
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (!msg || msg.__from !== 'wamd:content') return;
   const data = msg.payload || {};
@@ -314,6 +453,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   const pendente = data.cmd ? respostasPendentes.get(data.cmd) : null;
   if (pendente && data.type === 'inpage:resp') pendente(data.payload || {});
   else if (pendente && data.type === 'inpage:error') pendente({ ok: false, error: data.error });
+  else if (pendente && data.type === 'inpage:ack') pendente({ ok: true, ack: true });
 
   if (data.type === 'wa:log') {
     log(data.message);
@@ -325,23 +465,24 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     }
   } else if (data.type === 'inpage:resp' && data.cmd === 'listChats') {
     const chats = Array.isArray(data.payload) ? data.payload : [];
-    chatSel.innerHTML = '';
-
-    for (const c of chats) {
-      const opt = document.createElement('option');
-      opt.value = c.id;
-      opt.textContent = `${c.name} (${c.id})`;
-      chatSel.appendChild(opt);
-    }
+    conversas = chats.map((c) => ({ id: c.id, name: c.name }));
+    sincronizarEscolhas();
+    desenharConversas();
     chatSel.disabled = false;
-    log(`${chats.length} conversa(s) encontrada(s).`);
+    log(T('log.conversasEncontradas', { n: chats.length }));
   } else if (data.type === 'inpage:resp' && data.cmd === 'getStats') {
     displayStats(data.payload || {});
+  } else if (data.type === 'inpage:ack' && !pendente) {
+    // Confirmação que chegou depois do prazo: a exportação está rodando, então a barra volta.
+    progWrap.style.display = 'block';
+    log(T('log.exportacaoConfirmadaDepois'));
   } else if (data.type === 'inpage:error') {
-    log('Erro: ' + data.error);
+    log(T('log.erro', { erro: data.error }));
+    // Uma exportação já em andamento não encerra a barra de progresso que está rodando.
+    if (data.cmd === 'download' && !data.ocupado) progWrap.style.display = 'none';
   } else if (data.type === 'inpage:resp' && data.cmd === 'download') {
     const { count, chats } = data.payload || { count: 0, chats: 0 };
-    log(`Concluído: ${count} item(ns) de ${chats || 1} conversa(s).`);
+    log(T('log.concluidoExportacao', { n: count, c: chats || 1 }));
     bar.style.width = '100%';
     setTimeout(() => { progWrap.style.display = 'none'; bar.style.width = '0%'; }, 700);
   }
@@ -360,6 +501,38 @@ D('#filterVideosOnly')?.addEventListener('click', () => {
   document.querySelectorAll('.t').forEach(cb => { cb.checked = (cb.value === 'video'); });
 });
 
+// Atalhos de período: preenchem os campos De e Até com a data local de hoje.
+function formatarDataCampo(d) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// Atalhos em dias contando hoje: 7, 30 e 365 (os "últimos 12 meses"). A contagem é
+// sempre de dias, para que o intervalo tenha o mesmo tamanho em qualquer ano, inclusive
+// nos que têm 29 de fevereiro.
+function intervaloRapido(dias) {
+  const fim = new Date();
+  const inicio = new Date(fim.getFullYear(), fim.getMonth(), fim.getDate());
+  inicio.setDate(inicio.getDate() - (dias - 1));
+  return { de: formatarDataCampo(inicio), ate: formatarDataCampo(fim) };
+}
+
+function aplicarPeriodo(dias) {
+  const { de, ate } = intervaloRapido(dias);
+  D('#dateFrom').value = de;
+  D('#dateTo').value = ate;
+  log(T('log.periodoPreenchido'));
+}
+
+D('#preset7')?.addEventListener('click', () => aplicarPeriodo(7));
+D('#preset30')?.addEventListener('click', () => aplicarPeriodo(30));
+D('#preset365')?.addEventListener('click', () => aplicarPeriodo(365));
+D('#presetClear')?.addEventListener('click', () => {
+  D('#dateFrom').value = '';
+  D('#dateTo').value = '';
+  log(T('log.periodoLimpo'));
+});
+
 function displayStats(stats) {
   if (!stats || !stats.dateRange) {
     statsSection.style.display = 'none';
@@ -375,7 +548,7 @@ function displayStats(stats) {
   statDocuments.textContent = stats.documents || 0;
   if (statLinks) statLinks.textContent = stats.links || 0;
 
-  log(`${stats.totalMedia || 0} mídia(s) e ${stats.links || 0} link(s).`);
+  log(T('log.estatisticasCarregadas', { m: stats.totalMedia || 0, l: stats.links || 0 }));
 }
 
 async function loadChatStats() {
@@ -386,20 +559,23 @@ async function loadChatStats() {
     return;
   }
 
-  log('Carregando estatísticas…');
+  log(T('log.carregandoEstatisticas'));
   await sendToPage({
     __from: 'wamd:inpage',
     type: 'popup:cmd',
     cmd: 'getStats',
-    payload: { selectedChatId: ids[0] }
+    payload: { selectedChatId: ids[0], idioma: IDIOMA }
   });
 }
 
-chatSel.addEventListener('change', () => { loadChatStats().catch(e => log('Erro: ' + e.message)); });
+chatSel.addEventListener('change', () => {
+  atualizarEscolhasPelaTela();
+  loadChatStats().catch(logErro);
+});
 
 closeStatsBtn?.addEventListener('click', () => {
   statsSection.style.display = 'none';
-  log('Estatísticas ocultadas.');
+  log(T('log.estatisticasOcultadas'));
 });
 
 // "Carregar mais mensagens": pede ao WhatsApp Web que busque o histórico mais
@@ -407,74 +583,109 @@ closeStatsBtn?.addEventListener('click', () => {
 loadMoreBtn?.addEventListener('click', async () => {
   const ids = getSelectedChatIds();
   if (ids.length !== 1) {
-    log('Selecione apenas uma conversa.');
+    log(T('log.selecioneApenasUma'));
     return;
   }
   const selectedChatId = ids[0];
 
   const totalRodadas = 5;
-  log('Carregando mensagens anteriores…');
+  log(T('log.carregandoAnteriores'));
   loadMoreBtn.disabled = true;
 
   try {
     let total = 0;
     for (let i = 1; i <= totalRodadas; i++) {
-      loadMoreBtn.textContent = `Carregando ${i}/${totalRodadas}…`;
+      loadMoreBtn.textContent = T('popup.carregandoMais', { i, n: totalRodadas });
 
       const resposta = aguardarResposta('loadMore');
       const enviado = await sendToPage({
         __from: 'wamd:inpage',
         type: 'popup:cmd',
         cmd: 'loadMore',
-        payload: { selectedChatId }
+        payload: { selectedChatId, idioma: IDIOMA }
       });
-      if (!enviado) break;
+      if (!enviado) {
+        cancelarResposta('loadMore', T('log.semComunicacao'));
+        break;
+      }
 
       const r = await resposta;
       if (!r || r.ok === false) {
-        log('Erro ao carregar o histórico: ' + (r?.error || 'resposta inválida'));
+        log(T('log.erroHistorico', { erro: r?.error || T('log.respostaInvalida') }));
         break;
       }
 
       const carregadas = Number(r.carregadas) || 0;
       total += carregadas;
-      const desde = r.maisAntiga ? ` (desde ${new Date(r.maisAntiga * 1000).toLocaleDateString('pt-BR')})` : '';
+      const desde = r.maisAntiga
+        ? T('log.desde', { data: new Date(r.maisAntiga * 1000).toLocaleDateString(IDIOMA) })
+        : '';
       if (carregadas > 0) {
-        log(`Rodada ${i}/${totalRodadas}: ${carregadas} mensagem(ns) carregada(s)${desde}.`);
+        log(T('log.rodadaCarregou', { i, n: totalRodadas, c: carregadas, desde }));
       } else if (r.metodo === 'celular') {
-        log('Pedido enviado ao celular. As mensagens antigas podem levar alguns instantes.');
+        log(T('log.pedidoCelular'));
       } else if (r.metodo === 'rolagem' || r.metodo === 'api') {
-        log(`Rodada ${i}/${totalRodadas}: mensagens anteriores carregadas${desde}.`);
+        log(T('log.rodadaAnteriores', { i, n: totalRodadas, desde }));
       }
 
       if (r.fim || (carregadas === 0 && r.metodo !== 'rolagem' && r.metodo !== 'api')) {
-        if (r.metodo !== 'celular') log('Não há mensagens anteriores disponíveis.');
+        if (r.metodo !== 'celular') log(T('log.semAnteriores'));
         break;
       }
     }
-    if (total > 0) log(`Total: ${total} mensagem(ns) carregada(s).`);
+    if (total > 0) log(T('log.totalCarregado', { n: total }));
     await loadChatStats();
+  } catch (e) {
+    // Erro inesperado (por exemplo, a aba foi fechada no meio): registra e segue.
+    cancelarResposta('loadMore', String(e?.message || e));
+    log(T('log.erroHistorico', { erro: e?.message || String(e) }));
   } finally {
     // O botão sempre volta ao estado normal, mesmo se algo falhar.
     loadMoreBtn.disabled = false;
-    loadMoreBtn.textContent = 'Carregar mais mensagens';
+    loadMoreBtn.textContent = T('popup.carregarMais');
   }
 });
 
 async function refreshChats() {
   chatSel.disabled = true;
-  chatSel.innerHTML = '<option value="">Carregando conversas…</option>';
+  chatSel.innerHTML = '';
+  const carregando = document.createElement('option');
+  carregando.value = '';
+  carregando.textContent = T('popup.carregandoConversas');
+  chatSel.appendChild(carregando);
   await sendToPage({ __from: 'wamd:inpage', type: 'popup:ready?' });
-  await sendToPage({ __from: 'wamd:inpage', type: 'popup:cmd', cmd: 'listChats', payload: {} });
+  await sendToPage({ __from: 'wamd:inpage', type: 'popup:cmd', cmd: 'listChats', payload: { idioma: IDIOMA } });
 }
 
-D('#refresh').addEventListener('click', () => { refreshChats().catch(e => log('Erro: ' + e.message)); });
+D('#refresh').addEventListener('click', () => { refreshChats().catch(logErro); });
+
+// Lê e valida os limites de tamanho. O campo mínimo é em KB e o máximo, em MB.
+function lerLimitesTamanho() {
+  const campoMin = D('#minKb');
+  const campoMax = D('#maxMb');
+  // Campo numérico com texto que não é número devolve "" (sem valor): avisa, em vez de
+  // ignorar o limite em silêncio.
+  if (campoMin?.validity?.badInput || campoMax?.validity?.badInput) return { erro: T('log.tamanhoNaoNumerico') };
+  const minTxt = (campoMin?.value || '').trim();
+  const maxTxt = (campoMax?.value || '').trim();
+  const min = minTxt === '' ? null : Number(minTxt);
+  const max = maxTxt === '' ? null : Number(maxTxt);
+  const negativo = (v) => v !== null && (!Number.isFinite(v) || v < 0);
+  if (negativo(min) || negativo(max)) return { erro: T('log.tamanhoNegativo') };
+  // KB e MB são unidades diferentes: a comparação é feita em bytes, depois da conversão.
+  const minBytes = min === null ? null : Math.round(min * 1024);
+  const maxBytes = max === null ? null : Math.round(max * 1024 * 1024);
+  // Um máximo que arredonda para 0 byte descartaria todas as mídias em silêncio.
+  if (maxBytes === 0) return { erro: T('log.tamanhoMaximoZero') };
+  if (minBytes !== null && maxBytes !== null && minBytes > maxBytes) return { erro: T('log.tamanhoInvalido') };
+  return { minBytes, maxBytes };
+}
 
 D('#start').addEventListener('click', async () => {
   const chatIds = getSelectedChatIds();
 
   if (!chatIds.length) {
-    log('Selecione uma conversa.');
+    log(T('log.selecioneUma'));
     chatSel.scrollIntoView({ block: 'center', behavior: 'smooth' });
     chatSel.focus({ preventScroll: true });
     chatSel.classList.add('attn');
@@ -484,7 +695,7 @@ D('#start').addEventListener('click', async () => {
 
   const types = getTypes();
   if (!types.length) {
-    log('Selecione um tipo de item.');
+    log(T('log.selecioneTipo'));
     return;
   }
 
@@ -492,8 +703,14 @@ D('#start').addEventListener('click', async () => {
   const dateTo = D('#dateTo').value || '';
   // Datas no formato AAAA-MM-DD podem ser comparadas como texto.
   if (dateFrom && dateTo && dateFrom > dateTo) {
-    log('Período inválido: "De" é posterior a "Até".');
+    log(T('log.periodoInvalido'));
     D('#dateFrom').focus();
+    return;
+  }
+
+  const limites = lerLimitesTamanho();
+  if (limites.erro) {
+    log(limites.erro);
     return;
   }
 
@@ -511,22 +728,48 @@ D('#start').addEventListener('click', async () => {
     deepScan: !!D('#deepScan')?.checked,
     concurrency: Number(D('#concurrency')?.value) || 4,
     captureNextMessageCaption: D('#captureNextMessageCaption')?.checked !== false,
-    captureReplyCaption: D('#captureReplyCaption')?.checked !== false
+    captureReplyCaption: D('#captureReplyCaption')?.checked !== false,
+    byYearMonth: !!D('#byYearMonth')?.checked,
+    indexCsv: !!D('#indexCsv')?.checked,
+    skipDuplicates: !!D('#skipDuplicates')?.checked,
+    minBytes: limites.minBytes,
+    maxBytes: limites.maxBytes
   };
 
-  log(`Exportando ${chatIds.length} conversa(s)…`);
+  log(T('log.exportando', { n: chatIds.length }));
   progWrap.style.display = 'block';
   bar.style.width = '4%';
 
+  // A espera pela confirmação da página é registrada antes do envio (a confirmação pode
+  // chegar logo), mas o prazo de 5 s só começa depois que o comando foi entregue. Assim, a
+  // injeção do app.js (que pode recarregar a aba) não conta como página sem resposta.
+  const confirmacao = aguardarResposta('download', 60000);
   try {
-    await sendToPage({
+    const enviado = await sendToPage({
       __from: 'wamd:inpage',
       type: 'popup:cmd',
       cmd: 'download',
-      payload: { chatIds, types, dateFrom, dateTo, naming, pack }
+      payload: { chatIds, types, dateFrom, dateTo, naming, pack, idioma: IDIOMA }
     });
+    if (!enviado) {
+      cancelarResposta('download', T('log.semComunicacao'));
+      progWrap.style.display = 'none';
+      return;
+    }
+    let prazo = null;
+    const esperaDoPrazo = new Promise((resolve) => {
+      prazo = setTimeout(() => resolve({ timeout: true }), 5000);
+    });
+    const resposta = await Promise.race([confirmacao, esperaDoPrazo]);
+    clearTimeout(prazo);
+    if (resposta.timeout) {
+      cancelarResposta('download', T('log.semRespostaExportacao'));
+      log(T('log.semRespostaExportacao'));
+      progWrap.style.display = 'none';
+    }
   } catch (e) {
-    log('Erro ao exportar: ' + (e?.message || e));
+    cancelarResposta('download', String(e?.message || e));
+    log(T('log.erroExportar', { erro: e?.message || e }));
     progWrap.style.display = 'none';
   }
 });

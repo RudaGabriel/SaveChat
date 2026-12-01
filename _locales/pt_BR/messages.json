@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "WhatSave",
+    "description": "Nome da extensão (marca; não se traduz)."
+  },
+  "extDescription": {
+    "message": "Exporte em massa mídias, legendas reais, respostas diretas e links do WhatsApp Web, na ordem cronológica da conversa.",
+    "description": "Descrição exibida na lista de extensões e na loja."
+  }
+}

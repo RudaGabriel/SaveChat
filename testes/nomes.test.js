@@ -1,5 +1,5 @@
 // WhatSave — testes/nomes.test.js
-// Versão 1.4.0 (2026-11-13): limpeza e montagem dos nomes de arquivo.
+// Versão 1.6.0 (2026-12-01): limpeza, limite de bytes e montagem dos nomes de arquivo.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
@@ -41,8 +41,8 @@ test('valor vazio ou nulo resulta em texto vazio', () => {
 });
 
 test('o número sequencial vem antes do nome da conversa', () => {
-  const nome = makeFilename({ chatName: 'Loja Centro', ts: TS, index: 7, mime: 'image/jpeg', naming: {}, kind: 'image' });
-  assert.equal(nome, '0007_Loja Centro.jpg');
+  const nome = makeFilename({ chatName: 'Celular do Caixa 2', ts: TS, index: 7, mime: 'image/jpeg', naming: {}, kind: 'image' });
+  assert.equal(nome, '0007_Celular do Caixa 2.jpg');
 });
 
 test('aplica cada formato de data', () => {
@@ -81,4 +81,45 @@ test('deduz a extensão pelo tipo MIME', () => {
   assert.equal(extFromMime('audio/ogg; codecs=opus'), 'ogg');
   assert.equal(extFromMime('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'), 'xlsx');
   assert.equal(extFromMime(''), '');
+});
+
+test('limita o nome final a 200 bytes, mantendo o número do item e a extensão', () => {
+  const nome = makeFilename({
+    chatName: 'Ç'.repeat(120), senderName: 'Ó'.repeat(60), ts: TS, index: 3, mime: 'image/jpeg',
+    caption: 'é'.repeat(120), naming: { includeSenderName: true, captionSuffix: true }, kind: 'image'
+  });
+  assert.ok(Buffer.byteLength(nome, 'utf8') <= 200, `tem ${Buffer.byteLength(nome, 'utf8')} bytes`);
+  assert.ok(nome.startsWith('0003_'));
+  assert.ok(nome.endsWith('.jpg'));
+});
+
+test('o corte por bytes não parte emojis nem deixa surrogate sozinho', () => {
+  const cabe = interno.limitarNomeArquivo('a'.repeat(192) + '😀' + 'b'.repeat(10) + '.jpg', 200);
+  assert.equal(cabe, 'a'.repeat(192) + '😀.jpg');
+  const nao = interno.limitarNomeArquivo('a'.repeat(195) + '😀' + 'b'.repeat(10) + '.jpg', 200);
+  assert.equal(nao, 'a'.repeat(195) + '.jpg');
+  assert.ok(!/[\uD800-\uDBFF]/.test(nao));
+});
+
+test('cortarPorBytes remove espaços e pontos que sobram no fim', () => {
+  assert.equal(interno.cortarPorBytes('abc. . def.', 6), 'abc');
+  assert.equal(interno.cortarPorBytes('', 10), '');
+  assert.equal(interno.nomeDaConversa(''), 'Chat');
+});
+
+test('o corte não separa bandeiras nem sequências com ZWJ', () => {
+  const bandeira = '\u{1F1E7}\u{1F1F7}'; // 2 pontos de código, 8 bytes, um caractere visível
+  const familia = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'; // 5 pontos de código, 18 bytes
+  // Só 196 bytes cabem antes da extensão: a bandeira (8 bytes) fica de fora por inteiro.
+  assert.equal(interno.limitarNomeArquivo('a'.repeat(192) + bandeira + 'b'.repeat(10) + '.jpg', 200), 'a'.repeat(192) + '.jpg');
+  assert.equal(interno.cortarPorBytes('a'.repeat(10) + familia + 'b', 40), 'a'.repeat(10) + familia + 'b');
+  // Sem espaço para a família inteira, nenhum U+200D sobra no fim do nome.
+  const cortado = interno.cortarPorBytes('a'.repeat(10) + familia, 15);
+  assert.equal(cortado, 'a'.repeat(10));
+  assert.ok(!cortado.endsWith('\u200D'));
+});
+
+test('o nome de uma legenda longa não termina com meia bandeira', () => {
+  const bandeira = '\u{1F1E7}\u{1F1F7}';
+  assert.equal(interno.sanitizeFilename('x'.repeat(119) + bandeira + 'z'), 'x'.repeat(119) + bandeira);
 });

@@ -1,8 +1,7 @@
 /*
   WhatSave — popup.css
-  Versão 1.4.0 (2026-11-13): comentários em português do Brasil; rodapé em
-  coluna para acomodar os créditos; ajuste para celulares e tablets (classe
-  "celular"), sem rolagem horizontal.
+  Versão 1.6.0 (2026-12-01): botões de período e de seleção sem quebra de linha;
+  linha de filtro de conversas; cabeçalhos de seção que quebram em telas estreitas.
   Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
   Histórico completo das versões: CHANGELOG.md no repositório.
 */
@@ -88,9 +87,10 @@ main { padding: var(--s4); }
 
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: var(--s2);
+  gap: var(--s2) var(--s3);
   margin-bottom: var(--s3);
 }
 
@@ -109,7 +109,9 @@ h2 {
   color: var(--text-subtle);
 }
 
-.row { display: flex; gap: var(--s2); }
+.row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.chat-tools { align-items: center; margin-bottom: var(--s2); }
+.chat-tools .input { flex: 1; min-width: 0; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
 
 /* Campos */
@@ -223,6 +225,7 @@ select[multiple] { padding: var(--s1); }
 .btn-primary:hover { background: var(--primary-hover); }
 
 .btn-quiet {
+  white-space: nowrap;
   border: none;
   background: none;
   color: var(--primary);

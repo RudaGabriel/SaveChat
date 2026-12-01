@@ -1,5 +1,5 @@
 // WhatSave — testes/verificar-sintaxe.mjs
-// Versão 1.4.0 (2026-11-13): verificação de sintaxe dos scripts da extensão.
+// Versão 1.6.0 (2026-12-01): verificação de sintaxe dos scripts da extensão, incluindo o dicionário de textos.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const scripts = ['background.js', 'content.js', 'popup.js', 'inpage/app.js'];
+const scripts = ['background.js', 'content.js', 'popup.js', 'inpage/app.js', 'inpage/i18n.js'];
 let falhas = 0;
 for (const s of scripts) {
   const r = spawnSync(process.execPath, ['--check', join(raiz, s)], { stdio: 'inherit' });

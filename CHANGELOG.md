@@ -10,35 +10,71 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 | Arquivo | Versão | Data |
 |---|---|---|
-| `manifest.json` | 1.5.0 | 2026-11-16 |
-| `package.json` | 1.5.0 | 2026-11-16 |
+| `manifest.json` | 1.6.0 | 2026-12-01 |
+| `package.json` | 1.6.0 | 2026-12-01 |
 | `background.js` | 1.4.0 | 2026-11-13 |
 | `content.js` | 1.4.0 | 2026-11-13 |
-| `popup.html` | 1.4.2 | 2026-11-13 |
-| `popup.js` | 1.5.0 | 2026-11-16 |
-| `popup.css` | 1.4.0 | 2026-11-13 |
-| `inpage/app.js` | 1.5.0 | 2026-11-16 |
-| `testes/ambiente.js` | 1.5.0 | 2026-11-16 |
+| `popup.html` | 1.6.0 | 2026-12-01 |
+| `popup.js` | 1.6.0 | 2026-12-01 |
+| `popup.css` | 1.6.0 | 2026-12-01 |
+| `inpage/app.js` | 1.6.0 | 2026-12-01 |
+| `testes/ambiente.js` | 1.6.0 | 2026-12-01 |
 | `testes/fabrica.js` | 1.4.0 | 2026-11-13 |
 | `testes/executar.mjs` | 1.4.0 | 2026-11-13 |
-| `testes/verificar-sintaxe.mjs` | 1.4.0 | 2026-11-13 |
+| `testes/verificar-sintaxe.mjs` | 1.6.0 | 2026-12-01 |
 | `testes/datas.test.js` | 1.4.0 | 2026-11-13 |
 | `testes/legendas.test.js` | 1.4.0 | 2026-11-13 |
 | `testes/links.test.js` | 1.4.0 | 2026-11-13 |
-| `testes/nomes.test.js` | 1.4.0 | 2026-11-13 |
+| `testes/nomes.test.js` | 1.6.0 | 2026-12-01 |
 | `testes/ordem.test.js` | 1.4.0 | 2026-11-13 |
-| `testes/projeto.test.js` | 1.5.1 | 2026-11-30 |
+| `testes/projeto.test.js` | 1.6.0 | 2026-12-01 |
 | `testes/zip.test.js` | 1.5.0 | 2026-11-16 |
-| `testes/navegador/popup.mjs` | 1.5.0 | 2026-11-16 |
+| `testes/navegador/popup.mjs` | 1.6.0 | 2026-12-01 |
 | `testes/carregar-mais.test.js` | 1.4.3 | 2026-11-16 |
-| `testes/navegador/carregar-mais.mjs` | 1.5.0 | 2026-11-16 |
-| `ferramentas/gerar-firefox.mjs` | 1.5.0 | 2026-11-16 |
+| `testes/navegador/carregar-mais.mjs` | 1.6.0 | 2026-12-01 |
+| `ferramentas/gerar-firefox.mjs` | 1.6.0 | 2026-12-01 |
 | `ferramentas/atualizar-fflate.mjs` | 1.5.0 | 2026-11-16 |
-| `eslint.config.mjs` | 1.5.0 | 2026-11-16 |
-| `CLAUDE.md` | 1.1.0 | 2026-11-30 |
+| `eslint.config.mjs` | 1.6.0 | 2026-12-01 |
+| `CLAUDE.md` | 1.2.0 | 2026-12-01 |
 | `.claude/agents/executor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/agents/revisor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/skills/verificar/SKILL.md` | 1.0.0 | 2026-11-30 |
+| `inpage/i18n.js` | 1.6.0 | 2026-12-01 |
+| `testes/i18n.test.js` | 1.6.0 | 2026-12-01 |
+| `testes/opcoes.test.js` | 1.6.0 | 2026-12-01 |
+| `testes/pacote.test.js` | 1.6.0 | 2026-12-01 |
+| `testes/releases.test.js` | 1.6.0 | 2026-12-01 |
+| `testes/icones.test.js` | 1.6.0 | 2026-12-01 |
+| `ferramentas/pacote.mjs` | 1.6.0 | 2026-12-01 |
+| `ferramentas/gerar-pacote.mjs` | 1.6.0 | 2026-12-01 |
+| `ferramentas/notas-da-versao.mjs` | 1.6.0 | 2026-12-01 |
+| `ferramentas/publicar-releases.mjs` | 1.6.0 | 2026-12-01 |
+| `ferramentas/gerar-icones.mjs` | 1.6.0 | 2026-12-01 |
+| `.github/workflows/release.yml` | 1.6.0 | 2026-12-01 |
+| `.github/historico-versoes.json` | 1.0.0 | 2026-12-01 |
+| `_locales/en/messages.json` | 1.0.0 | 2026-12-01 |
+| `_locales/pt_BR/messages.json` | 1.0.0 | 2026-12-01 |
+| `_locales/pt/messages.json` | 1.6.0 | 2026-12-01 |
+| `_locales/pt_PT/messages.json` | 1.0.0 | 2026-12-01 |
+| `design/icone/icone.svg` | 1.0.0 | 2026-12-01 |
+| `design/icone/icone-pequeno.svg` | 1.0.0 | 2026-12-01 |
+| `assets/logo.svg` | 1.1.0 | 2026-12-01 |
+
+## Extensão 1.6.0 (2026-12-01)
+
+- **Idioma da extensão:** a interface, o registro de atividade e as mensagens seguem o idioma do navegador. Português, em qualquer variante, usa pt-BR; os demais idiomas usam en-US. Nome e descrição na lista de extensões também seguem o idioma.
+- **Novos recursos de exportação em massa:**
+  - filtro de conversas por nome e botão "Selecionar visíveis", que marca só as conversas exibidas;
+  - atalhos de período: últimos 7 dias, últimos 30 dias e últimos 12 meses;
+  - organização em pastas por ano e mês (AAAA/MM);
+  - índice CSV de cada conversa, com número, arquivo, tipo, data, legenda e tamanho, pronto para abrir no Excel (separador ";" em português e "," em inglês; UTF-8 com BOM);
+  - limites de tamanho mínimo (KB) e máximo (MB), que valem somente para mídias;
+  - pular arquivos duplicados, por conversa, pela impressão digital que o WhatsApp informa.
+- **Numeração:** os itens descartados antes do download (tamanho declarado e duplicados) não deixam lacunas. Os descartados só depois do download, por falta de tamanho declarado, deixam lacunas, que refletem a ordem real da conversa.
+- **Ícone novo:** balão de conversa com seta de download, desenhado para o projeto e sem o logotipo de terceiros.
+- **Releases automáticas:** o GitHub Actions cria a release de cada versão publicada na main, com os pacotes de instalação (Chrome/Edge e Firefox) e as notas desta seção.
+- **Leitura sem abrir a conversa:** a exportação e as estatísticas esperam até 3 segundos o WhatsApp Web carregar a conversa antes de abri-la, o que reduz a marcação de mensagens como lidas. O botão "Carregar mais mensagens" continua abrindo a conversa, porque precisa dela para mostrar o histórico antigo.
+- **Segurança da exportação:** uma exportação não começa enquanto outra roda; a barra de progresso fecha com aviso se a página não confirmar o comando em 5 segundos; os nomes de arquivo são limitados a 200 bytes, sem dividir caracteres visíveis.
 
 ## Desenvolvimento (2026-11-30, sem nova versão da extensão)
 
@@ -92,6 +128,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `manifest.json`
 
+- **1.6.0** (2026-12-01): versão 1.6.0; `default_locale` en; nome e descrição vindos de `_locales`; `inpage/i18n.js` em `web_accessible_resources`.
 - **1.5.0** (2026-11-16): versão 1.5.0; `inpage/vendor/fflate.js` em `web_accessible_resources`; Firefox mínimo 140.
 - **1.4.3** (2026-11-16): versão 1.4.3; `background` somente com `service_worker` (fim do aviso do Chrome).
 - **1.4.2** (2026-11-13): versão 1.4.2.
@@ -102,6 +139,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `package.json`
 
+- **1.6.0** (2026-12-01): versão 1.6.0; comandos `pacote` e `icones`.
 - **1.5.0** (2026-11-16): versão 1.5.0; bibliotecas com versões exatas (fflate, ESLint, Playwright, c8 e web-ext); comandos `lint`, `cobertura`, `firefox:validar`, `firefox:empacotar`, `atualizar:fflate` e `qualidade`.
 - **1.4.3** (2026-11-16): versão 1.4.3; comando `npm run firefox`; `test:navegador` executa também o teste de carregamento de mensagens.
 - **1.4.2** (2026-11-13): versão 1.4.2.
@@ -120,6 +158,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.html`
 
+- **1.6.0** (2026-12-01): textos com `data-i18n` (pt-BR ou en-US); "Selecionar visíveis"; controles de filtro, atalhos de período, pastas por data, índice CSV, limites de tamanho e pular duplicados; textos de ajuda em tom formal.
 - **1.4.2** (2026-11-13): subtítulo e rótulos das opções resumidos.
 - **1.4.1** (2026-11-13): textos de ajuda resumidos, mais claros e diretos.
 - **1.4.0** (2026-11-13): interface em português; textos de ajuda revisados e fiéis ao funcionamento atual; datas com limite mínimo; créditos no rodapé.
@@ -128,6 +167,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.js`
 
+- **1.6.0** (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador; idioma enviado a cada comando; filtro e "Selecionar visíveis"; atalhos de 7, 30 e 365 dias contados em dias; limites de tamanho comparados em bytes, com aviso para máximo que vale zero byte e para texto não numérico; formato de data sincronizado após carregar as preferências; "Carregar mais mensagens" registra erros e cancela a espera; prazo de 5 s para a confirmação da página, contado a partir da entrega do comando, com a barra reaberta se a confirmação chegar depois.
 - **1.5.0** (2026-11-16): injeta o fflate antes do app.js.
 - **1.4.3** (2026-11-16): "Carregar mais mensagens" aguarda a resposta real da página, informa quantas mensagens vieram e para quando não há mais histórico.
 - **1.4.2** (2026-11-13): mensagens do registro de atividade resumidas; `APP_VERSION` 1.4.2.
@@ -138,12 +178,14 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.css`
 
+- **1.6.0** (2026-12-01): botões de período e de seleção sem quebra de linha; linha de filtro de conversas; cabeçalhos de seção que quebram em telas estreitas.
 - **1.4.0** (2026-11-13): comentários em português; rodapé em coluna; ajuste para celulares e tablets.
 - **1.3.9** (2026-09-24): estilos das novas opções.
 - **1.2.0**: versão original.
 
 ### `inpage/app.js`
 
+- **1.6.0** (2026-12-01): exportação em massa (filtros, pastas por data, índice CSV, limites de tamanho e duplicados); nomes limitados a 200 bytes sem dividir caracteres visíveis (`limitarNomeArquivo`); contagem de itens do ZIP sem o índice CSV (`itensDeMidia`); exportação única (`executarExportacao`) para o popup e para o console, com a guarda de execução antes da validação e o idioma fixo durante a exportação; confirmação ao popup (`inpage:ack`); espera, sem abrir a conversa, antes das estatísticas e da busca de mídias (`aguardarConversaCarregada`); tempo limite traduzido; data das estatísticas pelo idioma; índice ordenado por número.
 - **1.5.0** (2026-11-16): ZIP com compressão pelo fflate (texto e documentos comprimidos, mídias apenas armazenadas, data da mensagem em cada arquivo), com o gerador próprio (`makeZipStore`) como alternativa automática; ajustes apontados pelo ESLint (variável sem uso, bloco vazio e escapes desnecessários).
 - **1.4.3** (2026-11-16): `loadMoreMessages` reescrito (função interna do WhatsApp, rolagem somente de `#main`, botão do celular reconhecido pelo texto); removidas `findScrollContainer` e `findLoadEarlierButton`.
 - **1.4.2** (2026-11-13): mensagens do registro de atividade resumidas; `APP_VERSION` 1.4.2.
@@ -154,6 +196,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/ambiente.js`
 
+- **1.6.0** (2026-12-01): carrega o dicionário de textos e simula o idioma do navegador; devolve a janela simulada.
 - **1.5.0** (2026-11-16): opção de carregar o fflate; caminho absoluto para a cobertura.
 - **1.4.0** (2026-11-13): criado; carrega o `inpage/app.js` em contexto isolado do Node.
 
@@ -167,6 +210,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/verificar-sintaxe.mjs`
 
+- **1.6.0** (2026-12-01): inclui `inpage/i18n.js` na verificação de sintaxe.
 - **1.4.0** (2026-11-13): criado; verificação de sintaxe dos scripts.
 
 ### `testes/datas.test.js`
@@ -183,6 +227,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/nomes.test.js`
 
+- **1.6.0** (2026-12-01): exemplo neutro ("Celular do Caixa 2"); testes do limite de 200 bytes e do corte que não divide emojis, bandeiras e sequências com ZWJ.
 - **1.4.0** (2026-11-13): criado; 11 testes dos nomes de arquivo.
 
 ### `testes/ordem.test.js`
@@ -191,6 +236,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/projeto.test.js`
 
+- **1.6.0** (2026-12-01): confere o idioma `pt` genérico em `_locales`, o badge de testes e a consistência das versões.
 - **1.5.1** (2026-11-30): 2 testes novos (agentes e skill de verificação; ausência de nomes de modelo); total de 13.
 - **1.5.0** (2026-11-16): 2 testes novos (versões exatas das bibliotecas e licenças de terceiros); total de 11.
 - **1.4.3** (2026-11-16): 2 testes novos (manifesto sem `background.scripts` e geração do pacote do Firefox); total de 9.
@@ -203,6 +249,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/navegador/popup.mjs`
 
+- **1.6.0** (2026-12-01): valida o popup em pt-BR e en-US (computador e celular): textos, filtro e "Selecionar visíveis", atalhos de 7, 30 e 365 dias, limites de tamanho (KB e MB, texto não numérico e máximo que vale zero byte), preferências de data, confirmação da exportação (com prazo e confirmação tardia) e "Carregar mais mensagens".
 - **1.5.0** (2026-11-16): o Playwright passa a ser instalado com `npm install`.
 - **1.4.2** (2026-11-13): verificação da nova mensagem de período inválido.
 - **1.4.0** (2026-11-13): criado; valida o popup no Chromium, no computador e no celular.
@@ -213,11 +260,13 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/navegador/carregar-mais.mjs`
 
+- **1.6.0** (2026-12-01): carrega o dicionário de textos antes do app.js.
 - **1.5.0** (2026-11-16): o Playwright passa a ser instalado com `npm install`.
 - **1.4.3** (2026-11-16): criado; valida as três estratégias de "Carregar mais mensagens" em uma página que simula o WhatsApp Web.
 
 ### `ferramentas/gerar-firefox.mjs`
 
+- **1.6.0** (2026-12-01): a pasta de saída é avaliada por `avaliarPastaDeSaida` antes de ser apagada e recriada: recusa a raiz do disco, o projeto, pastas que o contêm e pastas do usuário que não são saídas deste pacote.
 - **1.5.0** (2026-11-16): declara `data_collection_permissions` (nenhuma coleta) e Firefox mínimo 140 (Android 142), conforme o web-ext.
 - **1.4.3** (2026-11-16): criado; gera o pacote do Firefox em `dist/firefox`.
 
@@ -227,10 +276,12 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `eslint.config.mjs`
 
+- **1.6.0** (2026-12-01): inclui `inpage/i18n.js` nas regras de navegador.
 - **1.5.0** (2026-11-16): criado; regras recomendadas do ESLint para cada ambiente do projeto.
 
 ### `CLAUDE.md`
 
+- **1.2.0** (2026-12-01): regra de idioma (extensão bilíngue, repositório em pt-BR), ciclo de verificação e agentes.
 - **1.1.0** (2026-11-30): ciclo de verificação e papéis dos agentes adicionados; a regra "Antes de entregar" foi incorporada ao ciclo; título "Regras gerais" separa as regras do restante.
 
 ### `.claude/agents/executor.md`
@@ -244,3 +295,84 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 ### `.claude/skills/verificar/SKILL.md`
 
 - **1.0.0** (2026-11-30): criada; ciclo de verificação obrigatório antes de entregar qualquer tarefa.
+
+### `inpage/i18n.js`
+
+- **1.6.0** (2026-12-01): criado; dicionário de textos (pt-BR e en-US) e escolha automática do idioma pelo navegador; chaves sem uso removidas; textos de ajuda em tom formal.
+
+### `testes/i18n.test.js`
+
+- **1.6.0** (2026-12-01): criado; testes de paridade entre os idiomas, de marcadores e de chaves usadas no código.
+
+### `testes/opcoes.test.js`
+
+- **1.6.0** (2026-12-01): criado; testes do CSV, da contagem de itens do ZIP, da guarda de exportação, da espera pela conversa, da confirmação e do resultado publicado pelo console.
+
+### `testes/pacote.test.js`
+
+- **1.6.0** (2026-12-01): criado; testes da lista de arquivos obrigatórios por versão, da pasta de saída do Firefox (posix e Windows), da identificação de saída anterior e do gerador.
+
+### `testes/releases.test.js`
+
+- **1.6.0** (2026-12-01): criado; checagem do workflow pelo texto do YAML (sem Python), notas das releases, plano de publicação e opções do publicador.
+
+### `testes/icones.test.js`
+
+- **1.6.0** (2026-12-01): criado; 3 testes dos ícones (tamanhos, transparência e cor da marca).
+
+### `ferramentas/pacote.mjs`
+
+- **1.6.0** (2026-12-01): criado; lista de arquivos de instalação e obrigatórios por versão (`arquivosObrigatorios`), manifesto do Firefox, `avaliarPastaDeSaida` e `ehSaidaDoPacoteFirefox`, que decidem se a pasta de saída pode ser apagada.
+
+### `ferramentas/gerar-pacote.mjs`
+
+- **1.6.0** (2026-12-01): criado; gera os pacotes de instalação (Chrome/Edge e, a partir da 1.5.0, Firefox) e confere os arquivos obrigatórios da própria versão.
+
+### `ferramentas/notas-da-versao.mjs`
+
+- **1.6.0** (2026-12-01): criado; monta o texto de cada release a partir do CHANGELOG (seção da versão, instruções de instalação e, a partir da 1.5.0, o pacote do Firefox para o computador).
+
+### `ferramentas/publicar-releases.mjs`
+
+- **1.6.0** (2026-12-01): criado; publica as releases que ainda não existem, com os pacotes e as notas; remove as pastas temporárias mesmo quando algo falha; `lerOpcoes` recusa opções desconhecidas e valores ausentes.
+
+### `ferramentas/gerar-icones.mjs`
+
+- **1.6.0** (2026-12-01): criado; gera os PNG de `icons/` a partir de `design/icone/` (`npm run icones`).
+
+### `.github/workflows/release.yml`
+
+- **1.6.0** (2026-12-01): releases automáticas pela main e modo manual `historico` para as versões antigas; cabeçalho na versão atual.
+- **1.0.0** (2026-12-01): criado; workflow do GitHub Actions que cria as releases automaticamente.
+
+### `.github/historico-versoes.json`
+
+- **1.0.0** (2026-12-01): criado; commit de cada versão antiga, usado para publicar as releases históricas.
+
+### `_locales/en/messages.json`
+
+- **1.0.0** (2026-12-01): criado; nome e descrição da extensão em inglês (idioma padrão).
+
+### `_locales/pt/messages.json`
+
+- **1.6.0** (2026-12-01): criado; nome e descrição da extensão para qualquer variante do português (pt), com o mesmo texto do pt-BR.
+
+### `_locales/pt_BR/messages.json`
+
+- **1.0.0** (2026-12-01): criado; nome e descrição da extensão em português do Brasil.
+
+### `_locales/pt_PT/messages.json`
+
+- **1.0.0** (2026-12-01): criado; nome e descrição da extensão em português (variante pt-PT, com o mesmo texto do pt-BR).
+
+### `design/icone/icone.svg`
+
+- **1.0.0** (2026-12-01): criado; desenho do ícone (balão com seta de download).
+
+### `design/icone/icone-pequeno.svg`
+
+- **1.0.0** (2026-12-01): criado; desenho simplificado do ícone para 16 e 32 px e para o logotipo do popup.
+
+### `assets/logo.svg`
+
+- **1.1.0** (2026-12-01): logotipo redesenhado com o desenho simplificado do ícone.

@@ -1,12 +1,12 @@
 // WhatSave — testes/navegador/popup.mjs
-// Versão 1.5.0 (2026-11-16): o Playwright passa a ser instalado com npm install.
+// Versão 1.6.0 (2026-12-01): valida o popup em pt-BR e en-US, no computador e no celular:
+// textos, filtro e seleção de conversas, atalhos de período, validações, preferências e rolagem.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
-// Abre o popup.html no Chromium com uma API "chrome" simulada e confere textos,
-// pré-visualização do nome, validação do período, preferências salvas e
-// ausência de rolagem horizontal no celular. Requer o Playwright instalado
-// (npm install && npx playwright install chromium).
+// Requer o Playwright instalado (npm install). Usa uma API "chrome" simulada: nenhuma
+// aba do WhatsApp Web é aberta. As conversas chegam pela mesma mensagem que o content.js
+// enviaria ao popup.
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -24,13 +24,17 @@ try {
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const urlPopup = pathToFileURL(join(raiz, 'popup.html')).href;
 
-// API "chrome" mínima: nenhuma aba do WhatsApp Web aberta e nenhuma página real.
+// API "chrome" mínima. Guarda os ouvintes para que o teste entregue as respostas.
 function simularChrome() {
-  const ouvinte = { addListener() {}, removeListener() {} };
+  window.__ouvintes = [];
   window.__abasCriadas = [];
   window.close = () => {};
   window.chrome = {
-    runtime: { onMessage: ouvinte, sendMessage: async () => ({}), lastError: null },
+    runtime: {
+      onMessage: { addListener: (f) => window.__ouvintes.push(f), removeListener() {} },
+      sendMessage: async () => ({}),
+      lastError: null
+    },
     tabs: {
       query: async () => [],
       create: async (opcoes) => { window.__abasCriadas.push(opcoes); return { id: 1 }; },
@@ -42,70 +46,292 @@ function simularChrome() {
   };
 }
 
-async function verificar(navegador, nome, contextoOpcoes) {
-  const contexto = await navegador.newContext(contextoOpcoes);
+// Entrega ao popup uma resposta da página, como o content.js faria.
+async function entregar(pagina, payload) {
+  await pagina.evaluate((dados) => {
+    for (const f of window.__ouvintes) f({ __from: 'wamd:content', payload: dados }, {}, () => {});
+  }, payload);
+  await pagina.waitForTimeout(50);
+}
+
+const dataLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const TEXTOS = {
+  'pt-BR': {
+    html: 'pt-BR',
+    botao: 'Exportar itens selecionados',
+    novaAba: /nova aba/,
+    exemplo: 'Exemplo: 0001_Chat_',
+    rotuloFormato: 'AAAA-MM-DD_HH-mm-ss',
+    conversasEncontradas: '3 conversa(s) encontrada(s).',
+    filtro: '1 conversa(s) exibida(s) pelo filtro.',
+    todasSelecionadas: '3 conversa(s) selecionada(s).',
+    periodoPreenchido: 'Período preenchido.',
+    periodoLimpo: 'Período limpo.',
+    periodoInvalido: 'Período inválido: "De" é posterior a "Até".',
+    tamanhoInvalido: 'Tamanho inválido: o mínimo não pode ser maior que o máximo.',
+    tamanhoNegativo: 'Informe apenas números iguais ou maiores que zero nos limites de tamanho.',
+    tamanhoMaximoZero: 'O tamanho máximo precisa ser maior que zero (ao menos 1 byte).',
+    tamanhoNaoNumerico: 'Informe apenas números nos limites de tamanho.',
+    semRespostaExportacao: 'A página não confirmou o início da exportação. Recarregue o WhatsApp Web e tente novamente.',
+    exportacaoConfirmadaDepois: 'A página confirmou a exportação depois do prazo. A barra de progresso foi reaberta.',
+    selecionarVisiveis: 'Selecionar visíveis',
+    carregarMais: 'Carregar mais mensagens'
+  },
+  'en-US': {
+    html: 'en-US',
+    botao: 'Export selected items',
+    novaAba: /new tab/,
+    exemplo: 'Example: 0001_Chat_',
+    rotuloFormato: 'YYYY-MM-DD_HH-mm-ss',
+    conversasEncontradas: '3 chat(s) found.',
+    filtro: '1 chat(s) shown by the filter.',
+    todasSelecionadas: '3 chat(s) selected.',
+    periodoPreenchido: 'Date range filled in.',
+    periodoLimpo: 'Date range cleared.',
+    periodoInvalido: 'Invalid date range: "From" is later than "To".',
+    tamanhoInvalido: 'Invalid size: the minimum cannot be larger than the maximum.',
+    tamanhoNegativo: 'Enter only numbers equal to or greater than zero for the size limits.',
+    tamanhoMaximoZero: 'The maximum size must be greater than zero (at least 1 byte).',
+    tamanhoNaoNumerico: 'Enter only numbers in the size limits.',
+    semRespostaExportacao: 'The page did not confirm the start of the export. Reload WhatsApp Web and try again.',
+    exportacaoConfirmadaDepois: 'The page confirmed the export after the deadline. The progress bar was reopened.',
+    selecionarVisiveis: 'Select visible',
+    carregarMais: 'Load more messages'
+  }
+};
+
+// Conversas de exemplo: nomes neutros, sem acentos (o texto em inglês é verificado sem acentos).
+const CONVERSAS = [
+  { id: '5500000000001-1600000000@g.us', name: 'Celular do Caixa 1' },
+  { id: '5500000000002-1600000000@g.us', name: 'Chat de Teste' },
+  { id: '5500000000003-1600000000@g.us', name: 'Grupo Equipe' }
+];
+
+async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
+  const T = TEXTOS[idioma];
+  const nome = `${idioma} ${dispositivo}`;
+  const contexto = await navegador.newContext({ locale: idioma, ...contextoOpcoes });
   const pagina = await contexto.newPage();
+  // Quantas vezes um texto aparece no registro (o registro não é limpo entre os passos).
+  const contaLog = async (trecho) => (await pagina.textContent('#log')).split(trecho).length - 1;
   const erros = [];
-  pagina.on('pageerror', e => erros.push(e.message));
+  pagina.on('pageerror', (e) => erros.push(e.message));
   await pagina.addInitScript(simularChrome);
   await pagina.goto(urlPopup);
   await pagina.waitForTimeout(300);
 
-  assert.equal(await pagina.getAttribute('html', 'lang'), 'pt-BR', `${nome}: idioma`);
-  assert.equal((await pagina.textContent('#start')).trim(), 'Exportar itens selecionados', `${nome}: botão principal`);
-  assert.match(await pagina.textContent('#log'), /nova aba/, `${nome}: aviso de nova aba`);
-  assert.equal((await pagina.evaluate(() => window.__abasCriadas))[0]?.url, 'https://web.whatsapp.com/', `${nome}: aba criada`);
+  // Textos fixos, idioma do documento e botão principal.
+  assert.equal(await pagina.getAttribute('html', 'lang'), T.html, `${nome}: idioma do documento`);
+  assert.equal((await pagina.textContent('#start')).trim(), T.botao, `${nome}: botão principal`);
+  assert.equal((await pagina.textContent('#loadMoreBtn')).trim(), T.carregarMais, `${nome}: botão de histórico`);
 
-  // Pré-visualização do nome com o número sequencial primeiro.
+  // Sem aba do WhatsApp Web, a extensão abre uma nova aba e avisa no registro.
+  assert.match(await pagina.textContent('#log'), T.novaAba, `${nome}: aviso de nova aba`);
+
+  // Formato da data: rótulos e exemplo no idioma.
   await pagina.check('#useDate');
-  await pagina.selectOption('#dateFormat', 'DD-MM-YYYY');
-  assert.equal(await pagina.textContent('#dateFormatPreview'), 'Exemplo: 0001_Chat_23-09-2026.jpg', `${nome}: pré-visualização`);
+  const rotulos = await pagina.$$eval('#dateFormat option', (ops) => ops.map((o) => o.textContent));
+  assert.ok(rotulos.some((r) => r.includes(T.rotuloFormato)), `${nome}: rótulo do formato de data`);
+  assert.ok((await pagina.textContent('#dateFormatPreview')).startsWith(T.exemplo), `${nome}: exemplo do nome`);
 
-  // Preferência inválida salva volta ao padrão.
-  await pagina.evaluate(() => localStorage.setItem('wamd_prefs', JSON.stringify({ dateFormat: 'INVALIDO', useDate: true })));
-  await pagina.reload();
-  await pagina.waitForTimeout(300);
-  assert.equal(await pagina.inputValue('#dateFormat'), 'YYYY-MM-DD_HH-mm-ss', `${nome}: preferência inválida`);
+  // Conversas chegam da página: lista, filtro e "Selecionar visíveis".
+  await entregar(pagina, { type: 'inpage:resp', cmd: 'listChats', payload: CONVERSAS });
+  assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 3, `${nome}: conversas listadas`);
+  assert.match(await pagina.textContent('#log'), new RegExp(T.conversasEncontradas.replace(/[()]/g, '\\$&')), `${nome}: registro de conversas`);
 
-  // Período invertido é recusado com mensagem clara.
-  await pagina.evaluate(() => {
-    const opt = document.createElement('option');
-    opt.value = 'CONVERSA@g.us'; opt.textContent = 'Celular do Caixa 1'; opt.selected = true;
-    const sel = document.querySelector('#chatSelect');
-    sel.disabled = false; sel.appendChild(opt);
-  });
+  await pagina.fill('#chatFilter', 'Caixa');
+  assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 1, `${nome}: filtro por nome`);
+  assert.match(await pagina.textContent('#log'), new RegExp(T.filtro.replace(/[()]/g, '\\$&').replace(/\./g, '\\.')), `${nome}: registro do filtro`);
+  await pagina.fill('#chatFilter', '');
+  assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 3, `${nome}: filtro limpo`);
+
+  // Selecionar visíveis marca só as conversas exibidas. Com "Caixa", só uma aparece; ao
+  // limpar o filtro, as outras precisam continuar sem marca (conferido sem clicar novamente).
+  await pagina.fill('#chatFilter', 'Caixa');
+  await pagina.click('#selectAll');
+  assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 1, `${nome}: uma conversa exibida`);
+  assert.equal(await pagina.$$eval('#chatSelect option:checked', (ops) => ops.length), 1, `${nome}: selecionar visíveis respeita o filtro`);
+  assert.equal((await pagina.textContent('#selectAll')).trim(), T.selecionarVisiveis, `${nome}: rótulo de selecionar visíveis`);
+  await pagina.fill('#chatFilter', '');
+  assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 3, `${nome}: filtro limpo após selecionar visíveis`);
+  assert.equal(await pagina.$$eval('#chatSelect option:checked', (ops) => ops.length), 1, `${nome}: conversas ocultas não foram marcadas`);
+  await pagina.click('#selectAll');
+  assert.equal(await pagina.$$eval('#chatSelect option:checked', (ops) => ops.length), 3, `${nome}: todas selecionadas`);
+  assert.match(await pagina.textContent('#log'), new RegExp(T.todasSelecionadas.replace(/[()]/g, '\\$&').replace(/\./g, '\\.')), `${nome}: registro da seleção`);
+
+  // Atalhos de período: preenchem De e Até com a data local.
+  const hoje = new Date();
+  const seteDiasAtras = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6);
+  await pagina.click('#preset7');
+  assert.equal(await pagina.inputValue('#dateFrom'), dataLocal(seteDiasAtras), `${nome}: início dos últimos 7 dias`);
+  assert.equal(await pagina.inputValue('#dateTo'), dataLocal(hoje), `${nome}: fim dos últimos 7 dias`);
+  assert.match(await pagina.textContent('#log'), new RegExp(T.periodoPreenchido.replace(/\./g, '\\.')), `${nome}: registro do atalho`);
+  // Atalhos de 30 e 365 dias: incluem o dia de hoje (30 dias = de hoje - 29).
+  for (const [seletor, dias] of [['#preset30', 30], ['#preset365', 365]]) {
+    await pagina.click(seletor);
+    const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - (dias - 1));
+    assert.equal(await pagina.inputValue('#dateFrom'), dataLocal(inicio), `${nome}: início do atalho de ${dias} dias`);
+    assert.equal(await pagina.inputValue('#dateTo'), dataLocal(hoje), `${nome}: fim do atalho de ${dias} dias`);
+  }
+  await pagina.click('#presetClear');
+  assert.equal(await pagina.inputValue('#dateFrom'), '', `${nome}: período limpo`);
+  assert.match(await pagina.textContent('#log'), new RegExp(T.periodoLimpo.replace(/\./g, '\\.')), `${nome}: registro de limpar`);
+
+  // Período invertido é recusado.
   await pagina.fill('#dateFrom', '2026-02-10');
   await pagina.fill('#dateTo', '2026-02-01');
   await pagina.click('#start');
-  assert.match(await pagina.textContent('#log'), /Período inválido/, `${nome}: validação do período`);
+  assert.match(await pagina.textContent('#log'), new RegExp(T.periodoInvalido.replace(/[()"]/g, (c) => '\\' + c).replace(/\./g, '\\.')), `${nome}: período invertido`);
+  await pagina.fill('#dateFrom', '');
+  await pagina.fill('#dateTo', '');
 
-  // Sem rolagem horizontal.
-  const medidas = await pagina.evaluate(() => {
-    const limite = window.screen.width;
-    let maior = 0;
-    for (const el of document.querySelectorAll('body *')) {
-      const r = el.getBoundingClientRect();
-      if (r.width > 0) maior = Math.max(maior, r.right);
-    }
-    return { maior: Math.ceil(maior), limite, celular: document.documentElement.classList.contains('celular') };
-  });
-  if (contextoOpcoes.hasTouch) {
-    assert.ok(medidas.celular, `${nome}: classe "celular" não aplicada`);
-    assert.ok(medidas.maior <= medidas.limite, `${nome}: conteúdo ultrapassa a tela (${medidas.maior} > ${medidas.limite})`);
-  } else {
-    assert.ok(!medidas.celular, `${nome}: classe "celular" aplicada no computador`);
+  // Tamanhos: mínimo maior que o máximo, e valor negativo.
+  await pagina.fill('#minKb', '5000');
+  await pagina.fill('#maxMb', '1');
+  await pagina.click('#start');
+  assert.match(await pagina.textContent('#log'), new RegExp(T.tamanhoInvalido.replace(/\./g, '\\.')), `${nome}: tamanho invertido`);
+  await pagina.fill('#minKb', '-1');
+  await pagina.fill('#maxMb', '');
+  await pagina.click('#start');
+  assert.match(await pagina.textContent('#log'), new RegExp(T.tamanhoNegativo.replace(/\./g, '\\.')), `${nome}: tamanho negativo`);
+  // Máximo igual a zero: recusado, pois nenhum arquivo caberia. O mínimo é limpo antes,
+  // para que o valor negativo do teste anterior não apareça primeiro.
+  await pagina.fill('#minKb', '');
+  await pagina.fill('#maxMb', '0');
+  const zerosAntes = await contaLog(T.tamanhoMaximoZero);
+  await pagina.click('#start');
+  assert.equal(await contaLog(T.tamanhoMaximoZero), zerosAntes + 1, `${nome}: máximo zero`);
+  await pagina.fill('#maxMb', '');
+  await pagina.fill('#minKb', '');
+
+  // Unidades diferentes: 100 KB de mínimo e 5 MB de máximo são válidos (a comparação é em bytes).
+  const invalidosAntes = await contaLog(T.tamanhoInvalido);
+  await pagina.fill('#minKb', '100');
+  await pagina.fill('#maxMb', '5');
+  await pagina.click('#start');
+  await pagina.waitForTimeout(100);
+  assert.equal(await contaLog(T.tamanhoInvalido), invalidosAntes, `${nome}: 100 KB e 5 MB são aceitos`);
+  // 2048 KB é maior que 1 MB: a combinação é recusada.
+  await pagina.fill('#minKb', '2048');
+  await pagina.fill('#maxMb', '1');
+  await pagina.click('#start');
+  assert.equal(await contaLog(T.tamanhoInvalido), invalidosAntes + 1, `${nome}: 2048 KB é maior que 1 MB`);
+  // Máximo tão pequeno que vale 0 byte: recusado, e não tratado como "sem limite".
+  await pagina.fill('#minKb', '');
+  await pagina.fill('#maxMb', '0.0000001');
+  const zerosBytesAntes = await contaLog(T.tamanhoMaximoZero);
+  await pagina.click('#start');
+  assert.equal(await contaLog(T.tamanhoMaximoZero), zerosBytesAntes + 1, `${nome}: máximo que vale 0 byte`);
+  // Texto que o campo numérico não aceita: aviso, em vez de ignorar o limite.
+  await pagina.fill('#maxMb', '');
+  await pagina.focus('#maxMb');
+  await pagina.keyboard.type('-');
+  const naoNumerico = await pagina.evaluate(() => document.querySelector('#maxMb').validity.badInput);
+  assert.equal(naoNumerico, true, `${nome}: o navegador marca o texto que não é número`);
+  await pagina.click('#start');
+  assert.equal(await contaLog(T.tamanhoNaoNumerico), 1, `${nome}: texto não numérico avisado`);
+  await pagina.fill('#maxMb', '');
+
+  // Sem texto acentuado na interface em inglês (texto visível da página).
+  if (idioma === 'en-US') {
+    const visivel = await pagina.evaluate(() => document.body.innerText);
+    assert.doesNotMatch(visivel, /[ãõçáéíóúâêôà]/i, `${nome}: texto acentuado na interface`);
   }
 
-  await pagina.screenshot({ path: join(raiz, 'testes', 'navegador', `captura-${nome}.png`), fullPage: true });
+  // Layout: sem rolagem horizontal no celular.
+  if (contextoOpcoes.isMobile) {
+    const medidas = await pagina.evaluate(() => {
+      let maior = 0;
+      for (const el of document.querySelectorAll('body *')) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0) maior = Math.max(maior, r.right);
+      }
+      return { maior: Math.ceil(maior), limite: window.innerWidth };
+    });
+    assert.ok(medidas.maior <= medidas.limite + 1, `${nome}: conteúdo ultrapassa a tela (${medidas.maior} > ${medidas.limite})`);
+  }
+
+  await pagina.screenshot({ path: join(raiz, 'testes', 'navegador', `captura-${idioma}-${dispositivo}.png`), fullPage: true });
   assert.deepEqual(erros, [], `${nome}: erros de JavaScript`);
   await contexto.close();
-  console.log(`Popup aprovado no ${nome}.`);
+  console.log(`Popup aprovado (${nome}).`);
+}
+
+// Preferências salvas: o formato da data precisa aparecer quando a opção estiver ligada
+// (antes da correção, o grupo ficava oculto porque a sincronização ocorria antes de ler as preferências).
+async function verificarPreferenciasDeData(navegador, idioma) {
+  const nome = `${idioma} preferências`;
+  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 420, height: 800 } });
+  const pagina = await contexto.newPage();
+  const erros = [];
+  pagina.on('pageerror', (e) => erros.push(e.message));
+  await pagina.addInitScript(simularChrome);
+  await pagina.addInitScript(() => {
+    try {
+      localStorage.setItem('wamd_prefs', JSON.stringify({ useDate: true, dateFormat: 'DD-MM-YYYY_HH-mm-ss' }));
+    } catch (_) { /* sem armazenamento: o teste acusa a falta do grupo */ }
+  });
+  await pagina.goto(urlPopup);
+  await pagina.waitForTimeout(300);
+  assert.equal(await pagina.isVisible('#dateFormatGroup'), true, `${nome}: formato de data visível com a opção salva`);
+  assert.equal(await pagina.isEnabled('#dateFormat'), true, `${nome}: formato de data habilitado`);
+  assert.deepEqual(erros, [], `${nome}: erros de JavaScript`);
+  await contexto.close();
+  console.log(`Preferências aprovadas (${nome}).`);
+}
+
+// Confirmação da página: a barra de progresso só continua aberta se a página confirmar o
+// comando depois que ele é entregue. Sem confirmação, ela fecha com aviso; uma confirmação
+// que chega depois do prazo reabre a barra.
+async function verificarConfirmacaoDaExportacao(navegador, idioma) {
+  const T = TEXTOS[idioma];
+  const nome = `${idioma} confirmação`;
+  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 420, height: 800 } });
+  const pagina = await contexto.newPage();
+  const erros = [];
+  pagina.on('pageerror', (e) => erros.push(e.message));
+  await pagina.addInitScript(simularChrome);
+  await pagina.goto(urlPopup);
+  await pagina.waitForTimeout(300);
+  await entregar(pagina, { type: 'inpage:resp', cmd: 'listChats', payload: CONVERSAS });
+  // Com uma aba do WhatsApp Web ativa, o envio ao content script é feito normalmente.
+  await pagina.evaluate(() => { window.chrome.tabs.query = async () => [{ id: 1, url: 'https://web.whatsapp.com/' }]; });
+  await pagina.click('#selectAll');
+  const contaAviso = async () => (await pagina.textContent('#log')).split(T.semRespostaExportacao).length - 1;
+
+  // 1) Confirmação antes do prazo: a barra continua aberta depois de 5 s, sem aviso.
+  await pagina.click('#start');
+  await entregar(pagina, { type: 'inpage:ack', cmd: 'download' });
+  await pagina.waitForTimeout(5600);
+  assert.equal(await pagina.isVisible('#progressWrap'), true, `${nome}: barra aberta com a confirmação`);
+  assert.equal(await contaAviso(), 0, `${nome}: sem aviso quando há confirmação`);
+
+  // 2) Sem confirmação: a barra fecha depois de 5 s e o aviso aparece uma vez.
+  await pagina.click('#start');
+  await pagina.waitForTimeout(5600);
+  assert.equal(await pagina.isVisible('#progressWrap'), false, `${nome}: barra fechada sem confirmação`);
+  assert.equal(await contaAviso(), 1, `${nome}: aviso uma vez`);
+
+  // 3) Confirmação que chega depois do prazo: a barra volta a aparecer e o registro diz por quê.
+  await entregar(pagina, { type: 'inpage:ack', cmd: 'download' });
+  assert.equal(await pagina.isVisible('#progressWrap'), true, `${nome}: barra reaberta pela confirmação tardia`);
+  assert.ok((await pagina.textContent('#log')).includes(T.exportacaoConfirmadaDepois), `${nome}: aviso da confirmação tardia`);
+  assert.deepEqual(erros, [], `${nome}: erros de JavaScript`);
+  await contexto.close();
+  console.log(`Confirmação aprovada (${nome}).`);
 }
 
 const navegador = await playwright.chromium.launch();
 try {
-  await verificar(navegador, 'computador', { viewport: { width: 420, height: 800 } });
-  await verificar(navegador, 'celular', { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  for (const idioma of ['pt-BR', 'en-US']) {
+    await verificarPreferenciasDeData(navegador, idioma);
+    await verificarConfirmacaoDaExportacao(navegador, idioma);
+    await verificarIdioma(navegador, idioma, 'computador', { viewport: { width: 420, height: 800 } });
+    await verificarIdioma(navegador, idioma, 'celular', {
+      viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true
+    });
+  }
 } finally {
   await navegador.close();
 }

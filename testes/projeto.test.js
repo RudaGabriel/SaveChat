@@ -1,5 +1,5 @@
 // WhatSave — testes/projeto.test.js
-// Versão 1.5.1 (2026-11-30): testes dos agentes, da skill de verificação e da ausência de nomes de modelo.
+// Versão 1.6.0 (2026-12-01): verificações de idiomas (_locales), dicionário, releases e ícones.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -22,7 +22,7 @@ const LINHA_HISTORICO = 'Histórico completo das versões: CHANGELOG.md no repos
 
 // Arquivos com cabeçalho de versão próprio.
 const VERSIONADOS = [
-  'background.js', 'content.js', 'popup.js', 'popup.html', 'popup.css', 'inpage/app.js',
+  'background.js', 'content.js', 'popup.js', 'popup.html', 'popup.css', 'inpage/app.js', 'inpage/i18n.js',
   ...fs.readdirSync(path.join(RAIZ, 'testes')).filter(n => /\.(js|mjs)$/.test(n)).map(n => `testes/${n}`),
   ...fs.readdirSync(path.join(RAIZ, 'testes', 'navegador')).filter(n => /\.(js|mjs)$/.test(n)).map(n => `testes/navegador/${n}`),
   ...fs.readdirSync(path.join(RAIZ, 'ferramentas')).filter(n => /\.(js|mjs)$/.test(n)).map(n => `ferramentas/${n}`),
@@ -41,8 +41,14 @@ test('manifest, package.json e APP_VERSION têm a mesma versão', () => {
   assert.match(ler('popup.js'), new RegExp(`const APP_VERSION = '${VERSAO.replace(/\./g, '\\.')}'`));
 });
 
-test('a descrição do manifesto respeita o limite de 132 caracteres', () => {
-  assert.ok(manifesto.description.length <= 132);
+test('a descrição vem dos idiomas (_locales) e respeita o limite de 132 caracteres', () => {
+  assert.equal(manifesto.description, '__MSG_extDescription__');
+  assert.equal(manifesto.default_locale, 'en');
+  for (const pasta of ['en', 'pt', 'pt_BR', 'pt_PT']) {
+    const mensagens = JSON.parse(ler(`_locales/${pasta}/messages.json`));
+    assert.ok(mensagens.extDescription.message.length <= 132, `${pasta}: descrição longa demais`);
+    assert.ok(mensagens.extName.message, `${pasta}: nome ausente`);
+  }
 });
 
 test('todos os arquivos citados no manifesto existem', () => {

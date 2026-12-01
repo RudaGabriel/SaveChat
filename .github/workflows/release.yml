@@ -1,0 +1,64 @@
+# WhatSave — .github/workflows/release.yml
+# Versão 1.6.0 (2026-12-01): cria as releases da extensão automaticamente, com os
+# pacotes de instalação e as notas do CHANGELOG de cada versão.
+# Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+#
+# Automático: a cada atualização da main que traga uma versão ainda sem release.
+# Manual (Actions > Releases > Run workflow): modo "historico" cria as releases das
+# versões antigas listadas em .github/historico-versoes.json que ainda não existem.
+
+name: Releases
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - manifest.json
+      - CHANGELOG.md
+      - .github/workflows/release.yml
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "atual: publica a versão do manifest.json, se faltar. historico: publica as versões antigas que faltarem."
+        required: true
+        default: atual
+        type: choice
+        options:
+          - atual
+          - historico
+
+permissions:
+  contents: write
+
+concurrency:
+  group: releases
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar releases
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório com o histórico
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Preparar o Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar a dependência de empacotamento
+        run: npm ci --omit=dev
+
+      - name: Trazer as branches (necessário para as versões antigas)
+        if: github.event_name == 'workflow_dispatch' && inputs.modo == 'historico'
+        run: git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+
+      - name: Publicar as releases que faltam
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          MODO: ${{ github.event_name == 'workflow_dispatch' && inputs.modo || 'atual' }}
+        run: node ferramentas/publicar-releases.mjs --modo "$MODO"
