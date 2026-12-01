@@ -16,11 +16,30 @@ export const ARQUIVOS_NA_RAIZ = Object.freeze([
 // de terceiros e suas licenças) e textos do idioma.
 export const PASTAS_DE_INSTALACAO = Object.freeze(['icons/', 'assets/', 'inpage/', '_locales/']);
 
-// Arquivos que todo pacote precisa ter para ser considerado completo.
-export const ARQUIVOS_OBRIGATORIOS = Object.freeze([
+// Arquivos que todo pacote precisa ter, por versão. A partir da 1.6.0 a extensão traz os
+// textos de idioma (inpage/i18n.js e _locales), o logotipo e a licença. As versões
+// anteriores não têm esses arquivos, por isso não podem ser recusadas por causa deles.
+const OBRIGATORIOS_BASE = Object.freeze([
   'manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.js', 'popup.css',
   'inpage/app.js', 'inpage/vendor/wppconnect-wa-wrapped.js', 'icons/16.png', 'icons/128.png'
 ]);
+const OBRIGATORIOS_DESDE = Object.freeze([
+  Object.freeze({
+    versao: '1.6.0',
+    arquivos: Object.freeze([
+      'LICENSE', 'assets/logo.svg', 'inpage/i18n.js',
+      '_locales/en/messages.json', '_locales/pt/messages.json', '_locales/pt_BR/messages.json'
+    ])
+  })
+]);
+
+// Lista de arquivos obrigatórios de uma versão. Sem versão, vale a lista mais recente.
+export function arquivosObrigatorios(versao = null) {
+  const extras = OBRIGATORIOS_DESDE
+    .filter((regra) => versao === null || compararVersoes(versao, regra.versao) >= 0)
+    .flatMap((regra) => regra.arquivos);
+  return [...OBRIGATORIOS_BASE, ...extras];
+}
 
 // Pacote do Firefox: gerado a partir da versão em que o manifesto foi validado.
 export const FIREFOX_DESDE = Object.freeze([1, 5, 0]);
@@ -71,8 +90,8 @@ export function manifestoFirefox(manifesto) {
   };
 }
 
-// Verifica se a lista de arquivos tem tudo o que a extensão precisa.
-export function faltandoArquivos(caminhos) {
+// Verifica se a lista de arquivos tem tudo o que a versão pedida exige.
+export function faltandoArquivos(caminhos, versao = null) {
   const conjunto = new Set((caminhos || []).map((c) => String(c).replace(/\\/g, '/')));
-  return ARQUIVOS_OBRIGATORIOS.filter((arquivo) => !conjunto.has(arquivo));
+  return arquivosObrigatorios(versao).filter((arquivo) => !conjunto.has(arquivo));
 }

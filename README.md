@@ -1,7 +1,7 @@
 # WhatSave
 
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.6.0-e8a33d)
-![Testes](https://img.shields.io/badge/testes-108%20aprovados-2ea043)
+![Testes](https://img.shields.io/badge/testes-116%20aprovados-2ea043)
 ![Releases](https://github.com/RudaGabriel/WhatSave/actions/workflows/release.yml/badge.svg)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)
 ![Chrome](https://img.shields.io/badge/Chrome-compat%C3%ADvel-4285F4?logo=googlechrome&logoColor=white)
@@ -10,7 +10,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B%20(testes)-339933?logo=nodedotjs&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-releases-2088FF?logo=githubactions&logoColor=white)
-![wa-js](https://img.shields.io/badge/wa--js-4.8.0-25D366?logo=whatsapp&logoColor=white)
+![wa-js](https://img.shields.io/badge/wa--js-4.8.0-555555)
 ![fflate](https://img.shields.io/badge/fflate-0.8.3-6E4AFF)
 ![ESLint](https://img.shields.io/badge/ESLint-9.39.5-4B32C3?logo=eslint&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-1.63.0-2EAD33?logo=playwright&logoColor=white)
@@ -57,7 +57,7 @@ Cada release tem os arquivos necessários para instalar a extensão e as notas d
 1. Na página de Releases, baixe `WhatSave-<versão>.zip` e extraia a pasta.
 2. Abra `chrome://extensions` (no Edge, `edge://extensions`).
 3. Ative o **Modo do desenvolvedor**.
-4. Clique em **Carregar sem compactação** e selecione a pasta extraída.
+4. Clique em **Carregar sem compactação** (no Edge, pode aparecer como **Carregar desempacotada**) e selecione a pasta extraída.
 
 **Firefox (140 ou superior; Android 142 ou superior)**
 
@@ -85,11 +85,11 @@ repositório (documentação, commits e pull requests) permanecem em português.
    basta reabrir a extensão quando a página terminar de carregar.
 2. Clique no ícone do **WhatSave**.
 3. Em **Conversas**, selecione uma ou mais conversas (segure Ctrl ou Shift para várias).
-   Use o campo de filtro para encontrar uma conversa pelo nome, ou **Selecionar todas**.
+   Use o campo de filtro para encontrar uma conversa pelo nome, ou **Selecionar visíveis** (marca só as conversas exibidas pelo filtro).
    Se a lista estiver vazia, clique em **Atualizar lista**.
 4. Escolha os **Tipos de item** (imagens, vídeos, áudios, documentos e links).
 5. Se quiser, defina um **Período** (De/Até) ou use um atalho: **Últimos 7 dias**,
-   **Últimos 30 dias** ou **Últimos 12 meses**. Com os dois campos vazios, todas as datas entram.
+   **Últimos 30 dias** ou **Últimos 12 meses** (365 dias, contando hoje). Com os dois campos vazios, todas as datas entram.
 6. Ajuste as **Opções** (veja abaixo) e clique em **Exportar itens selecionados**.
 7. Acompanhe o andamento em **Atividade**.
 
@@ -140,8 +140,9 @@ Formatos de data disponíveis: `AAAA-MM-DD_HH-mm-ss`, `AAAA-MM-DD`,
   quando a opção de pastas por data está marcada.
 - **ZIP:** na raiz da pasta `Downloads`, com o nome `<Conversa>_WhatSave.zip`
   (ou `<Conversa>_WhatSave_parte01.zip`, `_parte02`… quando dividido). Com pastas por data,
-  os arquivos ficam dentro do ZIP em `AAAA/MM/`.
-- **Índice CSV:** `<Conversa>_indice.csv` dentro da pasta da conversa (ou dentro do ZIP).
+  os arquivos ficam dentro do ZIP em `AAAA/MM/`. Nesse modo, o limite de 40 MB não se aplica:
+  cada parte pode chegar a 1 GB. Em computadores com pouca memória, prefira conversas menores.
+- **Índice CSV:** `<Conversa>_indice.csv` dentro da pasta da conversa (ou, no ZIP, dentro da última parte).
   Ele abre no Excel com acentos corretos; o separador é `;` em português e `,` em inglês.
 - **Arquivos acima de 40 MB:** na raiz da pasta `Downloads`, com o nome da
   conversa no início, sem as subpastas por data. Isso acontece porque a comunicação
@@ -220,7 +221,7 @@ As licenças das bibliotecas de terceiros ficam em `inpage/vendor/` (`LICENSE-wa
 | Arquivo | Função |
 |---|---|
 | `manifest.json` | Configuração da extensão (permissões, scripts, ícones, idioma padrão). |
-| `_locales/` | Nome e descrição da extensão em inglês, português (pt_BR) e português (pt_PT). |
+| `_locales/` | Nome e descrição da extensão em inglês e em português (variantes pt, pt_BR e pt_PT). |
 | `background.js` | Service worker: único ponto que chama `chrome.downloads.download()`. |
 | `content.js` | Ponte entre a página do WhatsApp Web e a extensão. |
 | `inpage/app.js` | Lógica principal: lista conversas, lê mensagens, recupera legendas, filtra, baixa e salva. |
@@ -268,10 +269,10 @@ Instala as ferramentas de desenvolvimento nas versões exatas do `package-lock.j
 npm test
 ```
 
-Verifica a sintaxe dos scripts e executa os 108 testes automatizados (textos nos dois
+Verifica a sintaxe dos scripts e executa os 116 testes automatizados (textos nos dois
 idiomas, legendas, links, nomes de arquivo, datas, ordem, ZIP, índice CSV, filtros,
 pacotes, releases, ícones, carregamento de mensagens antigas e consistência do projeto).
-Funciona mesmo sem `npm install`.
+Antes, rode `npm install`: alguns testes usam as bibliotecas de desenvolvimento.
 
 ```bash
 npm run qualidade
@@ -321,6 +322,8 @@ npx playwright install chromium
 | O navegador pergunta se o site pode baixar vários arquivos | Ocorre com arquivos acima de 40 MB ou com ZIP em várias partes, salvos pela própria página. Clique em **Permitir**. |
 | "Período inválido" | Corrija o período: a data inicial deve ser anterior ou igual à final. |
 | "Tamanho inválido" | O tamanho mínimo não pode ser maior que o máximo. Ajuste os campos. |
+| "O tamanho máximo precisa ser maior que zero." | Informe um valor maior que zero no tamanho máximo, ou deixe o campo vazio para não aplicar limite. |
+| "Informe apenas números iguais ou maiores que zero" | Os limites de tamanho não aceitam números negativos. Ajuste os campos. |
 | Exportação lenta | Reduza ou aumente **Downloads simultâneos** conforme a conexão; vídeos grandes levam mais tempo. |
 
 ## Limitações

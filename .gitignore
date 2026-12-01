@@ -23,3 +23,6 @@ dist/
 
 # Relatório de cobertura (npm run cobertura)
 coverage/
+
+# Estado local do Claude Code (agendamentos): nunca vai para o repositório
+.claude/scheduled_tasks.lock

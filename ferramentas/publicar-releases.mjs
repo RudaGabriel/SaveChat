@@ -11,7 +11,7 @@
 // Opções: --repositorio <dono/repo> (padrão: GITHUB_REPOSITORY) e --simular (não cria
 // releases; só monta os pacotes e mostra o que seria publicado).
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -52,43 +52,56 @@ export function listarVersoesPublicadas(repositorio) {
 }
 
 // Extrai a árvore do commit numa pasta temporária, sem depender do checkout atual.
+// Se a extração falhar, a pasta criada é removida antes de o erro subir.
 function extrairCommit(commit) {
   const pasta = mkdtempSync(join(tmpdir(), 'whatsave-release-'));
-  const tar = execFileSync('git', ['archive', commit], { cwd: RAIZ_PROJETO, maxBuffer: 512 * 1024 * 1024 });
-  execFileSync('tar', ['-x', '-f', '-', '-C', pasta], { input: tar });
-  return pasta;
+  try {
+    const tar = execFileSync('git', ['archive', commit], { cwd: RAIZ_PROJETO, maxBuffer: 512 * 1024 * 1024 });
+    execFileSync('tar', ['-x', '-f', '-', '-C', pasta], { input: tar });
+    return pasta;
+  } catch (erro) {
+    rmSync(pasta, { recursive: true, force: true });
+    throw erro;
+  }
 }
 
 // Monta os pacotes e as notas de uma versão e, se não for simulação, cria a release.
+// As pastas temporárias são removidas ao final, mesmo quando algo falha.
 export function publicarVersao({ versao, commit, ultima, repositorio, changelog, simular = false }) {
-  const pasta = extrairCommit(commit);
-  const manifesto = JSON.parse(readFileSync(join(pasta, 'manifest.json'), 'utf8'));
-  if (manifesto.version !== versao) {
-    throw new Error(`O commit ${commit} tem a versão ${manifesto.version}, e não ${versao}.`);
+  const temporarios = [];
+  try {
+    const pasta = extrairCommit(commit);
+    temporarios.push(pasta);
+    const manifesto = JSON.parse(readFileSync(join(pasta, 'manifest.json'), 'utf8'));
+    if (manifesto.version !== versao) {
+      throw new Error(`O commit ${commit} tem a versão ${manifesto.version}, e não ${versao}.`);
+    }
+    const secao = extrairSecaoChangelog(readFileSync(changelog, 'utf8'), versao);
+    if (!secao) throw new Error(`O CHANGELOG não tem a seção "## Extensão ${versao}".`);
+
+    const saida = mkdtempSync(join(tmpdir(), `whatsave-pacotes-${versao}-`));
+    temporarios.push(saida);
+    const { pacotes } = montarPacotes({ origem: pasta, saida, versao });
+    const notas = join(saida, 'NOTAS.md');
+    writeFileSync(notas, montarNotasDaRelease({ secao, versao }), 'utf8');
+
+    const nomes = pacotes.map((p) => p.nome);
+    if (simular) return { versao, pacotes: nomes, comando: null };
+
+    const argumentos = [
+      'release', 'create', `v${versao}`,
+      '--repo', repositorio,
+      '--target', commit,
+      '--title', `WhatSave ${versao}`,
+      '--notes-file', notas,
+      `--latest=${ultima ? 'true' : 'false'}`,
+      ...pacotes.map((p) => p.caminho)
+    ];
+    gh(argumentos, { stdio: 'inherit' });
+    return { versao, pacotes: nomes, comando: 'gh' };
+  } finally {
+    for (const pasta of temporarios) rmSync(pasta, { recursive: true, force: true });
   }
-  const secao = extrairSecaoChangelog(readFileSync(changelog, 'utf8'), versao);
-  if (!secao) throw new Error(`O CHANGELOG não tem a seção "## Extensão ${versao}".`);
-
-  const saida = join(pasta, '..', `whatsave-pacotes-${versao}-${process.pid}`);
-  mkdirSync(saida, { recursive: true });
-  const { pacotes } = montarPacotes({ origem: pasta, saida, versao });
-  const notas = join(saida, 'NOTAS.md');
-  writeFileSync(notas, montarNotasDaRelease({ secao, versao }), 'utf8');
-
-  const nomes = pacotes.map((p) => p.nome);
-  if (simular) return { versao, pacotes: nomes, comando: null };
-
-  const argumentos = [
-    'release', 'create', `v${versao}`,
-    '--repo', repositorio,
-    '--target', commit,
-    '--title', `WhatSave ${versao}`,
-    '--notes-file', notas,
-    `--latest=${ultima ? 'true' : 'false'}`,
-    ...pacotes.map((p) => p.caminho)
-  ];
-  gh(argumentos, { stdio: 'inherit' });
-  return { versao, pacotes: nomes, comando: 'gh' };
 }
 
 function lerOpcoes(argv) {
@@ -102,7 +115,10 @@ function lerOpcoes(argv) {
     if (argv[i] === '--modo') opcoes.modo = argv[++i];
     else if (argv[i] === '--repositorio') opcoes.repositorio = argv[++i];
     else if (argv[i] === '--simular') opcoes.simular = true;
-    else if (argv[i] === '--existentes') opcoes.existentes = argv[++i].split(',').filter(Boolean);
+    else if (argv[i] === '--existentes') {
+      if (argv[i + 1] === undefined) throw new Error('Informe a lista de versões após --existentes (ex.: 1.5.0,1.4.3).');
+      opcoes.existentes = argv[++i].split(',').map((v) => v.trim()).filter(Boolean);
+    }
   }
   return opcoes;
 }

@@ -123,3 +123,20 @@ test('o gerador recusa pacote com versão diferente da pedida', async () => {
     fs.rmSync(saida, { recursive: true, force: true });
   }
 });
+
+test('versões anteriores à 1.6.0 não exigem os arquivos de idioma nem o logotipo', async () => {
+  const { faltandoArquivos, arquivosObrigatorios } = await importar('ferramentas/pacote.mjs');
+  const base = arquivosObrigatorios('1.4.3');
+  assert.ok(!base.includes('inpage/i18n.js'));
+  assert.deepEqual(faltandoArquivos(base, '1.4.3'), []);
+  assert.deepEqual(faltandoArquivos(base, '1.5.0'), []);
+  assert.ok(faltandoArquivos(base, '1.6.0').includes('inpage/i18n.js'), 'a 1.6.0 exige o dicionário de textos');
+});
+
+test('a 1.6.0 exige os textos de idioma, o logotipo e a licença', async () => {
+  const { arquivosObrigatorios } = await importar('ferramentas/pacote.mjs');
+  const lista = arquivosObrigatorios('1.6.0');
+  for (const arquivo of ['LICENSE', 'assets/logo.svg', 'inpage/i18n.js', '_locales/en/messages.json', '_locales/pt/messages.json', '_locales/pt_BR/messages.json']) {
+    assert.ok(lista.includes(arquivo), arquivo);
+  }
+});

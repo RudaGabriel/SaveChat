@@ -52,7 +52,7 @@ export function montarPacotes({ origem, saida, versao = null }) {
   }
   const alvo = manifesto.version;
   const arquivos = listarArquivosDeInstalacao(listarRecursivo(raiz));
-  const faltam = faltandoArquivos(arquivos);
+  const faltam = faltandoArquivos(arquivos, alvo);
   if (faltam.length) throw new Error(`Arquivos obrigatórios ausentes: ${faltam.join(', ')}`);
 
   mkdirSync(saida, { recursive: true });

@@ -171,6 +171,8 @@ function savePrefs() {
 
 function bindPrefPersistence() {
   loadPrefs();
+  // As preferências podem trocar o formato da data: sincroniza depois de carregá-las.
+  syncDateFormatVisibility();
   for (const selector of Object.values(prefSelectors)) {
     D(selector)?.addEventListener('change', savePrefs);
   }
@@ -437,6 +439,12 @@ function aguardarResposta(cmd, limiteMs = 60000) {
   });
 }
 
+// Encerra a espera de um comando que não chegou à página, sem esperar o tempo limite.
+function cancelarResposta(cmd, motivo) {
+  const pendente = respostasPendentes.get(cmd);
+  if (pendente) pendente({ ok: false, error: motivo });
+}
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (!msg || msg.__from !== 'wamd:content') return;
   const data = msg.payload || {};
@@ -464,6 +472,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     displayStats(data.payload || {});
   } else if (data.type === 'inpage:error') {
     log(T('log.erro', { erro: data.error }));
+    // Uma exportação já em andamento não encerra a barra de progresso que está rodando.
+    if (data.cmd === 'download' && !data.ocupado) progWrap.style.display = 'none';
   } else if (data.type === 'inpage:resp' && data.cmd === 'download') {
     const { count, chats } = data.payload || { count: 0, chats: 0 };
     log(T('log.concluidoExportacao', { n: count, c: chats || 1 }));
@@ -591,7 +601,10 @@ loadMoreBtn?.addEventListener('click', async () => {
         cmd: 'loadMore',
         payload: { selectedChatId, idioma: IDIOMA }
       });
-      if (!enviado) break;
+      if (!enviado) {
+        cancelarResposta('loadMore', T('log.semComunicacao'));
+        break;
+      }
 
       const r = await resposta;
       if (!r || r.ok === false) {
@@ -619,6 +632,10 @@ loadMoreBtn?.addEventListener('click', async () => {
     }
     if (total > 0) log(T('log.totalCarregado', { n: total }));
     await loadChatStats();
+  } catch (e) {
+    // Erro inesperado (por exemplo, a aba foi fechada no meio): registra e segue.
+    cancelarResposta('loadMore', String(e?.message || e));
+    log(T('log.erroHistorico', { erro: e?.message || String(e) }));
   } finally {
     // O botão sempre volta ao estado normal, mesmo se algo falhar.
     loadMoreBtn.disabled = false;
@@ -647,6 +664,7 @@ function lerLimitesTamanho() {
   const max = maxTxt === '' ? null : Number(maxTxt);
   const negativo = (v) => v !== null && (!Number.isFinite(v) || v < 0);
   if (negativo(min) || negativo(max)) return { erro: T('log.tamanhoNegativo') };
+  if (max === 0) return { erro: T('log.tamanhoMaximoZero') };
   if (min !== null && max !== null && min > max) return { erro: T('log.tamanhoInvalido') };
   return {
     minBytes: min === null ? null : Math.round(min * 1024),
@@ -714,12 +732,13 @@ D('#start').addEventListener('click', async () => {
   bar.style.width = '4%';
 
   try {
-    await sendToPage({
+    const enviado = await sendToPage({
       __from: 'wamd:inpage',
       type: 'popup:cmd',
       cmd: 'download',
       payload: { chatIds, types, dateFrom, dateTo, naming, pack, idioma: IDIOMA }
     });
+    if (!enviado) progWrap.style.display = 'none';
   } catch (e) {
     log(T('log.erroExportar', { erro: e?.message || e }));
     progWrap.style.display = 'none';

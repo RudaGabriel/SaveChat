@@ -168,3 +168,20 @@ test('o filtro de tamanho declarado descarta antes da numeração e mantém quem
   assert.deepEqual(Array.from(itens, (m) => m.id.id), ['C', 'D']);
   assert.deepEqual(Array.from(itens, (m) => m.__wamdExportIndex), [1, 2]);
 });
+
+test('o índice sai em ordem de número, mesmo quando os itens foram registrados fora de ordem', () => {
+  const linhas = [
+    { numero: 3, arquivo: 'c.jpg', tipo: 'Imagem', data: 'x', legenda: '', tamanho: 3 },
+    { numero: 1, arquivo: 'a.jpg', tipo: 'Imagem', data: 'x', legenda: '', tamanho: 1 }
+  ];
+  const linhasCsv = interno.montarIndiceCsv(linhas, tEn, 'en-US').split('\r\n');
+  assert.match(linhasCsv[1], /^1,a\.jpg,/);
+  assert.match(linhasCsv[2], /^3,c\.jpg,/);
+  assert.equal(linhas[0].numero, 3, 'a lista original não é reordenada');
+});
+
+test('a contagem de itens do ZIP ignora o índice CSV', () => {
+  const parte = [{ name: 'a.jpg' }, { name: 'b.jpg' }, { name: 'Chat_indice.csv', ehIndice: true }];
+  assert.equal(interno.itensDeMidia(parte), 2);
+  assert.equal(interno.itensDeMidia([]), 0);
+});

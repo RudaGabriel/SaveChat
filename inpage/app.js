@@ -44,7 +44,7 @@
   function withTimeout(promise, ms, label) {
     let t;
     const timeout = new Promise((_, reject) => {
-      t = setTimeout(() => reject(new Error(`Tempo limite de ${ms} ms excedido: ${label}`)), ms);
+      t = setTimeout(() => reject(new Error(T('app.tempoLimite', { ms, rotulo: label }))), ms);
     });
     return Promise.race([promise, timeout]).finally(() => clearTimeout(t));
   }
@@ -123,6 +123,46 @@
     let out = safeSlice(str, max).replace(/[\s.]+$/u, '').trim();
     if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i.test(out)) out = `_${out}`;
     return out;
+  }
+
+  // Quantidade de bytes UTF-8 de um texto, contada por ponto de código (sem codificar
+  // o texto inteiro de novo).
+  function bytesUtf8(texto) {
+    let total = 0;
+    for (const caractere of String(texto || '')) {
+      const cp = caractere.codePointAt(0);
+      total += cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+    }
+    return total;
+  }
+
+  // Corta o texto no máximo de bytes UTF-8 informado, sem partir um caractere (letras
+  // acentuadas e emojis entram inteiros). Remove espaços e pontos do fim.
+  function cortarPorBytes(texto, maxBytes) {
+    let usados = 0;
+    let saida = '';
+    for (const caractere of String(texto || '')) {
+      const tamanho = bytesUtf8(caractere);
+      if (usados + tamanho > maxBytes) break;
+      saida += caractere;
+      usados += tamanho;
+    }
+    return saida.replace(/[\s.]+$/u, '');
+  }
+
+  // Limita um nome de arquivo a maxBytes (255 bytes é o limite comum dos sistemas de
+  // arquivos). A extensão é preservada e o início, com o número do item, é mantido.
+  function limitarNomeArquivo(nome, maxBytes = 200) {
+    const texto = String(nome || '');
+    if (bytesUtf8(texto) <= maxBytes) return texto;
+    const extensao = (texto.match(/\.[A-Za-z0-9]{1,10}$/) || [''])[0];
+    const raiz = texto.slice(0, texto.length - extensao.length);
+    return cortarPorBytes(raiz, maxBytes - bytesUtf8(extensao)) + extensao;
+  }
+
+  // Nome da conversa usado nos arquivos, limitado em bytes para caber no nome final.
+  function nomeDaConversa(nome) {
+    return cortarPorBytes(sanitizeFilename(nome || 'Chat'), 100) || 'Chat';
   }
 
   const senderNameCache = new Map();
@@ -269,22 +309,22 @@
 
     if (naming?.appendOrigNameAll) {
       const orig = message?.filename || message?.fileName || message?.title || message?.name || '';
-      const baseOrig = sanitizeFilename(baseNameNoExt(orig)).slice(0, 80);
+      const baseOrig = cortarPorBytes(sanitizeFilename(baseNameNoExt(orig)), 80);
       if (baseOrig && !suffix.includes(baseOrig)) suffix += `_${baseOrig}`;
     }
 
     let senderPart = '';
     if (naming?.includeSenderName && senderName) {
-      const safeSender = sanitizeFilename(senderName).slice(0, 60);
+      const safeSender = cortarPorBytes(sanitizeFilename(senderName), 60);
       if (safeSender) senderPart = `_${safeSender}`;
     }
 
     const numberPart = String(index).padStart(4, '0');
     // O número sequencial vem primeiro para que o Explorador do Windows ordene os
     // arquivos exatamente na ordem do chat, sem classificação personalizada.
-    const base = `${numberPart}_${sanitizeFilename(chatName || 'Chat')}${senderPart}${datePart}${suffix}`;
+    const base = `${numberPart}_${nomeDaConversa(chatName)}${senderPart}${datePart}${suffix}`;
     const ext = extHint || resolveExt({ message, mime, kind });
-    return base + (ext ? '.' + ext : '');
+    return limitarNomeArquivo(base + (ext ? '.' + ext : ''));
   }
 
   // --- Prontidão, baseada nas APIs efetivamente usadas ---
@@ -413,10 +453,7 @@
 
       let dateRange = T('app.desconhecido');
       if (oldestDate && newestDate) {
-        const formatDate = (ts) => {
-          const d = new Date(ts * 1000);
-          return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
-        };
+        const formatDate = (ts) => new Date(ts * 1000).toLocaleDateString(idioma);
         dateRange = `${formatDate(oldestDate)} - ${formatDate(newestDate)}`;
       }
 
@@ -1205,7 +1242,7 @@
     // Preserva a ideia do endereço completo, trocando os caracteres proibidos no
     // Windows por sublinhados. Mantém caminho e parâmetros suficientes para
     // distinguir links diferentes, mas limita o tamanho no nome do arquivo.
-    return sanitizeFilename(url).slice(0, 140) || 'link';
+    return cortarPorBytes(sanitizeFilename(url), 140) || 'link';
   }
 
   function hasDirectReplyTarget(m) {
@@ -1926,11 +1963,38 @@
   // --- Ponte de download pela extensão ---------------------------------------
   // Envia o arquivo pronto para content.js -> background.js, que o salva com
   // chrome.downloads.download(). Salvar pela extensão (e não clicando em um
-  // <a download> na página) evita o aviso do Chrome "este site está tentando
+  // <a download> na página) costuma evitar o aviso do Chrome "este site está tentando
   // baixar vários arquivos", que só vale para downloads iniciados pela página.
   let downloadSeq = 0;
   let downloadInProgress = false;
   const pendingDownloads = new Map();
+
+  // Exportação única, usada pelo popup (pela página) e pelo console da página. A guarda
+  // impede duas execuções sobre as mesmas mídias, que dobrariam a carga nos servidores
+  // do WhatsApp e poderiam estourar o tempo limite de vídeos grandes.
+  async function executarExportacao(payload) {
+    const { chatIds, selectedChatId, types, dateFrom, dateTo, naming, pack } = payload || {};
+    const ids = Array.isArray(chatIds) ? chatIds.filter(Boolean) : (selectedChatId ? [selectedChatId] : []);
+    if (!ids.length) return { ok: false, error: T('app.semConversaSelecionada') };
+    if (downloadInProgress) return { ok: false, error: T('app.exportacaoEmAndamento'), ocupado: true };
+    downloadInProgress = true;
+    try {
+      const chats = await listChats();
+      const map = new Map(chats.map(c => [c.id, c.name]));
+      const { from, to } = intervaloDatas(dateFrom, dateTo);
+      let totalCount = 0;
+      for (let i = 0; i < ids.length; i++) {
+        const chatId = ids[i];
+        const chatName = map.get(chatId) || chatId;
+        if (ids.length > 1) log(T('app.conversaDe', { i: i + 1, n: ids.length, nome: chatName }));
+        const res = await downloadMessages({ chatId, chatsFriendlyMap: map, types, from, to, naming, pack });
+        totalCount += res?.count || 0;
+      }
+      return { ok: true, data: { count: totalCount, chats: ids.length } };
+    } finally {
+      downloadInProgress = false;
+    }
+  }
 
   window.addEventListener('message', (ev) => {
     // Aceita apenas mensagens da própria janela (nunca de iframes).
@@ -2235,10 +2299,17 @@
 
   // Índice da conversa: UTF-8 com BOM (acentos corretos no Excel) e quebras CRLF.
   // Separador ";" em português (padrão do Excel no Brasil) e "," nos demais idiomas.
+  // Conta só os arquivos de mídia de uma parte do ZIP (o índice CSV não é mídia).
+  function itensDeMidia(entradas) {
+    return entradas.reduce((total, entrada) => total + (entrada.ehIndice === true ? 0 : 1), 0);
+  }
+
   function montarIndiceCsv(linhas, t, idiomaCsv) {
     const separador = idiomaCsv === 'pt-BR' ? ';' : ',';
     const cabecalho = [t('csv.numero'), t('csv.arquivo'), t('csv.tipo'), t('csv.data'), t('csv.legenda'), t('csv.tamanho')];
-    const corpo = linhas.map((l) => [l.numero, l.arquivo, l.tipo, l.data, l.legenda, l.tamanho]);
+    const corpo = [...linhas]
+      .sort((a, b) => (a.numero ?? 0) - (b.numero ?? 0))
+      .map((l) => [l.numero, l.arquivo, l.tipo, l.data, l.legenda, l.tamanho]);
     return '\uFEFF' + [cabecalho, ...corpo]
       .map((campos) => campos.map((c) => escaparCampoCsv(c, separador)).join(separador))
       .join('\r\n') + '\r\n';
@@ -2307,6 +2378,8 @@
 
   async function downloadMessages({ chatId, chatsFriendlyMap, types, from, to, naming, pack }) {
     await ensureReady();
+    // Os links do DOM valem só para a exportação em curso: limpa os da anterior.
+    DOM_LINK_CACHE.clear();
 
     if (!chatId) {
       log(T('app.semConversa'));
@@ -2340,7 +2413,7 @@
     log(T('app.baixando', { n: msgs.length }));
 
     const chatName = chatsFriendlyMap.get(chatId) || 'Chat';
-    const chatFolder = sanitizeFilename(chatName) || 'Chat';
+    const chatFolder = nomeDaConversa(chatName);
     const total = msgs.length;
     let processed = 0;
     let saved = 0;
@@ -2362,8 +2435,8 @@
           const senderName = naming?.includeSenderName ? await resolveSenderName(m) : '';
           const primary = links[0];
           const linkPart = linkFilenamePart(primary);
-          const base = `${String(index).padStart(4, '0')}_${sanitizeFilename(chatName || 'Chat')}`;
-          const senderPart = naming?.includeSenderName && senderName ? `_${sanitizeFilename(senderName).slice(0, 60)}` : '';
+          const base = `${String(index).padStart(4, '0')}_${nomeDaConversa(chatName)}`;
+          const senderPart = naming?.includeSenderName && senderName ? `_${cortarPorBytes(sanitizeFilename(senderName), 60)}` : '';
           let datePart = '';
           if (naming?.useDate) {
             const d = new Date(ts * 1000);
@@ -2380,10 +2453,8 @@
             };
             datePart = `_${formats[naming?.dateFormat] || formats['YYYY-MM-DD_HH-mm-ss']}`;
           }
-          const rawFilename = `${base}${senderPart}${datePart}_LINK_${linkPart}.txt`;
-          // Mantém o nome final com folga abaixo do limite comum de 255 caracteres do
-          // Windows, sem duplicar a extensão quando o corte não é necessário.
-          const filename = Array.from(rawFilename).length <= 200 ? rawFilename : `${finalizeFilenamePart(rawFilename, 196)}.txt`;
+          // Nome final com no máximo 200 bytes (o limite comum é 255), mantendo o .txt.
+          const filename = limitarNomeArquivo(`${base}${senderPart}${datePart}_LINK_${linkPart}.txt`);
           const text = [
             T('app.tituloLink'),
             '',
@@ -2454,7 +2525,7 @@
       const tamanho = entry.arrayBuffer?.byteLength || 0;
       if (tamanho > LIMITE_PONTE_BYTES) {
         log(T('app.arquivoGrande', { tamanho: formatarTamanho(tamanho), arquivo: entry.filename }));
-        const res = saveBlobFromPage(new Blob([entry.arrayBuffer], { type: entry.mime || 'application/octet-stream' }), `${chatFolder}_${entry.filename}`);
+        const res = saveBlobFromPage(new Blob([entry.arrayBuffer], { type: entry.mime || 'application/octet-stream' }), limitarNomeArquivo(`${chatFolder}_${entry.filename}`));
         if (!res.ok) log(T('app.falhaSalvar', { arquivo: entry.filename, erro: res.error }));
         return res.ok;
       }
@@ -2479,7 +2550,7 @@
         log(T('app.gerandoZip', { zip: zipName, tamanho: formatarTamanho(bytesParte) }));
         const blob = makeZip(parte);
         const res = saveBlobFromPage(blob, zipName);
-        if (res.ok) itensNoZip += parte.length;
+        if (res.ok) itensNoZip += itensDeMidia(parte);
         else log(T('app.falhaSalvar', { arquivo: zipName, erro: res.error }));
         parte = [];
         bytesParte = 0;
@@ -2496,7 +2567,7 @@
         bytesParte += tamanho;
       }, concurrency, log);
       if (pack?.indexCsv && linhasIndice.length) {
-        parte.push({ name: `${chatFolder}_indice.csv`, bytes: strToUtf8Bytes(montarIndiceCsv(linhasIndice, T, idioma)), ts: 0 });
+        parte.push({ name: `${chatFolder}_indice.csv`, bytes: strToUtf8Bytes(montarIndiceCsv(linhasIndice, T, idioma)), ts: 0, ehIndice: true });
       }
       await fecharParte(true);
 
@@ -2582,45 +2653,11 @@
       }
 
       if (cmd === 'download') {
-        const { chatIds, types, dateFrom, dateTo, naming, pack } = payload || {};
-        const ids = Array.isArray(chatIds) ? chatIds.filter(Boolean) : [];
-
-        if (!ids.length) {
-          window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: T('app.semConversaSelecionada') }, '*');
-          return;
-        }
-
-        // Duas execuções sobre a mesma conversa disputariam as mesmas mídias e
-        // dobrariam a carga nos servidores do WhatsApp, o suficiente para estourar o
-        // tempo limite de vídeos grandes.
-        if (downloadInProgress) {
-          log(T('app.exportacaoEmAndamento'));
-          return;
-        }
-        downloadInProgress = true;
-
-        try {
-          const chats = await listChats();
-          const map = new Map(chats.map(c => [c.id, c.name]));
-
-          const { from, to } = intervaloDatas(dateFrom, dateTo);
-
-          let totalCount = 0;
-          for (let i = 0; i < ids.length; i++) {
-            const chatId = ids[i];
-            const chatName = map.get(chatId) || chatId;
-            if (ids.length > 1) log(T('app.conversaDe', { i: i + 1, n: ids.length, nome: chatName }));
-
-            const res = await downloadMessages({ chatId, chatsFriendlyMap: map, types, from, to, naming, pack });
-            totalCount += res?.count || 0;
-          }
-
-          window.postMessage({
-            __from: 'wamd:inpage', type: 'inpage:resp', cmd,
-            payload: { count: totalCount, chats: ids.length }
-          }, '*');
-        } finally {
-          downloadInProgress = false;
+        const resultado = await executarExportacao(payload);
+        if (resultado.ok) {
+          window.postMessage({ __from: 'wamd:inpage', type: 'inpage:resp', cmd, payload: resultado.data }, '*');
+        } else {
+          window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: resultado.error, ocupado: resultado.ocupado === true }, '*');
         }
         return;
       }
@@ -2635,25 +2672,13 @@
   // página, sem passar pelo content.js.
   window.__WAMD_DIRECT_CMD = async (cmd, payload) => {
     try {
+      definirIdioma(payload?.idioma);
       if (cmd === 'listChats') {
         return { ok: true, data: await listChats() };
       }
 
       if (cmd === 'download') {
-        const { chatIds, selectedChatId, types, dateFrom, dateTo, naming, pack } = payload || {};
-        const ids = Array.isArray(chatIds) ? chatIds.filter(Boolean) : (selectedChatId ? [selectedChatId] : []);
-        if (!ids.length) return { ok: false, error: T('app.semConversaInformada') };
-
-        const chats = await listChats();
-        const map = new Map(chats.map(c => [c.id, c.name]));
-        const { from, to } = intervaloDatas(dateFrom, dateTo);
-
-        let totalCount = 0;
-        for (const chatId of ids) {
-          const res = await downloadMessages({ chatId, chatsFriendlyMap: map, types, from, to, naming, pack });
-          totalCount += res?.count || 0;
-        }
-        return { ok: true, data: { count: totalCount, chats: ids.length } };
+        return await executarExportacao(payload);
       }
 
       return { ok: false, error: T('app.comandoDesconhecido') };
@@ -2676,6 +2701,7 @@
       ehBotaoMensagensAntigas, localizarListaMensagens, loadMoreMessages, medirMensagensCarregadas,
       LIMITE_PONTE_BYTES, LIMITE_PARTE_ZIP_BYTES, LIMITE_ITENS_ZIP, PASTA_DOWNLOADS,
       tamanhoDeclarado, dentroDoTamanho, impressaoDoArquivo, pastaDaData, dataDoIndice,
+      bytesUtf8, cortarPorBytes, limitarNomeArquivo, nomeDaConversa, itensDeMidia,
       escaparCampoCsv, montarIndiceCsv, rotuloTipo, definirIdioma, getIdioma: () => idioma,
       fetchMediaMessages
     });

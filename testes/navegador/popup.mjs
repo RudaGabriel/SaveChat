@@ -1,6 +1,6 @@
 // WhatSave — testes/navegador/popup.mjs
 // Versão 1.6.0 (2026-12-01): valida o popup em pt-BR e en-US, no computador e no celular:
-// textos, filtro e seleção de conversas, atalhos de período, validações e rolagem.
+// textos, filtro e seleção de conversas, atalhos de período, validações, preferências e rolagem.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -70,7 +70,9 @@ const TEXTOS = {
     periodoLimpo: 'Período limpo.',
     periodoInvalido: 'Período inválido: "De" é posterior a "Até".',
     tamanhoInvalido: 'Tamanho inválido: o mínimo não pode ser maior que o máximo.',
-    tamanhoNegativo: 'Informe apenas valores positivos nos limites de tamanho.',
+    tamanhoNegativo: 'Informe apenas números iguais ou maiores que zero nos limites de tamanho.',
+    tamanhoMaximoZero: 'O tamanho máximo precisa ser maior que zero.',
+    selecionarVisiveis: 'Selecionar visíveis',
     carregarMais: 'Carregar mais mensagens'
   },
   'en-US': {
@@ -86,7 +88,9 @@ const TEXTOS = {
     periodoLimpo: 'Date range cleared.',
     periodoInvalido: 'Invalid date range: "From" is later than "To".',
     tamanhoInvalido: 'Invalid size: the minimum cannot be larger than the maximum.',
-    tamanhoNegativo: 'Enter only positive values for the size limits.',
+    tamanhoNegativo: 'Enter only numbers equal to or greater than zero for the size limits.',
+    tamanhoMaximoZero: 'The maximum size must be greater than zero.',
+    selecionarVisiveis: 'Select visible',
     carregarMais: 'Load more messages'
   }
 };
@@ -94,7 +98,7 @@ const TEXTOS = {
 // Conversas de exemplo: nomes neutros, sem acentos (o texto em inglês é verificado sem acentos).
 const CONVERSAS = [
   { id: '5500000000001-1600000000@g.us', name: 'Celular do Caixa 1' },
-  { id: '5500000000002-1600000000@g.us', name: 'Loja Centro' },
+  { id: '5500000000002-1600000000@g.us', name: 'Chat de Teste' },
   { id: '5500000000003-1600000000@g.us', name: 'Grupo Equipe' }
 ];
 
@@ -134,6 +138,12 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   await pagina.fill('#chatFilter', '');
   assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 3, `${nome}: filtro limpo`);
 
+  // Selecionar visíveis respeita o filtro: com "Caixa", só a conversa filtrada é marcada.
+  await pagina.fill('#chatFilter', 'Caixa');
+  await pagina.click('#selectAll');
+  assert.equal(await pagina.$$eval('#chatSelect option:checked', (ops) => ops.length), 1, `${nome}: selecionar visíveis respeita o filtro`);
+  assert.equal((await pagina.textContent('#selectAll')).trim(), T.selecionarVisiveis, `${nome}: rótulo de selecionar visíveis`);
+  await pagina.fill('#chatFilter', '');
   await pagina.click('#selectAll');
   assert.equal(await pagina.$$eval('#chatSelect option:checked', (ops) => ops.length), 3, `${nome}: todas selecionadas`);
   assert.match(await pagina.textContent('#log'), new RegExp(T.todasSelecionadas.replace(/[()]/g, '\\$&').replace(/\./g, '\\.')), `${nome}: registro da seleção`);
@@ -145,6 +155,13 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   assert.equal(await pagina.inputValue('#dateFrom'), dataLocal(seteDiasAtras), `${nome}: início dos últimos 7 dias`);
   assert.equal(await pagina.inputValue('#dateTo'), dataLocal(hoje), `${nome}: fim dos últimos 7 dias`);
   assert.match(await pagina.textContent('#log'), new RegExp(T.periodoPreenchido.replace(/\./g, '\\.')), `${nome}: registro do atalho`);
+  // Atalhos de 30 e 365 dias: incluem o dia de hoje (30 dias = de hoje - 29).
+  for (const [seletor, dias] of [['#preset30', 30], ['#preset365', 365]]) {
+    await pagina.click(seletor);
+    const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - (dias - 1));
+    assert.equal(await pagina.inputValue('#dateFrom'), dataLocal(inicio), `${nome}: início do atalho de ${dias} dias`);
+    assert.equal(await pagina.inputValue('#dateTo'), dataLocal(hoje), `${nome}: fim do atalho de ${dias} dias`);
+  }
   await pagina.click('#presetClear');
   assert.equal(await pagina.inputValue('#dateFrom'), '', `${nome}: período limpo`);
   assert.match(await pagina.textContent('#log'), new RegExp(T.periodoLimpo.replace(/\./g, '\\.')), `${nome}: registro de limpar`);
@@ -166,6 +183,13 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   await pagina.fill('#maxMb', '');
   await pagina.click('#start');
   assert.match(await pagina.textContent('#log'), new RegExp(T.tamanhoNegativo.replace(/\./g, '\\.')), `${nome}: tamanho negativo`);
+  // Máximo igual a zero: recusado, pois nenhum arquivo caberia. O mínimo é limpo antes,
+  // para que o valor negativo do teste anterior não apareça primeiro.
+  await pagina.fill('#minKb', '');
+  await pagina.fill('#maxMb', '0');
+  await pagina.click('#start');
+  assert.match(await pagina.textContent('#log'), new RegExp(T.tamanhoMaximoZero.replace(/\./g, '\\.')), `${nome}: máximo zero`);
+  await pagina.fill('#maxMb', '');
   await pagina.fill('#minKb', '');
 
   // Sem texto acentuado na interface em inglês (texto visível da página).
@@ -193,9 +217,33 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   console.log(`Popup aprovado (${nome}).`);
 }
 
+// Preferências salvas: o formato da data precisa aparecer quando a opção estiver ligada
+// (antes da correção, o grupo ficava oculto porque a sincronização ocorria antes de ler as preferências).
+async function verificarPreferenciasDeData(navegador, idioma) {
+  const nome = `${idioma} preferências`;
+  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 420, height: 800 } });
+  const pagina = await contexto.newPage();
+  const erros = [];
+  pagina.on('pageerror', (e) => erros.push(e.message));
+  await pagina.addInitScript(simularChrome);
+  await pagina.addInitScript(() => {
+    try {
+      localStorage.setItem('wamd_prefs', JSON.stringify({ useDate: true, dateFormat: 'DD-MM-YYYY_HH-mm-ss' }));
+    } catch (_) { /* sem armazenamento: o teste acusa a falta do grupo */ }
+  });
+  await pagina.goto(urlPopup);
+  await pagina.waitForTimeout(300);
+  assert.equal(await pagina.isVisible('#dateFormatGroup'), true, `${nome}: formato de data visível com a opção salva`);
+  assert.equal(await pagina.isEnabled('#dateFormat'), true, `${nome}: formato de data habilitado`);
+  assert.deepEqual(erros, [], `${nome}: erros de JavaScript`);
+  await contexto.close();
+  console.log(`Preferências aprovadas (${nome}).`);
+}
+
 const navegador = await playwright.chromium.launch();
 try {
   for (const idioma of ['pt-BR', 'en-US']) {
+    await verificarPreferenciasDeData(navegador, idioma);
     await verificarIdioma(navegador, idioma, 'computador', { viewport: { width: 420, height: 800 } });
     await verificarIdioma(navegador, idioma, 'celular', {
       viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true

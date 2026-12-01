@@ -44,7 +44,7 @@ test('manifest, package.json e APP_VERSION têm a mesma versão', () => {
 test('a descrição vem dos idiomas (_locales) e respeita o limite de 132 caracteres', () => {
   assert.equal(manifesto.description, '__MSG_extDescription__');
   assert.equal(manifesto.default_locale, 'en');
-  for (const pasta of ['en', 'pt_BR', 'pt_PT']) {
+  for (const pasta of ['en', 'pt', 'pt_BR', 'pt_PT']) {
     const mensagens = JSON.parse(ler(`_locales/${pasta}/messages.json`));
     assert.ok(mensagens.extDescription.message.length <= 132, `${pasta}: descrição longa demais`);
     assert.ok(mensagens.extName.message, `${pasta}: nome ausente`);

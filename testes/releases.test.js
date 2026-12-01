@@ -80,15 +80,11 @@ test('o mapa de versões antigas aponta só para commits com 40 caracteres', () 
 });
 
 test('o workflow de releases tem gatilhos, permissão de escrita e o script certo', () => {
-  const yaml = require('node:child_process').execFileSync('python3', ['-c',
-    'import yaml,json,sys;print(json.dumps(yaml.safe_load(open(sys.argv[1]))))',
-    path.join(RAIZ, '.github', 'workflows', 'release.yml')], { encoding: 'utf8' });
-  const fluxo = JSON.parse(yaml);
-  const gatilhos = fluxo[true] || fluxo.on;
-  assert.ok(gatilhos.push, 'gatilho push');
-  assert.ok(gatilhos.workflow_dispatch, 'gatilho manual');
-  assert.deepEqual(gatilhos.push.branches, ['main']);
-  assert.deepEqual(fluxo.permissions, { contents: 'write' });
-  const passos = fluxo.jobs.publicar.steps.map((s) => s.run || '').join('\n');
-  assert.match(passos, /ferramentas\/publicar-releases\.mjs/);
+  // Confere o texto do YAML sem depender de Python ou de outro interpretador.
+  const yaml = fs.readFileSync(path.join(RAIZ, '.github', 'workflows', 'release.yml'), 'utf8');
+  assert.match(yaml, /^on:\n/m, 'bloco de gatilhos');
+  assert.match(yaml, /^ {2}push:\n {4}branches: \[main\]$/m, 'gatilho de push na main');
+  assert.match(yaml, /^ {2}workflow_dispatch:$/m, 'gatilho manual');
+  assert.match(yaml, /^permissions:\n {2}contents: write$/m, 'permissão de escrita');
+  assert.match(yaml, /ferramentas\/publicar-releases\.mjs/, 'script de publicação');
 });

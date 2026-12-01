@@ -30,7 +30,7 @@
       </div>
       <div class="row chat-tools">
         <input id="chatFilter" type="search" class="input" data-i18n-placeholder="popup.filtrarConversas" data-i18n-aria="popup.filtrarConversas" placeholder="Filtrar conversas por nome" />
-        <button type="button" id="selectAll" class="btn-quiet" data-i18n="popup.selecionarTodas">Selecionar todas</button>
+        <button type="button" id="selectAll" class="btn-quiet" data-i18n="popup.selecionarVisiveis">Selecionar visíveis</button>
       </div>
       <select id="chatSelect" class="select" multiple size="6" disabled>
         <option value="" data-i18n="popup.carregandoConversas">Carregando conversas…</option>
@@ -53,7 +53,7 @@
           <dt data-i18n="popup.documentos">Documentos</dt>            <dd id="statDocuments">-</dd>
           <dt data-i18n="popup.links">Links</dt>                 <dd id="statLinks">-</dd>
         </dl>
-        <p class="hint" data-i18n="popup.dicaEstatisticas">Considera só as mensagens já carregadas. Para itens antigos, carregue mais.</p>
+        <p class="hint" data-i18n="popup.dicaEstatisticas">Considera somente as mensagens já carregadas. Para itens antigos, carregue mais.</p>
         <button type="button" id="loadMoreBtn" class="btn" style="margin-top:8px;" data-i18n="popup.carregarMais">Carregar mais mensagens</button>
       </div>
     </section>
@@ -113,7 +113,7 @@
           <div class="field">
             <label for="dateFormat" data-i18n="popup.formatoData">Formato da data</label>
             <select id="dateFormat" class="select" aria-describedby="dateFormatHelp dateFormatPreview"></select>
-            <p class="hint" id="dateFormatHelp" data-i18n="popup.ajudaFormato">Altera só o nome, não a ordem.</p>
+            <p class="hint" id="dateFormatHelp" data-i18n="popup.ajudaFormato">Altera somente o nome, não a ordem.</p>
             <p class="filename-preview" id="dateFormatPreview">Exemplo: 0001_Chat_2026-09-23_15-30-45.jpg</p>
           </div>
         </div>
@@ -124,12 +124,12 @@
         <label class="check"><input type="checkbox" id="includeSenderName"> <span data-i18n="popup.remetenteNoNome">Remetente no nome</span></label>
         <label class="check"><input type="checkbox" id="useCaptionSuffix"> <span data-i18n="popup.legendaNoNome">Legenda no nome</span></label>
         <label class="check"><input type="checkbox" id="captureReplyCaption" checked> <span data-i18n="popup.legendaResposta">Legenda por resposta direta</span></label>
-        <p class="option-help" data-i18n="popup.ajudaResposta">Só respostas que citam esta mídia.</p>
+        <p class="option-help" data-i18n="popup.ajudaResposta">Somente respostas que citam esta mídia.</p>
         <label class="check"><input type="checkbox" id="captureNextMessageCaption" checked> <span data-i18n="popup.legendaSeguinte">Legenda pela mensagem seguinte</span></label>
-        <p class="option-help" data-i18n="popup.ajudaSeguinte">Só o texto logo após a mídia, do mesmo remetente, em até 15 segundos.</p>
+        <p class="option-help" data-i18n="popup.ajudaSeguinte">Somente o texto logo após a mídia, do mesmo remetente, em até 15 segundos.</p>
 
         <label class="check"><input type="checkbox" id="skipDuplicates"> <span data-i18n="popup.pularDuplicados">Pular arquivos duplicados</span></label>
-        <p class="option-help" data-i18n="popup.ajudaDuplicados">Mantém só a primeira ocorrência de cada mídia, por conversa.</p>
+        <p class="option-help" data-i18n="popup.ajudaDuplicados">Mantém somente a primeira ocorrência de cada mídia, por conversa.</p>
 
         <div class="grid-2 sub-option">
           <div class="field">
@@ -141,7 +141,7 @@
             <input id="maxMb" type="number" class="input" min="0" step="any" inputmode="decimal" />
           </div>
         </div>
-        <p class="option-help" data-i18n="popup.ajudaTamanho">Vazio não aplica limite. Vale só para mídias.</p>
+        <p class="option-help" data-i18n="popup.ajudaTamanho">Campo vazio não aplica limite. Aplica-se somente a mídias.</p>
 
         <label class="check"><input type="checkbox" id="indexCsv"> <span data-i18n="popup.gerarIndice">Criar um índice CSV para cada conversa</span></label>
         <p class="option-help" data-i18n="popup.ajudaIndice">Lista número, arquivo, tipo, data, legenda e tamanho. Abre no Excel.</p>

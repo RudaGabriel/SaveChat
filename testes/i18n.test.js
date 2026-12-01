@@ -63,3 +63,15 @@ test('chave desconhecida volta como está e idioma inválido usa en-US', () => {
 test('marcador sem valor continua visível', () => {
   assert.equal(I18N.criarTradutor('pt-BR')('popup.exemploNome', {}), 'Exemplo: {nome}');
 });
+
+test('toda chave do dicionário é usada pela interface ou pela página', () => {
+  const fs = require('node:fs');
+  const raiz = path.join(__dirname, '..');
+  const codigo = ['popup.js', 'popup.html', path.join('inpage', 'app.js')]
+    .map((arquivo) => fs.readFileSync(path.join(raiz, arquivo), 'utf8'))
+    .join('\n');
+  for (const chave of Object.keys(I18N.DICIONARIOS['pt-BR'])) {
+    const usada = codigo.includes(`'${chave}'`) || codigo.includes(`"${chave}"`);
+    assert.ok(usada, `chave sem uso no código: ${chave}`);
+  }
+});

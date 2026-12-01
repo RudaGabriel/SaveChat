@@ -18,8 +18,13 @@ import { manifestoFirefox } from './pacote.mjs';
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const destino = resolve(process.argv[2] || join(raiz, 'dist', 'firefox'));
 
-// Proteção: nunca apagar a raiz do projeto nem uma pasta acima dela.
-if (destino === raiz || raiz.startsWith(destino + '/') || raiz.startsWith(destino + '\\')) {
+// Proteção: nunca usar a raiz do projeto, uma pasta acima dela ou uma pasta do projeto
+// que não esteja dentro de dist/ (onde ficam os arquivos gerados, ignorados pelo git).
+const dentro = (caminho, pasta) => caminho.startsWith(pasta + '/') || caminho.startsWith(pasta + '\\');
+const pastaDeSaida = join(raiz, 'dist');
+const dentroDoProjeto = destino === raiz || dentro(destino, raiz);
+const invalido = dentro(raiz, destino) || (dentroDoProjeto && !dentro(destino, pastaDeSaida));
+if (invalido) {
   console.error(`Pasta de saída inválida: ${destino}`);
   process.exit(1);
 }

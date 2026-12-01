@@ -46,7 +46,7 @@ export function montarNotasDaRelease({ secao, versao }) {
   if (versaoComFirefox(versao)) {
     linhas.push(
       '',
-      `Para o Firefox 140 ou superior, baixe \`WhatSave-${versao}-firefox.zip\`, extraia-o e carregue o \`manifest.json\` em \`about:debugging\`.`
+      `Para testar no Firefox 140 ou superior (computador), baixe \`WhatSave-${versao}-firefox.zip\`, extraia-o e carregue o \`manifest.json\` em \`about:debugging\` como extensão temporária. Ela é removida ao fechar o navegador.`
     );
   }
   linhas.push(
