@@ -10,14 +10,14 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 | Arquivo | Versão | Data |
 |---|---|---|
-| `manifest.json` | 1.6.1 | 2026-12-01 |
-| `package.json` | 1.6.1 | 2026-12-01 |
+| `manifest.json` | 1.6.2 | 2026-12-01 |
+| `package.json` | 1.6.2 | 2026-12-01 |
 | `background.js` | 1.4.0 | 2026-11-13 |
 | `content.js` | 1.4.0 | 2026-11-13 |
-| `popup.html` | 1.6.0 | 2026-12-01 |
-| `popup.js` | 1.6.1 | 2026-12-01 |
-| `popup.css` | 1.6.0 | 2026-12-01 |
-| `inpage/app.js` | 1.6.1 | 2026-12-01 |
+| `popup.html` | 1.6.2 | 2026-12-01 |
+| `popup.js` | 1.6.2 | 2026-12-01 |
+| `popup.css` | 1.6.2 | 2026-12-01 |
+| `inpage/app.js` | 1.6.2 | 2026-12-01 |
 | `testes/ambiente.js` | 1.6.0 | 2026-12-01 |
 | `testes/fabrica.js` | 1.4.0 | 2026-11-13 |
 | `testes/executar.mjs` | 1.4.0 | 2026-11-13 |
@@ -29,7 +29,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `testes/ordem.test.js` | 1.4.0 | 2026-11-13 |
 | `testes/projeto.test.js` | 1.6.0 | 2026-12-01 |
 | `testes/zip.test.js` | 1.5.0 | 2026-11-16 |
-| `testes/navegador/popup.mjs` | 1.6.0 | 2026-12-01 |
+| `testes/navegador/popup.mjs` | 1.6.2 | 2026-12-01 |
 | `testes/carregar-mais.test.js` | 1.4.3 | 2026-11-16 |
 | `testes/navegador/carregar-mais.mjs` | 1.6.1 | 2026-12-01 |
 | `ferramentas/gerar-firefox.mjs` | 1.6.0 | 2026-12-01 |
@@ -60,6 +60,10 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `design/icone/icone.svg` | 1.0.0 | 2026-12-01 |
 | `design/icone/icone-pequeno.svg` | 1.0.0 | 2026-12-01 |
 | `assets/logo.svg` | 1.1.0 | 2026-12-01 |
+
+## Extensão 1.6.2 (2026-12-01)
+
+- **Estatísticas da conversa:** o nome da conversa selecionada aparece ao lado do título ("Estatísticas da conversa · nome"), em cor mais apagada. Nomes longos terminam em reticências, e o nome completo aparece ao passar o mouse.
 
 ## Extensão 1.6.1 (2026-12-01)
 
@@ -134,6 +138,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `manifest.json`
 
+- **1.6.2** (2026-12-01): versão 1.6.2.
 - **1.6.1** (2026-12-01): versão 1.6.1.
 - **1.6.0** (2026-12-01): versão 1.6.0; `default_locale` en; nome e descrição vindos de `_locales`; `inpage/i18n.js` em `web_accessible_resources`.
 - **1.5.0** (2026-11-16): versão 1.5.0; `inpage/vendor/fflate.js` em `web_accessible_resources`; Firefox mínimo 140.
@@ -146,6 +151,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `package.json`
 
+- **1.6.2** (2026-12-01): versão 1.6.2.
 - **1.6.1** (2026-12-01): versão 1.6.1; comando `capturas`.
 - **1.6.0** (2026-12-01): versão 1.6.0; comandos `pacote` e `icones`.
 - **1.5.0** (2026-11-16): versão 1.5.0; bibliotecas com versões exatas (fflate, ESLint, Playwright, c8 e web-ext); comandos `lint`, `cobertura`, `firefox:validar`, `firefox:empacotar`, `atualizar:fflate` e `qualidade`.
@@ -166,6 +172,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.html`
 
+- **1.6.2** (2026-12-01): nome da conversa ao lado do título das estatísticas (`statsChatName`).
 - **1.6.0** (2026-12-01): textos com `data-i18n` (pt-BR ou en-US); "Selecionar visíveis"; controles de filtro, atalhos de período, pastas por data, índice CSV, limites de tamanho e pular duplicados; textos de ajuda em tom formal.
 - **1.4.2** (2026-11-13): subtítulo e rótulos das opções resumidos.
 - **1.4.1** (2026-11-13): textos de ajuda resumidos, mais claros e diretos.
@@ -175,6 +182,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.js`
 
+- **1.6.2** (2026-12-01): preenche o nome da conversa ao lado do título das estatísticas, com o nome completo no `title`; versão do app 1.6.2.
 - **1.6.1** (2026-12-01): versão do app (APP_VERSION) 1.6.1.
 - **1.6.0** (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador; idioma enviado a cada comando; filtro e "Selecionar visíveis"; atalhos de 7, 30 e 365 dias contados em dias; limites de tamanho comparados em bytes, com aviso para máximo que vale zero byte e para texto não numérico; formato de data sincronizado após carregar as preferências; "Carregar mais mensagens" registra erros e cancela a espera; prazo de 5 s para a confirmação da página, contado a partir da entrega do comando, com a barra reaberta se a confirmação chegar depois.
 - **1.5.0** (2026-11-16): injeta o fflate antes do app.js.
@@ -187,6 +195,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.css`
 
+- **1.6.2** (2026-12-01): título das estatísticas em linha com o nome da conversa, apagado e com reticências quando não cabe.
 - **1.6.0** (2026-12-01): botões de período e de seleção sem quebra de linha; linha de filtro de conversas; cabeçalhos de seção que quebram em telas estreitas.
 - **1.4.0** (2026-11-13): comentários em português; rodapé em coluna; ajuste para celulares e tablets.
 - **1.3.9** (2026-09-24): estilos das novas opções.
@@ -194,6 +203,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/app.js`
 
+- **1.6.2** (2026-12-01): versão do app (APP_VERSION) 1.6.2.
 - **1.6.1** (2026-12-01): "Carregar mais mensagens" espera a conversa aberta ficar pronta (`aguardarConversaAberta`) antes de buscar o histórico, para que o primeiro clique funcione.
 - **1.6.0** (2026-12-01): exportação em massa (filtros, pastas por data, índice CSV, limites de tamanho e duplicados); nomes limitados a 200 bytes sem dividir caracteres visíveis (`limitarNomeArquivo`); contagem de itens do ZIP sem o índice CSV (`itensDeMidia`); exportação única (`executarExportacao`) para o popup e para o console, com a guarda de execução antes da validação e o idioma fixo durante a exportação; confirmação ao popup (`inpage:ack`); espera, sem abrir a conversa, antes das estatísticas e da busca de mídias (`aguardarConversaCarregada`); tempo limite traduzido; data das estatísticas pelo idioma; índice ordenado por número.
 - **1.5.0** (2026-11-16): ZIP com compressão pelo fflate (texto e documentos comprimidos, mídias apenas armazenadas, data da mensagem em cada arquivo), com o gerador próprio (`makeZipStore`) como alternativa automática; ajustes apontados pelo ESLint (variável sem uso, bloco vazio e escapes desnecessários).
@@ -259,6 +269,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/navegador/popup.mjs`
 
+- **1.6.2** (2026-12-01): confere o nome da conversa nas estatísticas, o estilo apagado e as reticências em nomes longos.
 - **1.6.0** (2026-12-01): valida o popup em pt-BR e en-US (computador e celular): textos, filtro e "Selecionar visíveis", atalhos de 7, 30 e 365 dias, limites de tamanho (KB e MB, texto não numérico e máximo que vale zero byte), preferências de data, confirmação da exportação (com prazo e confirmação tardia) e "Carregar mais mensagens".
 - **1.5.0** (2026-11-16): o Playwright passa a ser instalado com `npm install`.
 - **1.4.2** (2026-11-13): verificação da nova mensagem de período inválido.

@@ -1,7 +1,7 @@
 /*
   WhatSave — popup.css
-  Versão 1.6.0 (2026-12-01): botões de período e de seleção sem quebra de linha;
-  linha de filtro de conversas; cabeçalhos de seção que quebram em telas estreitas.
+  Versão 1.6.2 (2026-12-01): nome da conversa ao lado do título das estatísticas,
+  apagado e com reticências quando não cabe.
   Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
   Histórico completo das versões: CHANGELOG.md no repositório.
 */
@@ -265,8 +265,35 @@ select[multiple] { padding: var(--s1); }
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--s2);
   margin-bottom: var(--s2);
 }
+
+/* Título e nome da conversa na mesma linha; o nome é apagado e, se não couber, termina em reticências. */
+.stats-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  flex: 1;
+  min-width: 0;
+}
+
+.stats-titulo > span:first-child { flex: none; }
+
+.stats-separador { flex: none; color: var(--text-subtle); }
+
+.stats-conversa {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--text-subtle);
+}
+
+.stats-conversa:empty { display: none; }
 
 .stats dl {
   margin: 0;

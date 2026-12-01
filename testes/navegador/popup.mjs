@@ -1,6 +1,6 @@
 // WhatSave — testes/navegador/popup.mjs
-// Versão 1.6.0 (2026-12-01): valida o popup em pt-BR e en-US, no computador e no celular:
-// textos, filtro e seleção de conversas, atalhos de período, validações, preferências e rolagem.
+// Versão 1.6.2 (2026-12-01): confere o nome da conversa ao lado do título das estatísticas,
+// apagado e com reticências em nomes longos.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -139,6 +139,25 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   await entregar(pagina, { type: 'inpage:resp', cmd: 'listChats', payload: CONVERSAS });
   assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 3, `${nome}: conversas listadas`);
   assert.match(await pagina.textContent('#log'), new RegExp(T.conversasEncontradas.replace(/[()]/g, '\\$&')), `${nome}: registro de conversas`);
+
+  // Estatísticas: o nome da conversa aparece ao lado do título, apagado e com reticências se for longo.
+  await pagina.selectOption('#chatSelect', CONVERSAS[0].id);
+  await entregar(pagina, { type: 'inpage:resp', cmd: 'getStats', payload: { dateRange: '01/01/2026 - 02/01/2026', totalMedia: 1 } });
+  assert.equal((await pagina.textContent('#statsChatName')).trim(), CONVERSAS[0].name, `${nome}: nome da conversa nas estatísticas`);
+  const estiloNome = await pagina.$eval('#statsChatName', (el) => {
+    const css = getComputedStyle(el);
+    return { reticencias: css.textOverflow, quebra: css.whiteSpace, titulo: el.title };
+  });
+  assert.deepEqual(estiloNome, { reticencias: 'ellipsis', quebra: 'nowrap', titulo: CONVERSAS[0].name }, `${nome}: estilo do nome`);
+  // Nome longo: termina em reticências sem empurrar o botão de fechar para fora do quadro.
+  await pagina.$eval('#statsChatName', (el) => { el.textContent = 'Conversa com um nome muito longo para caber ao lado do título'; });
+  const medidas = await pagina.evaluate(() => {
+    const el = document.getElementById('statsChatName');
+    const quadro = document.querySelector('.stats').getBoundingClientRect();
+    const fechar = document.getElementById('closeStatsBtn').getBoundingClientRect();
+    return { cortado: el.scrollWidth > el.clientWidth, dentro: fechar.right <= quadro.right + 1 };
+  });
+  assert.deepEqual(medidas, { cortado: true, dentro: true }, `${nome}: nome longo com reticências`);
 
   await pagina.fill('#chatFilter', 'Caixa');
   assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 1, `${nome}: filtro por nome`);

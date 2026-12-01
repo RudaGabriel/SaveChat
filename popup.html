@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   WhatSave — popup.html
-  Versão 1.6.0 (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador
-  (atributos data-i18n); novas opções de exportação em massa.
+  Versão 1.6.2 (2026-12-01): nome da conversa ao lado do título das estatísticas,
+  apagado e com reticências quando não cabe.
   Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
   Histórico completo das versões: CHANGELOG.md no repositório.
 -->
@@ -41,7 +41,11 @@
     <section class="section" id="statsSection" style="display:none;">
       <div class="stats">
         <div class="stats-head">
-          <h2 data-i18n="popup.estatisticas">Estatísticas da conversa</h2>
+          <h2 class="stats-titulo">
+            <span data-i18n="popup.estatisticas">Estatísticas da conversa</span>
+            <span class="stats-separador" aria-hidden="true">·</span>
+            <span id="statsChatName" class="stats-conversa"></span>
+          </h2>
           <button type="button" id="closeStatsBtn" class="btn-icon" data-i18n-aria="popup.ocultarEstatisticas" aria-label="Ocultar estatísticas">&times;</button>
         </div>
         <dl>

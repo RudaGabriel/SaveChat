@@ -1,5 +1,6 @@
 // WhatSave — popup.js
-// Versão 1.6.1 (2026-12-01): versão do app (APP_VERSION) 1.6.1.
+// Versão 1.6.2 (2026-12-01): nome da conversa ao lado do título das estatísticas (com o nome
+// completo no title); versão do app (APP_VERSION) 1.6.2.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -308,7 +309,7 @@ async function injectFile(tabId, file) {
 }
 
 // Precisa ser igual a APP_VERSION em inpage/app.js.
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.6.2';
 
 function waitForTabComplete(tabId, timeoutMs = 20000) {
   const deadline = Date.now() + timeoutMs;
@@ -554,6 +555,16 @@ async function loadChatStats() {
     statsSection.style.display = 'none';
     return;
   }
+
+  // Nome da conversa ao lado do título (o nome completo fica no title, para nomes longos).
+  const nomeConversa = conversas.find((c) => c.id === ids[0])?.name || '';
+  const campoNome = D('#statsChatName');
+  if (campoNome) {
+    campoNome.textContent = nomeConversa;
+    campoNome.title = nomeConversa;
+  }
+  const separador = document.querySelector('.stats-separador');
+  if (separador) separador.style.display = nomeConversa ? '' : 'none';
 
   log(T('log.carregandoEstatisticas'));
   await sendToPage({

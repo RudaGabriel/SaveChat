@@ -1,7 +1,5 @@
 // WhatSave — inpage/app.js
-// Versão 1.6.1 (2026-12-01): "Carregar mais mensagens" espera a conversa aberta ficar pronta
-// (ativa, desenhada e com a contagem estável) antes de buscar o histórico, para que o primeiro
-// clique funcione.
+// Versão 1.6.2 (2026-12-01): versão do app (APP_VERSION) 1.6.2, igual à do popup.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -13,7 +11,7 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.6.1';
+  const APP_VERSION = '1.6.2';
 
   // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
   // comando; sem ele, o idioma é o do próprio navegador.
