@@ -12,15 +12,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RudaGabriel/WhatSave/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.6.5-e8a33d" alt="Versão 1.6.5"></a>
+  <a href="https://github.com/RudaGabriel/WhatSave/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.6.6-e8a33d" alt="Versão 1.6.6"></a>
   <img src="https://img.shields.io/badge/testes-145%20aprovados-2ea043" alt="145 testes aprovados">
   <img src="https://img.shields.io/badge/Manifest-V3-4285F4" alt="Manifest V3">
   <img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Firefox%20140%2B-compat%C3%ADvel-555555" alt="Chrome, Edge e Firefox 140 ou superior">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT"></a>
 </p>
 
-O WhatsApp Web só permite baixar as mídias uma a uma, e o histórico mais antigo nem
-aparece na tela. O **WhatSave** salva de uma só vez as **imagens, vídeos, áudios,
+O WhatsApp Web permite baixar as mídias somente uma a uma, e o histórico mais antigo
+não é exibido na tela. O **WhatSave** salva de uma só vez as **imagens, vídeos, áudios,
 documentos, legendas e links** de uma ou mais conversas, numerados na **ordem da
 conversa** (0001, 0002…), soltos, em pastas por data ou em ZIP, com um índice em
 planilha para cada conversa. Tudo acontece no seu computador.
@@ -81,7 +81,7 @@ As capturas usam conversas de exemplo e são geradas a partir do popup real pelo
   uma prévia reduzida.
 - **Legendas reais.** A legenda vem da própria mídia, de uma resposta direta a ela ou da
   mensagem imediatamente seguinte, nunca de mensagens sem relação.
-- **Links.** Cada mensagem com endereço da internet vira um arquivo `.txt`.
+- **Links.** Cada mensagem com endereço da internet é salva como um arquivo `.txt`.
 - **Índice CSV.** Uma planilha por conversa, com número, arquivo, tipo, data, legenda e
   tamanho, pronta para o Excel.
 - **Período e organização.** Datas De/Até ou atalhos de 7 dias, 30 dias e 12 meses, e
@@ -153,14 +153,14 @@ O **Carregar mais mensagens** busca mensagens anteriores em até 5 rodadas por c
 informa quantas vieram e a data da mais antiga. Quando o WhatsApp precisa pedir o histórico
 ao celular, a extensão faz o pedido; o celular deve estar ligado e conectado à internet. A
 extensão espera a conversa terminar de abrir antes de buscar, para que o primeiro clique já
-traga mensagens; se a conversa já estiver aberta na tela, a busca começa na hora.
+traga mensagens; se a conversa já estiver aberta na tela, a busca começa imediatamente.
 
 ## Opções
 
 | Opção | O que faz |
 |---|---|
-| Salvar em ZIP | Junta tudo em um arquivo ZIP. Conversas grandes viram `_parte01`, `_parte02`… |
-| Manter a ordem do chat | Salva um arquivo por vez, do mais antigo para o mais recente. |
+| Salvar em ZIP | Junta tudo em um arquivo ZIP. Conversas grandes são divididas em `_parte01`, `_parte02`… |
+| Manter a ordem da conversa | Salva um arquivo por vez, do mais antigo para o mais recente. |
 | Manter o nome original | Acrescenta o nome original (por exemplo, de um PDF) ao nome final. |
 | Data e hora no nome | Acrescenta a data da mensagem no formato escolhido. |
 | Organizar em pastas por ano e mês | Separa os arquivos em pastas `AAAA/MM`, por exemplo `2026/09`. |
@@ -189,7 +189,7 @@ Exemplo: `0001_Celular do Caixa 1_2026-09-23_15-30-45_Pedido 12.jpg`
 
 - **O número fica sempre no início,** para que o Explorador do Windows mostre os arquivos
   na ordem da conversa.
-- **Nomes compatíveis com o Windows:** caracteres proibidos viram `_`, e nomes reservados
+- **Nomes compatíveis com o Windows:** caracteres proibidos são substituídos por `_`, e nomes reservados
   (como `CON`) são evitados.
 - **No máximo 200 bytes por nome:** quando é longo demais, a parte do meio é encurtada; o
   número do item e a extensão são mantidos, e o corte nunca divide um caractere visível,
@@ -203,7 +203,7 @@ Exemplo: `0001_Celular do Caixa 1_2026-09-23_15-30-45_Pedido 12.jpg`
 |---|---|
 | Arquivos soltos | `Downloads/WhatSave/<Conversa>/` (ou `.../<Conversa>/AAAA/MM/` com pastas por data). |
 | ZIP | Raiz de `Downloads`, como `<Conversa>_WhatSave.zip` (ou `_parte01`, `_parte02`…). Cada parte tem até 1 GB; com pastas por data, os arquivos ficam em `AAAA/MM/` dentro do ZIP. |
-| Índice CSV | `<Conversa>_indice.csv` na pasta da conversa; no ZIP, dentro da última parte. Abre no Excel com acentos corretos (UTF-8 com BOM); separador `;` em português e `,` em inglês. |
+| Índice CSV | `<Conversa>_indice.csv` na pasta da conversa; no ZIP, dentro da última parte. Pode ser aberto no Excel com acentos corretos (UTF-8 com BOM); separador `;` em português e `,` em inglês. |
 | Arquivos soltos acima de 40 MB | Raiz de `Downloads`, com o nome da conversa no início, porque a comunicação interna da extensão aceita no máximo 64 MB por mensagem. No ZIP, esse limite não se aplica. |
 
 **Numeração e itens ignorados:**
@@ -223,7 +223,7 @@ Exemplo: `0001_Celular do Caixa 1_2026-09-23_15-30-45_Pedido 12.jpg`
 Se nenhuma condição for comprovada, a mídia fica sem legenda. Em documentos, o nome do
 arquivo nunca é tratado como legenda.
 
-**Links:** cada mensagem com endereço da internet vira um arquivo `.txt` (UTF-8) com todos
+**Links:** cada mensagem com endereço da internet é salva como um arquivo `.txt` (UTF-8) com todos
 os endereços encontrados; o primeiro também aparece no nome do arquivo. Uma mídia cuja
 legenda contém um link continua sendo exportada como mídia.
 
@@ -248,7 +248,7 @@ As preferências do popup ficam no armazenamento local do próprio navegador.
 
 O WhatSave não tem servidores, telemetria nem análise de uso.
 
-- **Nada sai do seu computador:** os arquivos vão direto para a pasta **Downloads**. As
+- **Nada sai do seu computador:** os arquivos são salvos diretamente na pasta **Downloads**. As
   mídias são baixadas do próprio WhatsApp, pela sua sessão do WhatsApp Web, e nenhum dado é
   enviado a outro serviço.
 - **Somente leitura:** a extensão nunca envia, apaga, edita nem encaminha mensagens. Ela lê
@@ -284,7 +284,7 @@ o `inpage/app.js`; se a aba tiver uma versão anterior do app, ela é recarregad
 confirma cada exportação logo no início (`inpage:ack`). Sem confirmação em 5 segundos após a
 entrega do comando, a barra de progresso fecha com um aviso; se a confirmação chegar depois,
 a barra volta a aparecer. Somente uma exportação roda por vez: um segundo pedido recebe a
-resposta `ocupado: true`. Quando o popup fecha, a conexão com o `content.js` cai, a página é
+resposta `ocupado: true`. Quando o popup fecha, a conexão com o `content.js` é encerrada, a página é
 avisada e interrompe as atividades iniciadas pelo popup, a menos que **Manter atividades ao
 fechar o popup** esteja marcado. Exportações iniciadas pelo console não são afetadas.
 
@@ -451,7 +451,7 @@ as releases que ainda não existem.
 
 ## Contribuição
 
-Issues e pull requests são bem-vindos. Ao relatar um problema, informe o navegador e a versão
+Relatos de problemas (issues) e pull requests são bem-vindos. Ao relatar um problema, informe o navegador e a versão
 dele, a versão do WhatSave e a mensagem exibida no quadro **Atividade**. As regras de
 contribuição (idioma, tom formal, exemplos neutros, versionamento por arquivo e ciclo de
 verificação) estão em [CLAUDE.md](CLAUDE.md); antes de abrir um pull request, execute

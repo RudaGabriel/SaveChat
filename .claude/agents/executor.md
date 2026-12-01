@@ -6,7 +6,7 @@ effort: max
 
 Faça somente a tarefa pedida.
 
-Se o pedido estiver ambíguo, pare e pergunte antes de alterar qualquer coisa.
+Se o pedido estiver ambíguo, pare e pergunte antes de fazer qualquer alteração.
 
 Ao terminar, informe:
 - o que mudou (arquivos e trechos alterados);

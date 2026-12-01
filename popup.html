@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   WhatSave — popup.html
-  Versão 1.6.3 (2026-12-01): opção "Manter atividades ao fechar o popup".
+  Versão 1.6.6 (2026-12-01): textos de ajuda revisados para o tom formal e "Manter a ordem da conversa".
   Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
   Histórico completo das versões: CHANGELOG.md no repositório.
 -->
@@ -56,7 +56,7 @@
           <dt data-i18n="popup.documentos">Documentos</dt>            <dd id="statDocuments">-</dd>
           <dt data-i18n="popup.links">Links</dt>                 <dd id="statLinks">-</dd>
         </dl>
-        <p class="hint" data-i18n="popup.dicaEstatisticas">Considera somente as mensagens já carregadas. Para itens antigos, carregue mais.</p>
+        <p class="hint" data-i18n="popup.dicaEstatisticas">Considera somente as mensagens já carregadas. Para incluir itens antigos, use "Carregar mais mensagens".</p>
         <button type="button" id="loadMoreBtn" class="btn" style="margin-top:8px;" data-i18n="popup.carregarMais">Carregar mais mensagens</button>
       </div>
     </section>
@@ -76,7 +76,7 @@
         <label class="check"><input type="checkbox" class="t" value="document" checked> <span data-i18n="popup.documentos">Documentos</span></label>
         <label class="check"><input type="checkbox" class="t" value="link" checked> <span data-i18n="popup.links">Links</span></label>
       </div>
-      <p class="hint" data-i18n="popup.dicaLinks">Cada mensagem com link vira um arquivo .txt.</p>
+      <p class="hint" data-i18n="popup.dicaLinks">Cada mensagem com link é salva como um arquivo .txt.</p>
     </section>
 
     <section class="section">
@@ -107,8 +107,8 @@
       <div class="options" style="margin-top:8px;">
         <label class="check"><input type="checkbox" id="saveAsZip" checked> <span data-i18n="popup.salvarZip">Salvar em ZIP</span></label>
         <p class="option-help" data-i18n="popup.ajudaZip">Conversas grandes são divididas em partes.</p>
-        <label class="check"><input type="checkbox" id="preserveChatOrder" checked> <span data-i18n="popup.manterOrdem">Manter a ordem do chat</span></label>
-        <p class="option-help" data-i18n="popup.ajudaOrdem">Salva um a um, do mais antigo para o mais recente.</p>
+        <label class="check"><input type="checkbox" id="preserveChatOrder" checked> <span data-i18n="popup.manterOrdem">Manter a ordem da conversa</span></label>
+        <p class="option-help" data-i18n="popup.ajudaOrdem">Salva um arquivo por vez, do mais antigo para o mais recente.</p>
         <label class="check"><input type="checkbox" id="appendOrigNameAll" checked> <span data-i18n="popup.nomeOriginal">Manter o nome original</span></label>
         <label class="check"><input type="checkbox" id="useDate"> <span data-i18n="popup.dataNoNome">Data e hora no nome</span></label>
 
@@ -117,7 +117,7 @@
             <label for="dateFormat" data-i18n="popup.formatoData">Formato da data</label>
             <select id="dateFormat" class="select" aria-describedby="dateFormatHelp dateFormatPreview"></select>
             <p class="hint" id="dateFormatHelp" data-i18n="popup.ajudaFormato">Altera somente o nome, não a ordem.</p>
-            <p class="filename-preview" id="dateFormatPreview">Exemplo: 0001_Chat_2026-09-23_15-30-45.jpg</p>
+            <p class="filename-preview" id="dateFormatPreview">Exemplo: 0001_Conversa_2026-09-23_15-30-45.jpg</p>
           </div>
         </div>
 
@@ -129,7 +129,7 @@
         <label class="check"><input type="checkbox" id="captureReplyCaption" checked> <span data-i18n="popup.legendaResposta">Legenda por resposta direta</span></label>
         <p class="option-help" data-i18n="popup.ajudaResposta">Somente respostas que citam esta mídia.</p>
         <label class="check"><input type="checkbox" id="captureNextMessageCaption" checked> <span data-i18n="popup.legendaSeguinte">Legenda pela mensagem seguinte</span></label>
-        <p class="option-help" data-i18n="popup.ajudaSeguinte">Somente o texto logo após a mídia, do mesmo remetente, em até 15 segundos.</p>
+        <p class="option-help" data-i18n="popup.ajudaSeguinte">Somente o texto imediatamente após a mídia, do mesmo remetente, em até 15 segundos.</p>
 
         <label class="check"><input type="checkbox" id="skipDuplicates"> <span data-i18n="popup.pularDuplicados">Pular arquivos duplicados</span></label>
         <p class="option-help" data-i18n="popup.ajudaDuplicados">Mantém somente a primeira ocorrência de cada mídia, por conversa.</p>
@@ -147,18 +147,18 @@
         <p class="option-help" data-i18n="popup.ajudaTamanho">Campo vazio não aplica limite. Aplica-se somente a mídias.</p>
 
         <label class="check"><input type="checkbox" id="indexCsv"> <span data-i18n="popup.gerarIndice">Criar um índice CSV para cada conversa</span></label>
-        <p class="option-help" data-i18n="popup.ajudaIndice">Lista número, arquivo, tipo, data, legenda e tamanho. Abre no Excel.</p>
+        <p class="option-help" data-i18n="popup.ajudaIndice">Lista número, arquivo, tipo, data, legenda e tamanho. Pode ser aberto no Excel.</p>
 
         <label class="check"><input type="checkbox" id="deepScan"> <span data-i18n="popup.analiseProfunda">Análise profunda (mais lenta)</span></label>
 
         <label class="check"><input type="checkbox" id="keepRunning"> <span data-i18n="popup.manterAtividades">Manter atividades ao fechar o popup</span></label>
-        <p class="option-help" data-i18n="popup.ajudaManter">Desmarcada, fechar o popup interrompe a exportação e o carregamento de mensagens.</p>
+        <p class="option-help" data-i18n="popup.ajudaManter">Quando desmarcada, o fechamento do popup interrompe a exportação e o carregamento de mensagens.</p>
       </div>
 
       <div class="field" style="margin-top:12px;">
         <label for="concurrency" data-i18n="popup.simultaneos">Downloads simultâneos</label>
         <select id="concurrency" class="select"></select>
-        <p class="hint" data-i18n="popup.dicaSimultaneos">Mais rápido, porém exige mais da conexão. Arquivos acima de 40 MB vão para a pasta Downloads.</p>
+        <p class="hint" data-i18n="popup.dicaSimultaneos">Mais rápido, porém exige uma conexão melhor. Arquivos acima de 40 MB vão para a pasta Downloads.</p>
       </div>
     </section>
 

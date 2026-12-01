@@ -1,12 +1,13 @@
 // WhatSave — popup.js
-// Versão 1.6.5 (2026-12-01): versão do app (APP_VERSION) 1.6.5.
+// Versão 1.6.6 (2026-12-01): comentários revisados para o tom formal; exemplo de nome de arquivo
+// com "Conversa" (pt-BR) ou "Chat" (en-US); versão do app (APP_VERSION) 1.6.6.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Liga a interface do popup ao script da página, por meio do content.js.
 const D = (sel) => document.querySelector(sel);
 
-// Idioma da interface: a primeira preferência do navegador decide (português vira
+// Idioma da interface: a primeira preferência do navegador decide (português resulta em
 // pt-BR; os demais idiomas, en-US). O mesmo idioma segue em cada comando à página.
 const IDIOMA = window.WAMD_I18N.idiomaDoUsuario(
   Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language]
@@ -184,7 +185,7 @@ function syncDateFormatVisibility() {
   if (group) group.style.display = enabled ? 'block' : 'none';
   if (select) select.disabled = !enabled;
   if (preview) preview.textContent = T('popup.exemploNome', {
-    nome: `0001_Chat_${formatDateExample(select?.value || FORMATO_DATA_PADRAO)}.jpg`
+    nome: `0001_${T('popup.conversaExemplo')}_${formatDateExample(select?.value || FORMATO_DATA_PADRAO)}.jpg`
   });
 }
 
@@ -316,7 +317,7 @@ async function injectFile(tabId, file) {
 }
 
 // Precisa ser igual a APP_VERSION em inpage/app.js.
-const APP_VERSION = '1.6.5';
+const APP_VERSION = '1.6.6';
 
 function waitForTabComplete(tabId, timeoutMs = 20000) {
   const deadline = Date.now() + timeoutMs;
@@ -401,7 +402,7 @@ async function ensureContentScript(tabId) {
 }
 
 // Conexão aberta com o content.js enquanto o popup estiver aberto. Quando o popup fecha, a
-// conexão cai e a página interrompe as atividades iniciadas por ele (a menos que "Manter
+// conexão é encerrada e a página interrompe as atividades iniciadas por ele (a menos que "Manter
 // atividades" esteja marcado).
 let conexaoComPagina = null;
 function conectarAoContent(tabId) {

@@ -1,5 +1,5 @@
 // WhatSave — testes/legendas.test.js
-// Versão 1.4.0 (2026-11-13): regras de recuperação de legendas.
+// Versão 1.6.6 (2026-12-01): nomes de testes revisados para o tom formal.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
@@ -90,7 +90,7 @@ test('com as opções desligadas, só a legenda própria é usada', () => {
   assert.equal(res[0].legenda, undefined);
 });
 
-test('a mesma mensagem não vira legenda de duas mídias', () => {
+test('a mesma mensagem não é usada como legenda de duas mídias', () => {
   const m1 = imagem({ id: 'M1', t: BASE });
   const m2 = imagem({ id: 'M2', t: BASE + 1 });
   const r = texto('Resposta única', { t: BASE + 2, quotedStanzaID: 'M1' });

@@ -1,5 +1,6 @@
 // WhatSave — inpage/app.js
-// Versão 1.6.5 (2026-12-01): versão do app (APP_VERSION) 1.6.5.
+// Versão 1.6.6 (2026-12-01): comentários revisados para o tom formal ("ordem da conversa", sem expressões
+// coloquiais); versão do app (APP_VERSION) 1.6.6.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -11,7 +12,7 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.6.5';
+  const APP_VERSION = '1.6.6';
 
   // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
   // comando; sem ele, o idioma é o do próprio navegador.
@@ -52,7 +53,7 @@
   function getTimeoutForMedia(m) {
     const kind = (m.type || m.mediaType || '').toLowerCase();
     // O WhatsApp descriptografa e busca cada arquivo novamente no servidor; um vídeo
-    // longo em conexão lenta pode levar bem mais de 20 s. Interromper antes do
+    // longo em conexão lenta pode levar muito mais de 20 s. Interromper antes do
     // tempo perderia mídias que chegariam normalmente.
     if (kind === 'video') return 45000;
     if (kind === 'document') return 20000;
@@ -330,7 +331,7 @@
 
     const numberPart = String(index).padStart(4, '0');
     // O número sequencial vem primeiro para que o Explorador do Windows ordene os
-    // arquivos exatamente na ordem do chat, sem classificação personalizada.
+    // arquivos exatamente na ordem da conversa, sem classificação personalizada.
     const base = `${numberPart}_${nomeDaConversa(chatName)}${senderPart}${datePart}${suffix}`;
     const ext = extHint || resolveExt({ message, mime, kind });
     return limitarNomeArquivo(base + (ext ? '.' + ext : ''));
@@ -727,7 +728,7 @@
     carregandoMais = true;
     try {
       // A conversa precisa estar aberta para a rolagem e para o botão. Se ela já é a
-      // conversa aberta na tela, não é aberta de novo nem há espera.
+      // conversa aberta na tela, não é aberta novamente nem há espera.
       if (!(conversaEstaAtiva(chatId) === true && document.querySelector('#main [data-id]'))) {
         try {
           await window.WPP.chat.openChatBottom(chatId);
@@ -792,7 +793,7 @@
   function dayRangeToEpochSeconds(dateStr) {
     if (!dateStr) return { start: undefined, end: undefined };
     const [y, m, d] = String(dateStr).split('-').map(Number);
-    // Data malformada não pode virar NaN (o filtro deixaria tudo passar).
+    // Data malformada não pode resultar em NaN (o filtro deixaria tudo passar).
     if (![y, m, d].every(Number.isFinite) || m < 1 || m > 12 || d < 1 || d > 31) {
       return { start: undefined, end: undefined };
     }
@@ -820,7 +821,7 @@
   //   1) legenda/corpo já presentes na própria mensagem de mídia;
   //   2) uma resposta de texto cuja referência de citação aponta exatamente para
   //      esta mídia;
-  //   3) a única mensagem imediatamente seguinte na ordem do chat, apenas quando
+  //   3) a única mensagem imediatamente seguinte na ordem da conversa, apenas quando
   //      os metadados de ordem comprovam a adjacência.
   //
   // Importante: a regra da mensagem seguinte NÃO procura mensagens posteriores e
@@ -1056,7 +1057,7 @@
 
   // IMPORTANTE: em documentos, o WhatsApp pode expor o nome do arquivo em
   // `caption` OU em `body`, mesmo sem legenda escrita pelo usuário. Esse nome
-  // nunca pode virar sufixo de legenda. Só conta uma legenda explícita que
+  // nunca pode ser usado como sufixo de legenda. Somente conta uma legenda explícita que
   // seja diferente de todos os metadados de nome de arquivo.
   function getOwnMediaCaption(m) {
     if (!m || !isMediaMessage(m)) return '';
@@ -1194,7 +1195,7 @@
   }
 
   // Varrer o DOM inteiro é caro; sem `force`, no máximo uma varredura por
-  // segundo (antes era uma por mensagem sem link → travava em chats grandes).
+  // segundo (antes era uma por mensagem sem link → bloqueava em conversas grandes).
   let domLinkCacheAt = 0;
   function collectDomLinkCache(force = false) {
     if (typeof document === 'undefined') return 0;
@@ -1645,7 +1646,7 @@
 
     // IMPORTANTE: todo o contexto lido é mantido. As mensagens não são filtradas
     // durante a paginação, porque o texto logo após uma mídia pode ser a sua
-    // legenda, inclusive quando cai no lote seguinte.
+    // legenda, inclusive quando fica no lote seguinte.
     while (batchNo < maxBatches && !interromperAtividades) {
       batchNo++;
 
@@ -2075,7 +2076,7 @@
   let downloadInProgress = false;
 
   // Interrupção ao fechar o popup: o content.js avisa a página quando a conexão com o popup
-  // cai. Atividades iniciadas pelo popup (exportação e "Carregar mais mensagens") param, a
+  // é encerrada. Atividades iniciadas pelo popup (exportação e "Carregar mais mensagens") param, a
   // menos que "Manter atividades" esteja marcado. Exportações iniciadas pelo console da
   // página não são afetadas.
   let manterAtividades = false;
@@ -2669,7 +2670,7 @@
     };
 
     // Salva um arquivo individual. Acima do limite de mensagens da extensão, o
-    // arquivo vai direto pela página (cai na raiz de Downloads, com o nome da
+    // arquivo é salvo diretamente pela página (na raiz de Downloads, com o nome da
     // conversa no início para continuar identificável).
     const salvarIndividual = async (entry) => {
       const tamanho = entry.arrayBuffer?.byteLength || 0;
@@ -2684,7 +2685,7 @@
     };
 
     if (pack?.saveAsZip) {
-      // O ZIP é montado em partes, na ordem do chat. Cada parte respeita os
+      // O ZIP é montado em partes, na ordem da conversa. Cada parte respeita os
       // limites do formato ZIP sem ZIP64 e é salva assim que fica cheia, para
       // que a memória nunca precise guardar a conversa inteira de uma vez.
       let parte = [];
@@ -2734,7 +2735,7 @@
 
     if (preserveChatOrder) {
       // A busca e a descriptografia continuam paralelas, mas os salvamentos
-      // acontecem um a um, na ordem do chat (janela deslizante limitada).
+      // acontecem um a um, na ordem da conversa (janela deslizante limitada).
       await processarEmOrdem(msgs, prepareEntry, async (entry) => {
         if (!entry) return;
         if (await salvarIndividual(entry)) { saved++; registrarLinha(entry); }

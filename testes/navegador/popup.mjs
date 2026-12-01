@@ -1,6 +1,6 @@
 // WhatSave — testes/navegador/popup.mjs
-// Versão 1.6.3 (2026-12-01): confere a conexão com o content script, a opção "Manter atividades"
-// e as barras de rolagem estilizadas.
+// Versão 1.6.6 (2026-12-01): comentários revisados para o tom formal; exemplo de nome de
+// arquivo com "Conversa" em português.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -61,7 +61,7 @@ const TEXTOS = {
     html: 'pt-BR',
     botao: 'Exportar itens selecionados',
     novaAba: /nova aba/,
-    exemplo: 'Exemplo: 0001_Chat_',
+    exemplo: 'Exemplo: 0001_Conversa_',
     rotuloFormato: 'AAAA-MM-DD_HH-mm-ss',
     conversasEncontradas: '3 conversa(s) encontrada(s).',
     filtro: '1 conversa(s) exibida(s) pelo filtro.',
@@ -346,7 +346,7 @@ async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   assert.equal(await pagina.isVisible('#progressWrap'), true, `${nome}: barra aberta com a confirmação`);
   assert.equal(await contaAviso(), 0, `${nome}: sem aviso quando há confirmação`);
 
-  // Conexão aberta com o content script (ela cai quando o popup fecha) e a escolha de
+  // Conexão aberta com o content script (ela é encerrada quando o popup fecha) e a escolha de
   // "Manter atividades" no comando de exportação.
   const envio = await pagina.evaluate(() => ({
     conexoes: window.__conexoes,

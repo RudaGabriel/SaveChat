@@ -1,7 +1,5 @@
 // WhatSave — ferramentas/publicar-releases.mjs
-// Versão 1.6.0 (2026-12-01): publica as releases que ainda não existem, com os pacotes
-// de instalação e as notas do CHANGELOG de cada versão. Usado pelo workflow
-// .github/workflows/release.yml, que roda no GitHub Actions.
+// Versão 1.6.6 (2026-12-01): textos e comentários revisados para o tom formal.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -51,7 +49,7 @@ export function listarVersoesPublicadas(repositorio) {
   return saida.split('\n').map((tag) => tag.trim()).filter(Boolean).map((tag) => tag.replace(/^v/, ''));
 }
 
-// Extrai a árvore do commit numa pasta temporária, sem depender do checkout atual.
+// Extrai a árvore do commit em uma pasta temporária, sem depender do checkout atual.
 // Se a extração falhar, a pasta criada é removida antes de o erro subir.
 function extrairCommit(commit) {
   const pasta = mkdtempSync(join(tmpdir(), 'whatsave-release-'));

@@ -1,5 +1,5 @@
 // WhatSave — testes/opcoes.test.js
-// Versão 1.6.4 (2026-12-01): mesma conversa em formatos de id diferentes e esperas curtas.
+// Versão 1.6.6 (2026-12-01): nomes de testes e mensagens revisados para o tom formal.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
@@ -98,7 +98,7 @@ test('o idioma muda quando o popup envia outro idioma no comando', () => {
   app.interno.definirIdioma('en-US');
   assert.equal(app.interno.getIdioma(), 'en-US');
   app.interno.definirIdioma('xx-YY');
-  assert.equal(app.interno.getIdioma(), 'en-US', 'idioma inválido cai para en-US');
+  assert.equal(app.interno.getIdioma(), 'en-US', 'idioma inválido resulta em en-US');
 });
 
 // --- Filtros aplicados pela busca de mídias (antes da numeração) ----------------
@@ -412,7 +412,7 @@ test('a mesma conversa é reconhecida em formatos diferentes de id', () => {
   assert.equal(app.interno.mesmaConversa('', '5500000000001@c.us'), true, 'mensagem sem id de conversa');
 });
 
-test('a espera termina na hora quando o armazenamento já tem mensagens da conversa', async () => {
+test('a espera termina imediatamente quando o armazenamento já tem mensagens da conversa', async () => {
   const app = carregarApp();
   let leituras = 0;
   app.janela.WPP = {

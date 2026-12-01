@@ -10,28 +10,28 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 | Arquivo | Versão | Data |
 |---|---|---|
-| `manifest.json` | 1.6.5 | 2026-12-01 |
-| `package.json` | 1.6.5 | 2026-12-01 |
+| `manifest.json` | 1.6.6 | 2026-12-01 |
+| `package.json` | 1.6.6 | 2026-12-01 |
 | `background.js` | 1.4.0 | 2026-11-13 |
-| `content.js` | 1.6.3 | 2026-12-01 |
-| `popup.html` | 1.6.3 | 2026-12-01 |
-| `popup.js` | 1.6.5 | 2026-12-01 |
+| `content.js` | 1.6.6 | 2026-12-01 |
+| `popup.html` | 1.6.6 | 2026-12-01 |
+| `popup.js` | 1.6.6 | 2026-12-01 |
 | `popup.css` | 1.6.3 | 2026-12-01 |
-| `inpage/app.js` | 1.6.5 | 2026-12-01 |
+| `inpage/app.js` | 1.6.6 | 2026-12-01 |
 | `testes/ambiente.js` | 1.6.0 | 2026-12-01 |
 | `testes/fabrica.js` | 1.4.0 | 2026-11-13 |
 | `testes/executar.mjs` | 1.4.0 | 2026-11-13 |
 | `testes/verificar-sintaxe.mjs` | 1.6.0 | 2026-12-01 |
 | `testes/datas.test.js` | 1.4.0 | 2026-11-13 |
-| `testes/legendas.test.js` | 1.4.0 | 2026-11-13 |
+| `testes/legendas.test.js` | 1.6.6 | 2026-12-01 |
 | `testes/links.test.js` | 1.4.0 | 2026-11-13 |
-| `testes/nomes.test.js` | 1.6.0 | 2026-12-01 |
+| `testes/nomes.test.js` | 1.6.6 | 2026-12-01 |
 | `testes/ordem.test.js` | 1.4.0 | 2026-11-13 |
 | `testes/projeto.test.js` | 1.6.5 | 2026-12-01 |
 | `testes/zip.test.js` | 1.5.0 | 2026-11-16 |
-| `testes/navegador/popup.mjs` | 1.6.3 | 2026-12-01 |
+| `testes/navegador/popup.mjs` | 1.6.6 | 2026-12-01 |
 | `testes/carregar-mais.test.js` | 1.4.3 | 2026-11-16 |
-| `testes/navegador/carregar-mais.mjs` | 1.6.4 | 2026-12-01 |
+| `testes/navegador/carregar-mais.mjs` | 1.6.6 | 2026-12-01 |
 | `ferramentas/gerar-firefox.mjs` | 1.6.0 | 2026-12-01 |
 | `ferramentas/atualizar-fflate.mjs` | 1.5.0 | 2026-11-16 |
 | `eslint.config.mjs` | 1.6.1 | 2026-12-01 |
@@ -39,17 +39,17 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `.claude/agents/executor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/agents/revisor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/skills/verificar/SKILL.md` | 1.0.0 | 2026-11-30 |
-| `inpage/i18n.js` | 1.6.3 | 2026-12-01 |
+| `inpage/i18n.js` | 1.6.6 | 2026-12-01 |
 | `testes/i18n.test.js` | 1.6.0 | 2026-12-01 |
-| `testes/opcoes.test.js` | 1.6.4 | 2026-12-01 |
+| `testes/opcoes.test.js` | 1.6.6 | 2026-12-01 |
 | `testes/pacote.test.js` | 1.6.1 | 2026-12-01 |
 | `testes/releases.test.js` | 1.6.0 | 2026-12-01 |
 | `testes/icones.test.js` | 1.6.0 | 2026-12-01 |
-| `ferramentas/pacote.mjs` | 1.6.0 | 2026-12-01 |
+| `ferramentas/pacote.mjs` | 1.6.6 | 2026-12-01 |
 | `ferramentas/gerar-pacote.mjs` | 1.6.0 | 2026-12-01 |
 | `ferramentas/notas-da-versao.mjs` | 1.6.0 | 2026-12-01 |
-| `ferramentas/publicar-releases.mjs` | 1.6.0 | 2026-12-01 |
-| `ferramentas/gerar-icones.mjs` | 1.6.0 | 2026-12-01 |
+| `ferramentas/publicar-releases.mjs` | 1.6.6 | 2026-12-01 |
+| `ferramentas/gerar-icones.mjs` | 1.6.6 | 2026-12-01 |
 | `ferramentas/gerar-capturas.mjs` | 1.6.5 | 2026-12-01 |
 | `.github/workflows/release.yml` | 1.6.0 | 2026-12-01 |
 | `.github/historico-versoes.json` | 1.0.0 | 2026-12-01 |
@@ -61,16 +61,20 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `design/icone/icone-pequeno.svg` | 1.0.0 | 2026-12-01 |
 | `assets/logo.svg` | 1.1.0 | 2026-12-01 |
 
+## Extensão 1.6.6 (2026-12-01)
+
+- **Textos formais:** os textos da interface em português, o README, o CHANGELOG, as regras do projeto e os comentários do código foram revisados para o tom formal, sem expressões coloquiais ("vira", "de novo", "na hora", "direto", "cai"). Na interface, a opção passa a se chamar "Manter a ordem da conversa", e as ajudas ficaram mais claras (por exemplo, "Cada mensagem com link é salva como um arquivo .txt." e "Para incluir itens antigos, use “Carregar mais mensagens”."). O exemplo de nome de arquivo usa "Conversa" em português (e "Chat" em inglês).
+
 ## Extensão 1.6.5 (2026-12-01)
 
-- **README no novo formato:** banner no topo, título com o ícone, frase de apresentação, badges principais e uma imagem do popup aberto sobre a aba do navegador. As capturas ficam em tabelas lado a lado; os recursos, as limitações e a solução de problemas viram listas com destaque em negrito; o uso no dia a dia ganha a tabela "Para… | Faça isto"; e há seções novas de Permissões (o motivo de cada permissão) e Contribuição. A tabela de comandos internos passa a incluir o comando `manterAtividades`.
+- **README no novo formato:** banner no topo, título com o ícone, frase de apresentação, badges principais e uma imagem do popup aberto sobre a aba do navegador. As capturas ficam em tabelas lado a lado; os recursos, as limitações e a solução de problemas passam a ser listas com destaque em negrito; o uso no dia a dia ganha a tabela "Para… | Faça isto"; e há seções novas de Permissões (o motivo de cada permissão) e Contribuição. A tabela de comandos internos passa a incluir o comando `manterAtividades`.
 - **Banner e cena do navegador gerados automaticamente:** o `npm run capturas` também gera `docs/branding/banner.png` e `docs/capturas/popup-no-navegador.png` a partir do popup real, com fundo neutro e conversas de exemplo.
 - **Teste novo:** todas as imagens locais citadas no README precisam existir.
 
 ## Extensão 1.6.4 (2026-12-01)
 
-- **"Carregar mais mensagens" mais rápido:** a espera depois de abrir a conversa podia ir até o limite de 8 segundos quando o WhatsApp Web identificava a conversa em outro formato (por exemplo, `@lid`). Agora a conversa pronta é reconhecida pelo próprio objeto da conversa, as medições são a cada 200 ms (no máximo 3 segundos), a conversa que já está aberta na tela não é reaberta e a rolagem segue assim que chegam mensagens. Na página de teste, o primeiro clique com ids nesse formato caiu de 8,9 para 2,9 segundos.
-- **Exportação e estatísticas sem espera inútil:** a espera antes de abrir a conversa caiu de até 3 segundos para até 0,6 segundo e termina na hora quando o WhatsApp Web já tem as mensagens da conversa. Mensagens da mesma conversa em outro formato de id deixam de ser tratadas como de outra conversa.
+- **"Carregar mais mensagens" mais rápido:** a espera depois de abrir a conversa podia ir até o limite de 8 segundos quando o WhatsApp Web identificava a conversa em outro formato (por exemplo, `@lid`). Agora a conversa pronta é reconhecida pelo próprio objeto da conversa, as medições são a cada 200 ms (no máximo 3 segundos), a conversa que já está aberta na tela não é reaberta e a rolagem segue assim que chegam mensagens. Na página de teste, o primeiro clique com ids nesse formato foi reduzido de 8,9 para 2,9 segundos.
+- **Exportação e estatísticas sem espera inútil:** a espera antes de abrir a conversa foi reduzida de até 3 segundos para até 0,6 segundo e termina imediatamente quando o WhatsApp Web já tem as mensagens da conversa. Mensagens da mesma conversa em outro formato de id deixam de ser tratadas como de outra conversa.
 
 ## Extensão 1.6.3 (2026-12-01)
 
@@ -154,6 +158,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `manifest.json`
 
+- **1.6.6** (2026-12-01): versão 1.6.6.
 - **1.6.5** (2026-12-01): versão 1.6.5.
 - **1.6.4** (2026-12-01): versão 1.6.4.
 - **1.6.3** (2026-12-01): versão 1.6.3.
@@ -170,6 +175,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `package.json`
 
+- **1.6.6** (2026-12-01): versão 1.6.6.
 - **1.6.5** (2026-12-01): versão 1.6.5.
 - **1.6.4** (2026-12-01): versão 1.6.4.
 - **1.6.3** (2026-12-01): versão 1.6.3.
@@ -189,12 +195,14 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `content.js`
 
+- **1.6.6** (2026-12-01): textos e comentários revisados para o tom formal.
 - **1.6.3** (2026-12-01): avisa a página quando o popup é fechado (fim da conexão `wamd-popup`), para que as atividades iniciadas por ele sejam interrompidas.
 - **1.4.0** (2026-11-13): textos e comentários em português; aceita somente mensagens da própria janela.
 - **1.2.0**: versão original.
 
 ### `popup.html`
 
+- **1.6.6** (2026-12-01): textos de ajuda revisados para o tom formal e "Manter a ordem da conversa".
 - **1.6.3** (2026-12-01): caixa "Manter atividades ao fechar o popup" (`keepRunning`), com texto de ajuda.
 - **1.6.2** (2026-12-01): nome da conversa ao lado do título das estatísticas (`statsChatName`).
 - **1.6.0** (2026-12-01): textos com `data-i18n` (pt-BR ou en-US); "Selecionar visíveis"; controles de filtro, atalhos de período, pastas por data, índice CSV, limites de tamanho e pular duplicados; textos de ajuda em tom formal.
@@ -206,12 +214,13 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.js`
 
+- **1.6.6** (2026-12-01): comentários revisados para o tom formal; exemplo de nome de arquivo com "Conversa" (pt-BR) ou "Chat" (en-US); versão do app (APP_VERSION) 1.6.6.
 - **1.6.5** (2026-12-01): versão do app (APP_VERSION) 1.6.5.
 - **1.6.4** (2026-12-01): versão do app (APP_VERSION) 1.6.4.
 - **1.6.3** (2026-12-01): opção "Manter atividades" (salva nas preferências, enviada em cada exportação e em cada "Carregar mais" e avisada à página quando muda); conexão aberta com o content script enquanto o popup estiver aberto; versão do app 1.6.3.
 - **1.6.2** (2026-12-01): preenche o nome da conversa ao lado do título das estatísticas, com o nome completo no `title`; versão do app 1.6.2.
 - **1.6.1** (2026-12-01): versão do app (APP_VERSION) 1.6.1.
-- **1.6.0** (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador; idioma enviado a cada comando; filtro e "Selecionar visíveis"; atalhos de 7, 30 e 365 dias contados em dias; limites de tamanho comparados em bytes, com aviso para máximo que vale zero byte e para texto não numérico; formato de data sincronizado após carregar as preferências; "Carregar mais mensagens" registra erros e cancela a espera; prazo de 5 s para a confirmação da página, contado a partir da entrega do comando, com a barra reaberta se a confirmação chegar depois.
+- **1.6.0** (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador; idioma enviado a cada comando; filtro e "Selecionar visíveis"; atalhos de 7, 30 e 365 dias contados em dias; limites de tamanho comparados em bytes, com aviso para máximo equivalente a zero byte e para texto não numérico; formato de data sincronizado após carregar as preferências; "Carregar mais mensagens" registra erros e cancela a espera; prazo de 5 s para a confirmação da página, contado a partir da entrega do comando, com a barra reaberta se a confirmação chegar depois.
 - **1.5.0** (2026-11-16): injeta o fflate antes do app.js.
 - **1.4.3** (2026-11-16): "Carregar mais mensagens" aguarda a resposta real da página, informa quantas mensagens vieram e para quando não há mais histórico.
 - **1.4.2** (2026-11-13): mensagens do registro de atividade resumidas; `APP_VERSION` 1.4.2.
@@ -231,8 +240,9 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/app.js`
 
+- **1.6.6** (2026-12-01): comentários revisados para o tom formal ("ordem da conversa", sem expressões coloquiais); versão do app (APP_VERSION) 1.6.6.
 - **1.6.5** (2026-12-01): versão do app (APP_VERSION) 1.6.5.
-- **1.6.4** (2026-12-01): `mesmaConversa` reconhece a mesma conversa em formatos de id diferentes; `conversaEstaAtiva` compara o objeto da conversa ativa; `aguardarConversaAberta` mede a cada 200 ms (até 3 s) sem exigir o id no `data-id`; a conversa já aberta não é reaberta; a rolagem segue assim que chegam mensagens; `aguardarConversaCarregada` espera até 0,6 s e termina na hora quando o armazenamento tem a conversa.
+- **1.6.4** (2026-12-01): `mesmaConversa` reconhece a mesma conversa em formatos de id diferentes; `conversaEstaAtiva` compara o objeto da conversa ativa; `aguardarConversaAberta` mede a cada 200 ms (até 3 s) sem exigir o id no `data-id`; a conversa já aberta não é reaberta; a rolagem segue assim que chegam mensagens; `aguardarConversaCarregada` espera até 0,6 s e termina imediatamente quando o armazenamento tem a conversa.
 - **1.6.3** (2026-12-01): interrupção das atividades iniciadas pelo popup quando ele é fechado (exportação, busca de mídias, downloads em fila, ZIP, índice e "Carregar mais mensagens"), a menos que "Manter atividades" esteja marcado; o processamento em ordem para sem travar; comando `manterAtividades`; versão do app 1.6.3.
 - **1.6.2** (2026-12-01): versão do app (APP_VERSION) 1.6.2.
 - **1.6.1** (2026-12-01): "Carregar mais mensagens" espera a conversa aberta ficar pronta (`aguardarConversaAberta`) antes de buscar o histórico, para que o primeiro clique funcione.
@@ -270,6 +280,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/legendas.test.js`
 
+- **1.6.6** (2026-12-01): nomes de testes revisados para o tom formal.
 - **1.4.0** (2026-11-13): criado; 13 testes da recuperação de legendas.
 
 ### `testes/links.test.js`
@@ -278,6 +289,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/nomes.test.js`
 
+- **1.6.6** (2026-12-01): nomes de testes revisados para o tom formal.
 - **1.6.0** (2026-12-01): exemplo neutro ("Celular do Caixa 2"); testes do limite de 200 bytes e do corte que não divide emojis, bandeiras e sequências com ZWJ.
 - **1.4.0** (2026-11-13): criado; 11 testes dos nomes de arquivo.
 
@@ -301,9 +313,10 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/navegador/popup.mjs`
 
+- **1.6.6** (2026-12-01): comentários revisados para o tom formal; exemplo de nome de arquivo com "Conversa" em português.
 - **1.6.3** (2026-12-01): confere a conexão com o content script, a opção "Manter atividades" e as barras de rolagem estilizadas.
 - **1.6.2** (2026-12-01): confere o nome da conversa nas estatísticas, o estilo apagado e as reticências em nomes longos.
-- **1.6.0** (2026-12-01): valida o popup em pt-BR e en-US (computador e celular): textos, filtro e "Selecionar visíveis", atalhos de 7, 30 e 365 dias, limites de tamanho (KB e MB, texto não numérico e máximo que vale zero byte), preferências de data, confirmação da exportação (com prazo e confirmação tardia) e "Carregar mais mensagens".
+- **1.6.0** (2026-12-01): valida o popup em pt-BR e en-US (computador e celular): textos, filtro e "Selecionar visíveis", atalhos de 7, 30 e 365 dias, limites de tamanho (KB e MB, texto não numérico e máximo equivalente a zero byte), preferências de data, confirmação da exportação (com prazo e confirmação tardia) e "Carregar mais mensagens".
 - **1.5.0** (2026-11-16): o Playwright passa a ser instalado com `npm install`.
 - **1.4.2** (2026-11-13): verificação da nova mensagem de período inválido.
 - **1.4.0** (2026-11-13): criado; valida o popup no Chromium, no computador e no celular.
@@ -314,6 +327,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/navegador/carregar-mais.mjs`
 
+- **1.6.6** (2026-12-01): mensagens revisadas para o tom formal.
 - **1.6.4** (2026-12-01): mede o tempo de cada cenário; conversa já aberta (sem nova abertura) e ids em outro formato (`@lid`), em que a espera não pode ir até o limite.
 - **1.6.1** (2026-12-01): cenário de primeiro clique, com a conversa ainda abrindo (falha sem a correção).
 - **1.6.0** (2026-12-01): carrega o dicionário de textos antes do app.js.
@@ -355,6 +369,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/i18n.js`
 
+- **1.6.6** (2026-12-01): textos em português revisados para o tom formal (ajudas do popup, "Manter a ordem da conversa" e "Nenhum item encontrado com esses filtros"); chave nova `popup.conversaExemplo`.
 - **1.6.3** (2026-12-01): textos da opção "Manter atividades" e da interrupção ao fechar o popup.
 - **1.6.0** (2026-12-01): criado; dicionário de textos (pt-BR e en-US) e escolha automática do idioma pelo navegador; chaves sem uso removidas; textos de ajuda em tom formal.
 
@@ -364,6 +379,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/opcoes.test.js`
 
+- **1.6.6** (2026-12-01): nomes de testes e mensagens revisados para o tom formal.
 - **1.6.4** (2026-12-01): testes da mesma conversa em formatos de id diferentes e das esperas curtas.
 - **1.6.3** (2026-12-01): testes da interrupção ao fechar o popup (processamento em ordem, exportação pelo popup, "Manter atividades" e exportação pelo console).
 - **1.6.0** (2026-12-01): criado; testes do CSV, da contagem de itens do ZIP, da guarda de exportação, da espera pela conversa, da confirmação e do resultado publicado pelo console.
@@ -383,6 +399,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `ferramentas/pacote.mjs`
 
+- **1.6.6** (2026-12-01): textos e comentários revisados para o tom formal.
 - **1.6.0** (2026-12-01): criado; lista de arquivos de instalação e obrigatórios por versão (`arquivosObrigatorios`), manifesto do Firefox, `avaliarPastaDeSaida` e `ehSaidaDoPacoteFirefox`, que decidem se a pasta de saída pode ser apagada.
 
 ### `ferramentas/gerar-pacote.mjs`
@@ -395,6 +412,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `ferramentas/publicar-releases.mjs`
 
+- **1.6.6** (2026-12-01): textos e comentários revisados para o tom formal.
 - **1.6.0** (2026-12-01): criado; publica as releases que ainda não existem, com os pacotes e as notas; remove as pastas temporárias mesmo quando algo falha; `lerOpcoes` recusa opções desconhecidas e valores ausentes.
 
 ### `ferramentas/gerar-capturas.mjs`
@@ -404,6 +422,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `ferramentas/gerar-icones.mjs`
 
+- **1.6.6** (2026-12-01): textos e comentários revisados para o tom formal.
 - **1.6.0** (2026-12-01): criado; gera os PNG de `icons/` a partir de `design/icone/` (`npm run icones`).
 
 ### `.github/workflows/release.yml`
