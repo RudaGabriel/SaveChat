@@ -24,8 +24,11 @@ Não declare sucesso sem ter executado a verificação. A skill `verificar` (`.c
 
 ## Regras gerais
 
-- **Idioma:** sempre pt-BR — respostas, código, comentários, mensagens na tela e
-  no registro de atividade, mensagens de commit e PR.
+- **Idioma:** o repositório (código, comentários, documentação, commits e PRs) é
+  sempre pt-BR. A extensão é bilíngue: a interface e o registro de atividade têm
+  textos em pt-BR e en-US, escolhidos pelo idioma do navegador (dicionário em
+  `inpage/i18n.js`). Todo texto novo da extensão entra nos dois idiomas, com a
+  mesma chave; o teste `testes/i18n.test.js` confere isso.
 - **Somente leitura no WhatsApp:** a extensão nunca envia, apaga, edita, encaminha
   ou marca mensagens. Ela apenas lê o que o WhatsApp Web já carregou e salva
   arquivos na pasta Downloads do usuário. Nenhum dado sai do computador (sem
@@ -77,6 +80,11 @@ Não declare sucesso sem ter executado a verificação. A skill `verificar` (`.c
   (`@wppconnect/wa-js`), com as licenças atualizadas; o `fflate.js` é gerado por
   `npm run atualizar:fflate`. Toda biblioteca usa versão exata no `package.json`
   e aparece na seção "Tecnologias e bibliotecas" do README.
+- **Releases:** são automáticas, criadas pelo GitHub Actions (`.github/workflows/release.yml`)
+  quando uma versão nova chega à `main`. Nunca crie release manualmente. Antes de subir
+  a versão, escreva a seção da versão no `CHANGELOG.md`: ela vira o texto da release.
+- **Ícone:** os desenhos-fonte ficam em `design/icone/` e os PNG são gerados com
+  `npm run icones`. Não use logotipos nem cores de marcas de terceiros.
 - **Pull requests:** depois de abrir o PR e com os testes verdes, **fazer o merge
   automaticamente** (autorizado pelo dono do repositório) — não esperar aprovação
   manual.
