@@ -1,7 +1,7 @@
 # WhatSave
 
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.6.0-e8a33d)
-![Testes](https://img.shields.io/badge/testes-116%20aprovados-2ea043)
+![Testes](https://img.shields.io/badge/testes-120%20aprovados-2ea043)
 ![Releases](https://github.com/RudaGabriel/WhatSave/actions/workflows/release.yml/badge.svg)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)
 ![Chrome](https://img.shields.io/badge/Chrome-compat%C3%ADvel-4285F4?logo=googlechrome&logoColor=white)
@@ -98,6 +98,8 @@ Para exportar mensagens antigas de uma conversa, selecione somente ela e use
 mensagens anteriores em até 5 rodadas e informa em **Atividade** quantas vieram
 e a data da mais antiga. Quando o WhatsApp precisa pedir o histórico ao
 celular, a extensão faz o pedido; o celular deve estar conectado à internet.
+
+**Atenção:** para ler o histórico antigo, a extensão precisa abrir a conversa no WhatsApp Web, como você faria manualmente. Isso pode marcar as mensagens dela como lidas. A exportação comum não abre a conversa: ela espera o WhatsApp Web carregar a conversa e só a abre se isso não acontecer.
 
 ### Opções
 
@@ -269,7 +271,7 @@ Instala as ferramentas de desenvolvimento nas versões exatas do `package-lock.j
 npm test
 ```
 
-Verifica a sintaxe dos scripts e executa os 116 testes automatizados (textos nos dois
+Verifica a sintaxe dos scripts e executa os 120 testes automatizados (textos nos dois
 idiomas, legendas, links, nomes de arquivo, datas, ordem, ZIP, índice CSV, filtros,
 pacotes, releases, ícones, carregamento de mensagens antigas e consistência do projeto).
 Antes, rode `npm install`: alguns testes usam as bibliotecas de desenvolvimento.

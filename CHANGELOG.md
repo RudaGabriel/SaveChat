@@ -81,6 +81,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
   - "Carregar mais mensagens" registra erros inesperados em vez de falhar em silêncio;
   - um limite máximo de tamanho igual a zero é recusado com aviso;
   - a barra de progresso não fica aberta quando a página não recebe o comando;
+  - a exportação espera o WhatsApp Web carregar a conversa antes de abri-la, o que reduz a marcação de mensagens como lidas; o botão "Carregar mais mensagens" continua abrindo a conversa;
   - uma exportação já em andamento é informada no registro, e a mensagem de tempo limite é traduzida.
 
 ## Desenvolvimento (2026-11-30, sem nova versão da extensão)
@@ -194,7 +195,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/app.js`
 
-- **1.6.0** (2026-12-01): contagem do ZIP sem o índice CSV; nomes limitados em bytes (`limitarNomeArquivo`), sem cortar caracteres; tempo limite traduzido; exportação única (`executarExportacao`) para o popup e para o console, com o mesmo idioma e a mesma guarda; cache de links limpo a cada exportação; data das estatísticas pelo idioma; índice ordenado por número.
+- **1.6.0** (2026-12-01): contagem do ZIP sem o índice CSV; nomes limitados em bytes (`limitarNomeArquivo`), sem cortar caracteres; tempo limite traduzido; exportação única (`executarExportacao`) para o popup e para o console, com o mesmo idioma e a mesma guarda; cache de links limpo a cada exportação; data das estatísticas pelo idioma; índice ordenado por número; espera, sem abrir a conversa, antes de recorrer a abri-la (`aguardarConversaCarregada`).
 - **1.6.0** (2026-12-01): mensagens pelo dicionário de textos; filtros de tamanho e de duplicados antes da numeração; índice CSV; pastas por ano e mês; idioma recebido em cada comando; `APP_VERSION` 1.6.0.
 - **1.5.0** (2026-11-16): ZIP com compressão pelo fflate (texto e documentos comprimidos, mídias apenas armazenadas, data da mensagem em cada arquivo), com o gerador próprio (`makeZipStore`) como alternativa automática; ajustes apontados pelo ESLint (variável sem uso, bloco vazio e escapes desnecessários).
 - **1.4.3** (2026-11-16): `loadMoreMessages` reescrito (função interna do WhatsApp, rolagem somente de `#main`, botão do celular reconhecido pelo texto); removidas `findScrollContainer` e `findLoadEarlierButton`.

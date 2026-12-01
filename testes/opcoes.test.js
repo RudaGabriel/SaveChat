@@ -185,3 +185,63 @@ test('a contagem de itens do ZIP ignora o índice CSV', () => {
   assert.equal(interno.itensDeMidia(parte), 2);
   assert.equal(interno.itensDeMidia([]), 0);
 });
+
+// --- Espera antes de abrir a conversa (abrir marca as mensagens como lidas) -------
+
+function leituraEmSequencia(sequencia) {
+  const chamadas = [];
+  return {
+    chamadas,
+    async getMessages(chatId, opts) {
+      chamadas.push({ chatId, opts });
+      return sequencia[Math.min(chamadas.length - 1, sequencia.length - 1)];
+    }
+  };
+}
+
+const daConversa = (id) => ({ id: { _serialized: `m${id}`, remote: { _serialized: 'CHAT@c.us' } } });
+const deOutra = (id) => ({ id: { _serialized: `o${id}`, remote: { _serialized: 'OUTRA@c.us' } } });
+
+test('espera o wa-js carregar a conversa, sem abri-la', async () => {
+  const abertas = [];
+  const leitura = leituraEmSequencia([[deOutra(1), deOutra(2)], [deOutra(3)], [daConversa(4), daConversa(5)]]);
+  const app = carregarApp();
+  app.janela.WPP = {
+    chat: {
+      getMessages: (id, opts) => leitura.getMessages(id, opts),
+      openChatBottom: async (id) => { abertas.push(id); }
+    }
+  };
+  await app.interno.aguardarConversaCarregada('CHAT@c.us', 5000, 1);
+  assert.equal(leitura.chamadas.length, 3, 'relê até a conversa aparecer');
+  assert.equal(abertas.length, 0, 'não abre a conversa');
+});
+
+test('no prazo esgotado, devolve sem abrir (a abertura é decidida por quem chama)', async () => {
+  const abertas = [];
+  const leitura = leituraEmSequencia([[deOutra(1), deOutra(2)]]);
+  const app = carregarApp();
+  app.janela.WPP = {
+    chat: {
+      getMessages: (id, opts) => leitura.getMessages(id, opts),
+      openChatBottom: async () => { abertas.push(1); }
+    }
+  };
+  await app.interno.aguardarConversaCarregada('CHAT@c.us', 30, 5);
+  assert.ok(leitura.chamadas.length >= 2, 'tenta mais de uma vez dentro do prazo');
+  assert.equal(abertas.length, 0);
+});
+
+test('conversa sem mensagens não gera espera', async () => {
+  const leitura = leituraEmSequencia([[]]);
+  const app = carregarApp();
+  app.janela.WPP = { chat: { getMessages: (id, opts) => leitura.getMessages(id, opts) } };
+  await app.interno.aguardarConversaCarregada('CHAT@c.us', 5000, 1000);
+  assert.equal(leitura.chamadas.length, 1);
+});
+
+test('erro ao ler mensagens não interrompe a espera', async () => {
+  const app = carregarApp();
+  app.janela.WPP = { chat: { getMessages: async () => { throw new Error('indisponível'); } } };
+  await assert.doesNotReject(app.interno.aguardarConversaCarregada('CHAT@c.us', 50, 5));
+});

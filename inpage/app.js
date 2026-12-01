@@ -374,9 +374,35 @@
     return rs || m?.chatId || m?.chat?.id?._serialized || m?.chat?.id || '';
   }
 
+  // Espera, sem abrir a conversa, até o wa-js devolver mensagens dela. Abrir a conversa
+  // no WhatsApp Web marca as mensagens como lidas; por isso a abertura fica como último
+  // recurso, usada só quando as leituras continuam trazendo mensagens de outra conversa.
+  // Retorna quando o lote já é da conversa, quando ela não tem mensagens (ou quando a
+  // leitura falha) ou quando o prazo acaba.
+  async function aguardarConversaCarregada(chatId, limiteMs = 3000, intervaloMs = 500) {
+    const inicio = Date.now();
+    for (;;) {
+      let lote = null;
+      try {
+        lote = await window.WPP.chat.getMessages(chatId, { count: 20 });
+      } catch (_) {
+        return;
+      }
+      if (!lote || !lote.length) return;
+      const proprias = lote.filter((m) => {
+        const c = msgChatSerialized(m);
+        return !c || c === chatId;
+      }).length;
+      if (proprias >= Math.max(1, Math.ceil(lote.length * 0.4))) return;
+      if (Date.now() - inicio >= limiteMs) return;
+      await esperar(intervaloMs);
+    }
+  }
+
   async function getChatStats(chatId) {
     await ensureReady();
     try {
+      await aguardarConversaCarregada(chatId);
       let msgs = null;
       try {
         msgs = await window.WPP.chat.getMessages(chatId, { count: 10000 });
@@ -397,7 +423,8 @@
         });
 
         // Se o wa-js ainda não inicializou esta conversa, pode devolver mensagens de
-        // outra; a conversa é aberta uma vez e a leitura é repetida.
+        // outra; a conversa é aberta uma vez e a leitura é repetida. Abrir é o último
+        // recurso, pois marca as mensagens como lidas no WhatsApp Web.
         if (mismatched.length && mismatched.length > Math.floor(msgs.length * 0.6)) {
           try {
             if (window.WPP?.chat?.openChatBottom) await window.WPP.chat.openChatBottom(chatId);
@@ -1529,6 +1556,8 @@
     let didOpenChat = false;
 
     log(T('app.analisando'));
+    // Espera a conversa carregar, sem abri-la (abrir marca as mensagens como lidas).
+    await aguardarConversaCarregada(chatId);
 
     const msgId = (m) => {
       if (typeof m === 'string') return m;
@@ -2703,7 +2732,7 @@
       tamanhoDeclarado, dentroDoTamanho, impressaoDoArquivo, pastaDaData, dataDoIndice,
       bytesUtf8, cortarPorBytes, limitarNomeArquivo, nomeDaConversa, itensDeMidia,
       escaparCampoCsv, montarIndiceCsv, rotuloTipo, definirIdioma, getIdioma: () => idioma,
-      fetchMediaMessages
+      fetchMediaMessages, aguardarConversaCarregada
     });
   }
 })();
