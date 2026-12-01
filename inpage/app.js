@@ -24,6 +24,8 @@
   let idioma = I18N ? I18N.idiomaDoUsuario(preferenciasIdioma()) : 'en-US';
   let T = I18N ? I18N.criarTradutor(idioma) : (chave) => chave;
   function definirIdioma(valor) {
+    // Durante uma exportação o idioma não muda: o índice e os textos ficariam misturados.
+    if (downloadInProgress) return;
     if (I18N && I18N.IDIOMAS.includes(valor) && valor !== idioma) {
       idioma = valor;
       T = I18N.criarTradutor(valor);
@@ -136,12 +138,21 @@
     return total;
   }
 
-  // Corta o texto no máximo de bytes UTF-8 informado, sem partir um caractere (letras
-  // acentuadas e emojis entram inteiros). Remove espaços e pontos do fim.
+  // Quebra o texto em caracteres visíveis (grafemas): emojis formados por vários pontos
+  // de código (bandeiras, sequências com ZWJ) e letras com acentos combinados ficam inteiros.
+  function caracteresVisiveis(texto) {
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(texto), (s) => s.segment);
+    }
+    return Array.from(texto);
+  }
+
+  // Corta o texto no máximo de bytes UTF-8 informado, sem partir um caractere visível
+  // (letra acentuada, emoji ou bandeira entram inteiros). Remove espaços e pontos do fim.
   function cortarPorBytes(texto, maxBytes) {
     let usados = 0;
     let saida = '';
-    for (const caractere of String(texto || '')) {
+    for (const caractere of caracteresVisiveis(String(texto || ''))) {
       const tamanho = bytesUtf8(caractere);
       if (usados + tamanho > maxBytes) break;
       saida += caractere;
@@ -2326,13 +2337,13 @@
     return precisaAspas ? `"${texto.replace(/"/g, '""')}"` : texto;
   }
 
-  // Índice da conversa: UTF-8 com BOM (acentos corretos no Excel) e quebras CRLF.
-  // Separador ";" em português (padrão do Excel no Brasil) e "," nos demais idiomas.
   // Conta só os arquivos de mídia de uma parte do ZIP (o índice CSV não é mídia).
   function itensDeMidia(entradas) {
     return entradas.reduce((total, entrada) => total + (entrada.ehIndice === true ? 0 : 1), 0);
   }
 
+  // Índice da conversa: UTF-8 com BOM (acentos corretos no Excel) e quebras CRLF.
+  // Separador ";" em português (padrão do Excel no Brasil) e "," nos demais idiomas.
   function montarIndiceCsv(linhas, t, idiomaCsv) {
     const separador = idiomaCsv === 'pt-BR' ? ';' : ',';
     const cabecalho = [t('csv.numero'), t('csv.arquivo'), t('csv.tipo'), t('csv.data'), t('csv.legenda'), t('csv.tamanho')];
@@ -2407,8 +2418,6 @@
 
   async function downloadMessages({ chatId, chatsFriendlyMap, types, from, to, naming, pack }) {
     await ensureReady();
-    // Os links do DOM valem só para a exportação em curso: limpa os da anterior.
-    DOM_LINK_CACHE.clear();
 
     if (!chatId) {
       log(T('app.semConversa'));
@@ -2682,6 +2691,8 @@
       }
 
       if (cmd === 'download') {
+        // Confirma ao popup que o comando chegou (sem isso, a barra de progresso é fechada).
+        window.postMessage({ __from: 'wamd:inpage', type: 'inpage:ack', cmd }, '*');
         const resultado = await executarExportacao(payload);
         if (resultado.ok) {
           window.postMessage({ __from: 'wamd:inpage', type: 'inpage:resp', cmd, payload: resultado.data }, '*');
@@ -2707,7 +2718,12 @@
       }
 
       if (cmd === 'download') {
-        return await executarExportacao(payload);
+        const resultado = await executarExportacao(payload);
+        // Informa também o popup, para que a barra de progresso feche se a exportação
+        // tiver sido iniciada pelo console da página.
+        if (resultado.ok) window.postMessage({ __from: 'wamd:inpage', type: 'inpage:resp', cmd, payload: resultado.data }, '*');
+        else window.postMessage({ __from: 'wamd:inpage', type: 'inpage:error', cmd, error: resultado.error, ocupado: resultado.ocupado === true }, '*');
+        return resultado;
       }
 
       return { ok: false, error: T('app.comandoDesconhecido') };

@@ -7,6 +7,8 @@
 // Usado pelo gerador de pacotes, pelo gerador do Firefox e pelo workflow de releases.
 // Não contém nenhum arquivo de desenvolvimento (testes, documentação, ferramentas).
 
+import path from 'node:path';
+
 // Arquivos da raiz que a extensão precisa para rodar.
 export const ARQUIVOS_NA_RAIZ = Object.freeze([
   'manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.css', 'popup.js', 'LICENSE'
@@ -94,4 +96,26 @@ export function manifestoFirefox(manifesto) {
 export function faltandoArquivos(caminhos, versao = null) {
   const conjunto = new Set((caminhos || []).map((c) => String(c).replace(/\\/g, '/')));
   return arquivosObrigatorios(versao).filter((arquivo) => !conjunto.has(arquivo));
+}
+
+// Decide se a pasta de saída do pacote do Firefox pode ser apagada e recriada. Não toca no
+// disco: recebe os fatos (existe, é pasta, está vazia, é saída anterior deste pacote) e o
+// módulo de caminhos (posix ou win32). Protege a raiz do disco, o projeto e as pastas que o
+// contêm; dentro do projeto, só dist/; fora dele, só pasta vazia, inexistente ou saída anterior.
+export function avaliarPastaDeSaida({
+  destino, raiz, saidaPadrao, existe = false, ehPasta = true, vazia = false, saidaAnterior = false, caminho = path
+}) {
+  const dentro = (filho, pai) => {
+    const relativo = caminho.relative(pai, filho);
+    return relativo !== '' && !relativo.startsWith('..') && !caminho.isAbsolute(relativo);
+  };
+  if (existe && !ehPasta) return { ok: false, motivo: 'o caminho é um arquivo' };
+  if (caminho.relative(destino, raiz) === '' || dentro(raiz, destino)) {
+    return { ok: false, motivo: 'a pasta contém o projeto' };
+  }
+  if (dentro(destino, raiz)) {
+    return dentro(destino, saidaPadrao) ? { ok: true } : { ok: false, motivo: 'dentro do projeto, só é permitido dentro de dist/' };
+  }
+  if (!existe || vazia || saidaAnterior) return { ok: true };
+  return { ok: false, motivo: 'a pasta não está vazia e não é uma saída anterior deste pacote' };
 }

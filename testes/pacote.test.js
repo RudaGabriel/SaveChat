@@ -140,3 +140,42 @@ test('a 1.6.0 exige os textos de idioma, o logotipo e a licença', async () => {
     assert.ok(lista.includes(arquivo), arquivo);
   }
 });
+
+test('pasta de saída do Firefox: recusa a raiz do disco, o projeto e as pastas que o contêm (posix)', async () => {
+  const { avaliarPastaDeSaida } = await importar('ferramentas/pacote.mjs');
+  const raiz = '/home/dev/WhatSave';
+  const avalia = (destino, extra = {}) => avaliarPastaDeSaida({
+    destino, raiz, saidaPadrao: `${raiz}/dist`, caminho: path.posix, ...extra
+  });
+  assert.equal(avalia('/').ok, false, 'raiz do disco');
+  assert.equal(avalia('/home').ok, false, 'pasta que contém o projeto');
+  assert.equal(avalia(raiz).ok, false, 'o próprio projeto');
+  assert.equal(avalia(`${raiz}/src`).ok, false, 'pasta do projeto fora de dist');
+  assert.equal(avalia(`${raiz}/dist`).ok, false, 'dist inteira não é a saída');
+  assert.equal(avalia(`${raiz}/dist/firefox`).ok, true, 'dentro de dist');
+});
+
+test('pasta de saída externa: só quando não existe, está vazia ou é saída anterior', async () => {
+  const { avaliarPastaDeSaida } = await importar('ferramentas/pacote.mjs');
+  const avalia = (destino, extra = {}) => avaliarPastaDeSaida({
+    destino, raiz: '/home/dev/WhatSave', saidaPadrao: '/home/dev/WhatSave/dist', caminho: path.posix, ...extra
+  });
+  assert.equal(avalia('/tmp/saida').ok, true, 'inexistente');
+  assert.equal(avalia('/tmp/saida', { existe: true, vazia: true }).ok, true, 'vazia');
+  assert.equal(avalia('/home/dev/Documentos', { existe: true, vazia: false }).ok, false, 'pasta do usuário');
+  assert.equal(avalia('/tmp/saida', { existe: true, vazia: false, saidaAnterior: true }).ok, true, 'saída anterior');
+  assert.equal(avalia('/tmp/arquivo.txt', { existe: true, ehPasta: false }).ok, false, 'arquivo');
+});
+
+test('pasta de saída no Windows: compara sem diferenciar maiúsculas e aceita só dist\\firefox', async () => {
+  const { avaliarPastaDeSaida } = await importar('ferramentas/pacote.mjs');
+  const raiz = 'C:\\Users\\dev\\WhatSave';
+  const avalia = (destino, extra = {}) => avaliarPastaDeSaida({
+    destino, raiz, saidaPadrao: `${raiz}\\dist`, caminho: path.win32, ...extra
+  });
+  assert.equal(avalia('C:\\').ok, false, 'raiz da unidade');
+  assert.equal(avalia('c:\\users\\dev\\whatsave').ok, false, 'o mesmo projeto, com outras maiúsculas');
+  assert.equal(avalia('C:\\Users\\dev').ok, false, 'pasta que contém o projeto');
+  assert.equal(avalia('C:\\Users\\dev\\WhatSave\\dist\\firefox').ok, true, 'dentro de dist');
+  assert.equal(avalia('D:\\saida', { existe: false }).ok, true, 'outra unidade, inexistente');
+});

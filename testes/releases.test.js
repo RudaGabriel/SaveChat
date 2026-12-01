@@ -88,3 +88,15 @@ test('o workflow de releases tem gatilhos, permissão de escrita e o script cert
   assert.match(yaml, /^permissions:\n {2}contents: write$/m, 'permissão de escrita');
   assert.match(yaml, /ferramentas\/publicar-releases\.mjs/, 'script de publicação');
 });
+
+test('opções do publicador: uma opção não engole outra no lugar do valor', async () => {
+  const { lerOpcoes } = await importar('ferramentas/publicar-releases.mjs');
+  assert.throws(() => lerOpcoes(['--existentes', '--simular']), /--existentes/);
+  assert.throws(() => lerOpcoes(['--modo']), /--modo/);
+  assert.throws(() => lerOpcoes(['--repositorio', '--simular']), /--repositorio/);
+  const ok = lerOpcoes(['--modo', 'historico', '--simular', '--existentes', '1.5.0, 1.4.3']);
+  assert.equal(ok.modo, 'historico');
+  assert.equal(ok.simular, true, 'a simulação continua ligada');
+  assert.deepEqual(ok.existentes, ['1.5.0', '1.4.3']);
+  assert.deepEqual(lerOpcoes(['--existentes', '']).existentes, [], 'lista vazia é aceita');
+});

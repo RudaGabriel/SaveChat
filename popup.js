@@ -1,6 +1,6 @@
 // WhatSave — popup.js
 // Versão 1.6.0 (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador;
-// idioma enviado a cada comando da página; filtro e "Selecionar todas" para as
+// idioma enviado a cada comando da página; filtro e "Selecionar visíveis" para as
 // conversas; atalhos de período; opções de pastas por data, índice CSV, tamanho e
 // duplicados, com validação dos limites.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
@@ -429,7 +429,7 @@ function aguardarResposta(cmd, limiteMs = 60000) {
     if (anterior) anterior({ ok: false, error: T('log.respostaSubstituida') });
     const timer = setTimeout(() => {
       respostasPendentes.delete(cmd);
-      resolve({ ok: false, error: T('log.paginaSemResposta') });
+      resolve({ ok: false, error: T('log.paginaSemResposta'), timeout: true });
     }, limiteMs);
     respostasPendentes.set(cmd, (resposta) => {
       clearTimeout(timer);
@@ -452,6 +452,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   const pendente = data.cmd ? respostasPendentes.get(data.cmd) : null;
   if (pendente && data.type === 'inpage:resp') pendente(data.payload || {});
   else if (pendente && data.type === 'inpage:error') pendente({ ok: false, error: data.error });
+  else if (pendente && data.type === 'inpage:ack') pendente({ ok: true, ack: true });
 
   if (data.type === 'wa:log') {
     log(data.message);
@@ -501,16 +502,13 @@ function formatarDataCampo(d) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-// dias = 365 representa os últimos 12 meses (365 dias, incluindo hoje).
+// Atalhos em dias contando hoje: 7, 30 e 365 (os "últimos 12 meses"). A contagem é
+// sempre de dias, para que o intervalo tenha o mesmo tamanho em qualquer ano, inclusive
+// nos que têm 29 de fevereiro.
 function intervaloRapido(dias) {
   const fim = new Date();
   const inicio = new Date(fim.getFullYear(), fim.getMonth(), fim.getDate());
-  if (dias === 365) {
-    inicio.setFullYear(inicio.getFullYear() - 1);
-    inicio.setDate(inicio.getDate() + 1);
-  } else {
-    inicio.setDate(inicio.getDate() - (dias - 1));
-  }
+  inicio.setDate(inicio.getDate() - (dias - 1));
   return { de: formatarDataCampo(inicio), ate: formatarDataCampo(fim) };
 }
 
@@ -658,18 +656,24 @@ D('#refresh').addEventListener('click', () => { refreshChats().catch(logErro); }
 
 // Lê e valida os limites de tamanho. O campo mínimo é em KB e o máximo, em MB.
 function lerLimitesTamanho() {
-  const minTxt = (D('#minKb')?.value || '').trim();
-  const maxTxt = (D('#maxMb')?.value || '').trim();
+  const campoMin = D('#minKb');
+  const campoMax = D('#maxMb');
+  // Campo numérico com texto que não é número devolve "" (sem valor): avisa, em vez de
+  // ignorar o limite em silêncio.
+  if (campoMin?.validity?.badInput || campoMax?.validity?.badInput) return { erro: T('log.tamanhoNaoNumerico') };
+  const minTxt = (campoMin?.value || '').trim();
+  const maxTxt = (campoMax?.value || '').trim();
   const min = minTxt === '' ? null : Number(minTxt);
   const max = maxTxt === '' ? null : Number(maxTxt);
   const negativo = (v) => v !== null && (!Number.isFinite(v) || v < 0);
   if (negativo(min) || negativo(max)) return { erro: T('log.tamanhoNegativo') };
-  if (max === 0) return { erro: T('log.tamanhoMaximoZero') };
-  if (min !== null && max !== null && min > max) return { erro: T('log.tamanhoInvalido') };
-  return {
-    minBytes: min === null ? null : Math.round(min * 1024),
-    maxBytes: max === null ? null : Math.round(max * 1024 * 1024)
-  };
+  // KB e MB são unidades diferentes: a comparação é feita em bytes, depois da conversão.
+  const minBytes = min === null ? null : Math.round(min * 1024);
+  const maxBytes = max === null ? null : Math.round(max * 1024 * 1024);
+  // Um máximo que arredonda para 0 byte descartaria todas as mídias em silêncio.
+  if (maxBytes === 0) return { erro: T('log.tamanhoMaximoZero') };
+  if (minBytes !== null && maxBytes !== null && minBytes > maxBytes) return { erro: T('log.tamanhoInvalido') };
+  return { minBytes, maxBytes };
 }
 
 D('#start').addEventListener('click', async () => {
@@ -731,6 +735,9 @@ D('#start').addEventListener('click', async () => {
   progWrap.style.display = 'block';
   bar.style.width = '4%';
 
+  // A página confirma logo que recebe o comando. Sem confirmação (por exemplo, se o
+  // app.js não carregou), a barra de progresso é fechada e o usuário é avisado.
+  const confirmacao = aguardarResposta('download', 5000);
   try {
     const enviado = await sendToPage({
       __from: 'wamd:inpage',
@@ -738,8 +745,18 @@ D('#start').addEventListener('click', async () => {
       cmd: 'download',
       payload: { chatIds, types, dateFrom, dateTo, naming, pack, idioma: IDIOMA }
     });
-    if (!enviado) progWrap.style.display = 'none';
+    if (!enviado) {
+      cancelarResposta('download', T('log.semComunicacao'));
+      progWrap.style.display = 'none';
+      return;
+    }
+    const resposta = await confirmacao;
+    if (resposta.timeout) {
+      log(T('log.semRespostaExportacao'));
+      progWrap.style.display = 'none';
+    }
   } catch (e) {
+    cancelarResposta('download', String(e?.message || e));
     log(T('log.erroExportar', { erro: e?.message || e }));
     progWrap.style.display = 'none';
   }

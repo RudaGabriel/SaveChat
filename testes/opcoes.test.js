@@ -245,3 +245,23 @@ test('erro ao ler mensagens não interrompe a espera', async () => {
   app.janela.WPP = { chat: { getMessages: async () => { throw new Error('indisponível'); } } };
   await assert.doesNotReject(app.interno.aguardarConversaCarregada('CHAT@c.us', 50, 5));
 });
+
+test('uma exportação em andamento recusa outra, e o idioma não muda enquanto ela roda', async () => {
+  const app = carregarApp();
+  let liberar = () => {};
+  app.janela.WPP = {
+    chat: {
+      list: () => new Promise((resolver) => { liberar = () => resolver([]); }),
+      getMessages: async () => []
+    }
+  };
+  const primeira = app.janela.__WAMD_DIRECT_CMD('download', { chatIds: ['CHAT@c.us'], idioma: 'pt-BR' });
+  await new Promise((r) => setTimeout(r, 20));
+  const segunda = await app.janela.__WAMD_DIRECT_CMD('download', { chatIds: ['CHAT@c.us'], idioma: 'en-US' });
+  assert.equal(segunda.ok, false);
+  assert.equal(segunda.ocupado, true, 'a segunda exportação é recusada como ocupada');
+  assert.equal(app.interno.getIdioma(), 'pt-BR', 'o idioma pedido pela segunda não muda o da primeira');
+  liberar();
+  const concluida = await primeira;
+  assert.equal(concluida.ok, true);
+});

@@ -71,7 +71,9 @@ const TEXTOS = {
     periodoInvalido: 'Período inválido: "De" é posterior a "Até".',
     tamanhoInvalido: 'Tamanho inválido: o mínimo não pode ser maior que o máximo.',
     tamanhoNegativo: 'Informe apenas números iguais ou maiores que zero nos limites de tamanho.',
-    tamanhoMaximoZero: 'O tamanho máximo precisa ser maior que zero.',
+    tamanhoMaximoZero: 'O tamanho máximo precisa ser maior que zero (ao menos 1 byte).',
+    tamanhoNaoNumerico: 'Informe apenas números nos limites de tamanho.',
+    semRespostaExportacao: 'A página não confirmou o início da exportação. Recarregue o WhatsApp Web e tente novamente.',
     selecionarVisiveis: 'Selecionar visíveis',
     carregarMais: 'Carregar mais mensagens'
   },
@@ -89,7 +91,9 @@ const TEXTOS = {
     periodoInvalido: 'Invalid date range: "From" is later than "To".',
     tamanhoInvalido: 'Invalid size: the minimum cannot be larger than the maximum.',
     tamanhoNegativo: 'Enter only numbers equal to or greater than zero for the size limits.',
-    tamanhoMaximoZero: 'The maximum size must be greater than zero.',
+    tamanhoMaximoZero: 'The maximum size must be greater than zero (at least 1 byte).',
+    tamanhoNaoNumerico: 'Enter only numbers in the size limits.',
+    semRespostaExportacao: 'The page did not confirm the start of the export. Reload WhatsApp Web and try again.',
     selecionarVisiveis: 'Select visible',
     carregarMais: 'Load more messages'
   }
@@ -127,7 +131,7 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   assert.ok(rotulos.some((r) => r.includes(T.rotuloFormato)), `${nome}: rótulo do formato de data`);
   assert.ok((await pagina.textContent('#dateFormatPreview')).startsWith(T.exemplo), `${nome}: exemplo do nome`);
 
-  // Conversas chegam da página: lista, filtro e "selecionar todas".
+  // Conversas chegam da página: lista, filtro e "Selecionar visíveis".
   await entregar(pagina, { type: 'inpage:resp', cmd: 'listChats', payload: CONVERSAS });
   assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 3, `${nome}: conversas listadas`);
   assert.match(await pagina.textContent('#log'), new RegExp(T.conversasEncontradas.replace(/[()]/g, '\\$&')), `${nome}: registro de conversas`);
@@ -138,12 +142,16 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   await pagina.fill('#chatFilter', '');
   assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 3, `${nome}: filtro limpo`);
 
-  // Selecionar visíveis respeita o filtro: com "Caixa", só a conversa filtrada é marcada.
+  // Selecionar visíveis marca só as conversas exibidas. Com "Caixa", só uma aparece; ao
+  // limpar o filtro, as outras precisam continuar sem marca (conferido sem clicar de novo).
   await pagina.fill('#chatFilter', 'Caixa');
   await pagina.click('#selectAll');
+  assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 1, `${nome}: uma conversa exibida`);
   assert.equal(await pagina.$$eval('#chatSelect option:checked', (ops) => ops.length), 1, `${nome}: selecionar visíveis respeita o filtro`);
   assert.equal((await pagina.textContent('#selectAll')).trim(), T.selecionarVisiveis, `${nome}: rótulo de selecionar visíveis`);
   await pagina.fill('#chatFilter', '');
+  assert.equal(await pagina.$$eval('#chatSelect option', (ops) => ops.length), 3, `${nome}: filtro limpo após selecionar visíveis`);
+  assert.equal(await pagina.$$eval('#chatSelect option:checked', (ops) => ops.length), 1, `${nome}: conversas ocultas não foram marcadas`);
   await pagina.click('#selectAll');
   assert.equal(await pagina.$$eval('#chatSelect option:checked', (ops) => ops.length), 3, `${nome}: todas selecionadas`);
   assert.match(await pagina.textContent('#log'), new RegExp(T.todasSelecionadas.replace(/[()]/g, '\\$&').replace(/\./g, '\\.')), `${nome}: registro da seleção`);
@@ -188,9 +196,37 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   await pagina.fill('#minKb', '');
   await pagina.fill('#maxMb', '0');
   await pagina.click('#start');
-  assert.match(await pagina.textContent('#log'), new RegExp(T.tamanhoMaximoZero.replace(/\./g, '\\.')), `${nome}: máximo zero`);
+  assert.ok((await pagina.textContent('#log')).includes(T.tamanhoMaximoZero), `${nome}: máximo zero`);
   await pagina.fill('#maxMb', '');
   await pagina.fill('#minKb', '');
+
+  // Unidades diferentes: 100 KB de mínimo e 5 MB de máximo são válidos (a comparação é em bytes).
+  const contaLog = async (trecho) => (await pagina.textContent('#log')).split(trecho).length - 1;
+  const invalidosAntes = await contaLog(T.tamanhoInvalido);
+  await pagina.fill('#minKb', '100');
+  await pagina.fill('#maxMb', '5');
+  await pagina.click('#start');
+  await pagina.waitForTimeout(100);
+  assert.equal(await contaLog(T.tamanhoInvalido), invalidosAntes, `${nome}: 100 KB e 5 MB são aceitos`);
+  // 2048 KB é maior que 1 MB: a combinação é recusada.
+  await pagina.fill('#minKb', '2048');
+  await pagina.fill('#maxMb', '1');
+  await pagina.click('#start');
+  assert.equal(await contaLog(T.tamanhoInvalido), invalidosAntes + 1, `${nome}: 2048 KB é maior que 1 MB`);
+  // Máximo tão pequeno que vale 0 byte: recusado, e não tratado como "sem limite".
+  await pagina.fill('#minKb', '');
+  await pagina.fill('#maxMb', '0.0000001');
+  await pagina.click('#start');
+  assert.ok((await pagina.textContent('#log')).includes(T.tamanhoMaximoZero), `${nome}: máximo que vale 0 byte`);
+  // Texto que o campo numérico não aceita: aviso, em vez de ignorar o limite.
+  await pagina.fill('#maxMb', '');
+  await pagina.focus('#maxMb');
+  await pagina.keyboard.type('-');
+  const naoNumerico = await pagina.evaluate(() => document.querySelector('#maxMb').validity.badInput);
+  assert.equal(naoNumerico, true, `${nome}: o navegador marca o texto que não é número`);
+  await pagina.click('#start');
+  assert.equal(await contaLog(T.tamanhoNaoNumerico), 1, `${nome}: texto não numérico avisado`);
+  await pagina.fill('#maxMb', '');
 
   // Sem texto acentuado na interface em inglês (texto visível da página).
   if (idioma === 'en-US') {
@@ -240,10 +276,44 @@ async function verificarPreferenciasDeData(navegador, idioma) {
   console.log(`Preferências aprovadas (${nome}).`);
 }
 
+// Confirmação da página: a barra de progresso só continua aberta se a página confirmar o
+// comando. Sem confirmação, ela fecha e o aviso aparece (por exemplo, se o app.js não carregou).
+async function verificarConfirmacaoDaExportacao(navegador, idioma) {
+  const T = TEXTOS[idioma];
+  const nome = `${idioma} confirmação`;
+  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 420, height: 800 } });
+  const pagina = await contexto.newPage();
+  const erros = [];
+  pagina.on('pageerror', (e) => erros.push(e.message));
+  await pagina.addInitScript(simularChrome);
+  await pagina.goto(urlPopup);
+  await pagina.waitForTimeout(300);
+  await entregar(pagina, { type: 'inpage:resp', cmd: 'listChats', payload: CONVERSAS });
+  // Com uma aba do WhatsApp Web ativa, o envio ao content script é feito normalmente.
+  await pagina.evaluate(() => { window.chrome.tabs.query = async () => [{ id: 1, url: 'https://web.whatsapp.com/' }]; });
+  await pagina.click('#selectAll');
+
+  // Com a confirmação, a barra continua aberta.
+  await pagina.click('#start');
+  await entregar(pagina, { type: 'inpage:ack', cmd: 'download' });
+  await pagina.waitForTimeout(200);
+  assert.equal(await pagina.isVisible('#progressWrap'), true, `${nome}: barra aberta depois da confirmação`);
+
+  // Sem a confirmação, a barra fecha e o aviso aparece.
+  await pagina.click('#start');
+  await pagina.waitForTimeout(5600);
+  assert.equal(await pagina.isVisible('#progressWrap'), false, `${nome}: barra fechada sem confirmação`);
+  assert.ok((await pagina.textContent('#log')).includes(T.semRespostaExportacao), `${nome}: aviso de falta de confirmação`);
+  assert.deepEqual(erros, [], `${nome}: erros de JavaScript`);
+  await contexto.close();
+  console.log(`Confirmação aprovada (${nome}).`);
+}
+
 const navegador = await playwright.chromium.launch();
 try {
   for (const idioma of ['pt-BR', 'en-US']) {
     await verificarPreferenciasDeData(navegador, idioma);
+    await verificarConfirmacaoDaExportacao(navegador, idioma);
     await verificarIdioma(navegador, idioma, 'computador', { viewport: { width: 420, height: 800 } });
     await verificarIdioma(navegador, idioma, 'celular', {
       viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true

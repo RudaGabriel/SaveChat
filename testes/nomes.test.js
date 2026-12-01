@@ -106,3 +106,15 @@ test('cortarPorBytes remove espaços e pontos que sobram no fim', () => {
   assert.equal(interno.cortarPorBytes('', 10), '');
   assert.equal(interno.nomeDaConversa(''), 'Chat');
 });
+
+test('o corte não separa bandeiras nem sequências com ZWJ', () => {
+  const bandeira = '\u{1F1E7}\u{1F1F7}'; // 2 pontos de código, 8 bytes, um caractere visível
+  const familia = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'; // 5 pontos de código, 18 bytes
+  // Só 196 bytes cabem antes da extensão: a bandeira (8 bytes) fica de fora por inteiro.
+  assert.equal(interno.limitarNomeArquivo('a'.repeat(192) + bandeira + 'b'.repeat(10) + '.jpg', 200), 'a'.repeat(192) + '.jpg');
+  assert.equal(interno.cortarPorBytes('a'.repeat(10) + familia + 'b', 40), 'a'.repeat(10) + familia + 'b');
+  // Sem espaço para a família inteira, nenhum U+200D sobra no fim do nome.
+  const cortado = interno.cortarPorBytes('a'.repeat(10) + familia, 15);
+  assert.equal(cortado, 'a'.repeat(10));
+  assert.ok(!cortado.endsWith('\u200D'));
+});

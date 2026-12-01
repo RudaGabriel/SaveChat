@@ -10,28 +10,39 @@
 //
 // Uso: npm run firefox            (gera em dist/firefox)
 //      node ferramentas/gerar-firefox.mjs <pasta-de-saida>
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { manifestoFirefox } from './pacote.mjs';
+import { avaliarPastaDeSaida, manifestoFirefox } from './pacote.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const destino = resolve(process.argv[2] || join(raiz, 'dist', 'firefox'));
+const manifesto = JSON.parse(readFileSync(join(raiz, 'manifest.json'), 'utf8'));
 
-// Proteção: nunca usar a raiz do projeto, uma pasta acima dela ou uma pasta do projeto
-// que não esteja dentro de dist/ (onde ficam os arquivos gerados, ignorados pelo git).
-const dentro = (caminho, pasta) => caminho.startsWith(pasta + '/') || caminho.startsWith(pasta + '\\');
-const pastaDeSaida = join(raiz, 'dist');
-const dentroDoProjeto = destino === raiz || dentro(destino, raiz);
-const invalido = dentro(raiz, destino) || (dentroDoProjeto && !dentro(destino, pastaDeSaida));
-if (invalido) {
-  console.error(`Pasta de saída inválida: ${destino}`);
+// Fatos sobre a pasta de saída. A decisão de apagar e recriar fica em avaliarPastaDeSaida
+// (pacote.mjs), que protege a raiz do disco, o projeto e pastas que não são saídas deste pacote.
+const idDoFirefox = (m) => m?.browser_specific_settings?.gecko?.id || null;
+const existe = existsSync(destino);
+const ehPasta = existe && statSync(destino).isDirectory();
+const vazia = ehPasta && readdirSync(destino).length === 0;
+let saidaAnterior = false;
+if (ehPasta && idDoFirefox(manifesto) && existsSync(join(destino, 'manifest.json'))) {
+  try {
+    saidaAnterior = idDoFirefox(JSON.parse(readFileSync(join(destino, 'manifest.json'), 'utf8'))) === idDoFirefox(manifesto);
+  } catch (_) {
+    saidaAnterior = false;
+  }
+}
+const avaliacao = avaliarPastaDeSaida({
+  destino, raiz, saidaPadrao: join(raiz, 'dist'), existe, ehPasta, vazia, saidaAnterior
+});
+if (!avaliacao.ok) {
+  console.error(`Pasta de saída recusada (${avaliacao.motivo}): ${destino}`);
   process.exit(1);
 }
 
 const ITENS = ['background.js', 'content.js', 'popup.html', 'popup.js', 'popup.css', 'LICENSE', 'assets', 'icons', 'inpage', '_locales'];
 
-const manifesto = JSON.parse(readFileSync(join(raiz, 'manifest.json'), 'utf8'));
 
 rmSync(destino, { recursive: true, force: true });
 mkdirSync(destino, { recursive: true });

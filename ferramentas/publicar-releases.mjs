@@ -104,20 +104,27 @@ export function publicarVersao({ versao, commit, ultima, repositorio, changelog,
   }
 }
 
-function lerOpcoes(argv) {
+// Lê as opções da linha de comando. Uma opção que pede valor não aceita outra opção no
+// lugar do valor (por exemplo, "--existentes --simular" não pode desligar a simulação).
+export function lerOpcoes(argv) {
   const opcoes = {
     modo: 'atual',
     repositorio: process.env.GITHUB_REPOSITORY || '',
     simular: false,
     existentes: null
   };
+  const valorDe = (i, nome) => {
+    const valor = argv[i + 1];
+    if (valor === undefined || valor.startsWith('--')) throw new Error(`Informe um valor para ${nome}.`);
+    return valor;
+  };
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--modo') opcoes.modo = argv[++i];
-    else if (argv[i] === '--repositorio') opcoes.repositorio = argv[++i];
+    if (argv[i] === '--modo') { opcoes.modo = valorDe(i, '--modo'); i++; }
+    else if (argv[i] === '--repositorio') { opcoes.repositorio = valorDe(i, '--repositorio'); i++; }
     else if (argv[i] === '--simular') opcoes.simular = true;
     else if (argv[i] === '--existentes') {
-      if (argv[i + 1] === undefined) throw new Error('Informe a lista de versões após --existentes (ex.: 1.5.0,1.4.3).');
-      opcoes.existentes = argv[++i].split(',').map((v) => v.trim()).filter(Boolean);
+      opcoes.existentes = valorDe(i, '--existentes').split(',').map((v) => v.trim()).filter(Boolean);
+      i++;
     }
   }
   return opcoes;

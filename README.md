@@ -1,7 +1,7 @@
 # WhatSave
 
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.6.0-e8a33d)
-![Testes](https://img.shields.io/badge/testes-120%20aprovados-2ea043)
+![Testes](https://img.shields.io/badge/testes-126%20aprovados-2ea043)
 ![Releases](https://github.com/RudaGabriel/WhatSave/actions/workflows/release.yml/badge.svg)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)
 ![Chrome](https://img.shields.io/badge/Chrome-compat%C3%ADvel-4285F4?logo=googlechrome&logoColor=white)
@@ -34,7 +34,7 @@ Tudo acontece no seu próprio computador: nada é enviado para servidores.
 
 - **Sem limites e sem chave de licença:** todos os recursos liberados.
 - **Idioma automático:** a interface aparece em português ou em inglês, conforme o idioma do navegador (veja [Idioma](#idioma)).
-- **Várias conversas de uma vez:** selecione quantas quiser, filtre a lista pelo nome ou use **Selecionar todas**.
+- **Várias conversas de uma vez:** selecione quantas quiser, filtre a lista pelo nome ou use **Selecionar visíveis** (marca só as conversas exibidas pelo filtro).
 - **Ordem do chat garantida:** os arquivos são numerados (0001, 0002…) da mensagem mais antiga para a mais recente.
 - **Qualidade original:** cada mídia é buscada novamente no WhatsApp, e não copiada de uma prévia em baixa resolução.
 - **Legendas reais:** a legenda pode vir da própria mídia, de uma resposta direta à mídia ou da mensagem imediatamente seguinte — nunca de mensagens sem relação.
@@ -59,11 +59,13 @@ Cada release tem os arquivos necessários para instalar a extensão e as notas d
 3. Ative o **Modo do desenvolvedor**.
 4. Clique em **Carregar sem compactação** (no Edge, pode aparecer como **Carregar desempacotada**) e selecione a pasta extraída.
 
-**Firefox (140 ou superior; Android 142 ou superior)**
+**Firefox para computador (140 ou superior)**
 
 1. Na página de Releases, baixe `WhatSave-<versão>-firefox.zip` e extraia a pasta.
 2. Abra `about:debugging#/runtime/this-firefox`.
 3. Clique em **Carregar extensão temporária** e selecione o arquivo `manifest.json` da pasta extraída.
+
+A extensão temporária é removida ao fechar o Firefox. No **Firefox para Android** este passo não se aplica: lá, a extensão só pode ser instalada se estiver assinada pela Mozilla, e o pacote gerado pelo projeto não é assinado.
 
 Para quem desenvolve, a extensão também pode ser carregada direto do código-fonte
 (pasta do repositório), e o pacote do Firefox pode ser gerado com `npm run firefox`.
@@ -131,6 +133,8 @@ Exemplo: `0001_Celular do Caixa 1_2026-09-23_15-30-45_Pedido 12.jpg`
 O número sequencial fica sempre no início, para que o Explorador do Windows
 mostre os arquivos na ordem da conversa. Caracteres proibidos no Windows são
 trocados por `_`, e nomes reservados (como `CON`) são evitados.
+
+Os nomes têm no máximo 200 bytes (letras acentuadas ocupam mais de um byte). Quando o nome é longo demais, a parte do meio é encurtada, mas o número do item e a extensão são mantidos. O corte nunca divide um caractere visível, como um emoji ou uma bandeira.
 
 Formatos de data disponíveis: `AAAA-MM-DD_HH-mm-ss`, `AAAA-MM-DD`,
 `DD-MM-AAAA_HH-mm-ss`, `DD-MM-AAAA`, `AAAAMMDD_HHmmss`, `AAAAMMDD` e
@@ -257,6 +261,8 @@ mensagens internas (`popup:cmd`). Todo comando traz também o `idioma` escolhido
 | `loadMore` | `selectedChatId`, `idioma` | Pede ao WhatsApp Web mensagens mais antigas. |
 | `download` | `chatIds`, `types`, `dateFrom`, `dateTo`, `naming`, `pack`, `idioma` | Quantidade de itens exportados. |
 
+Ao receber a exportação, a página confirma logo no início (`inpage:ack`). Sem essa confirmação em 5 segundos, a barra de progresso é fechada e o aviso aparece. Se já houver uma exportação em andamento, a resposta traz `ocupado: true`. O console da página também aceita `window.__WAMD_DIRECT_CMD(cmd, payload)` para uso técnico; nesse caso, o popup recebe o resultado.
+
 ## Desenvolvimento e testes
 
 Requisitos: [Node.js](https://nodejs.org) 18 ou superior.
@@ -271,7 +277,7 @@ Instala as ferramentas de desenvolvimento nas versões exatas do `package-lock.j
 npm test
 ```
 
-Verifica a sintaxe dos scripts e executa os 120 testes automatizados (textos nos dois
+Verifica a sintaxe dos scripts e executa os 126 testes automatizados (textos nos dois
 idiomas, legendas, links, nomes de arquivo, datas, ordem, ZIP, índice CSV, filtros,
 pacotes, releases, ícones, carregamento de mensagens antigas e consistência do projeto).
 Antes, rode `npm install`: alguns testes usam as bibliotecas de desenvolvimento.
@@ -326,6 +332,9 @@ npx playwright install chromium
 | "Tamanho inválido" | O tamanho mínimo não pode ser maior que o máximo. Ajuste os campos. |
 | "O tamanho máximo precisa ser maior que zero." | Informe um valor maior que zero no tamanho máximo, ou deixe o campo vazio para não aplicar limite. |
 | "Informe apenas números iguais ou maiores que zero" | Os limites de tamanho não aceitam números negativos. Ajuste os campos. |
+| "Informe apenas números nos limites de tamanho." | O campo de tamanho aceita somente números. Corrija o valor digitado. |
+| "Exportação em andamento. Aguarde." | Já há uma exportação em curso. Espere a barra de progresso terminar antes de iniciar outra. |
+| "A página não confirmou o início da exportação." | Recarregue o WhatsApp Web e tente de novo. Se o problema continuar, reinstale a extensão pelo pacote mais recente. |
 | Exportação lenta | Reduza ou aumente **Downloads simultâneos** conforme a conexão; vídeos grandes levam mais tempo. |
 
 ## Limitações
