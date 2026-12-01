@@ -10,14 +10,14 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 | Arquivo | Versão | Data |
 |---|---|---|
-| `manifest.json` | 1.6.0 | 2026-12-01 |
-| `package.json` | 1.6.0 | 2026-12-01 |
+| `manifest.json` | 1.6.1 | 2026-12-01 |
+| `package.json` | 1.6.1 | 2026-12-01 |
 | `background.js` | 1.4.0 | 2026-11-13 |
 | `content.js` | 1.4.0 | 2026-11-13 |
 | `popup.html` | 1.6.0 | 2026-12-01 |
-| `popup.js` | 1.6.0 | 2026-12-01 |
+| `popup.js` | 1.6.1 | 2026-12-01 |
 | `popup.css` | 1.6.0 | 2026-12-01 |
-| `inpage/app.js` | 1.6.0 | 2026-12-01 |
+| `inpage/app.js` | 1.6.1 | 2026-12-01 |
 | `testes/ambiente.js` | 1.6.0 | 2026-12-01 |
 | `testes/fabrica.js` | 1.4.0 | 2026-11-13 |
 | `testes/executar.mjs` | 1.4.0 | 2026-11-13 |
@@ -31,10 +31,10 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `testes/zip.test.js` | 1.5.0 | 2026-11-16 |
 | `testes/navegador/popup.mjs` | 1.6.0 | 2026-12-01 |
 | `testes/carregar-mais.test.js` | 1.4.3 | 2026-11-16 |
-| `testes/navegador/carregar-mais.mjs` | 1.6.0 | 2026-12-01 |
+| `testes/navegador/carregar-mais.mjs` | 1.6.1 | 2026-12-01 |
 | `ferramentas/gerar-firefox.mjs` | 1.6.0 | 2026-12-01 |
 | `ferramentas/atualizar-fflate.mjs` | 1.5.0 | 2026-11-16 |
-| `eslint.config.mjs` | 1.6.0 | 2026-12-01 |
+| `eslint.config.mjs` | 1.6.1 | 2026-12-01 |
 | `CLAUDE.md` | 1.2.0 | 2026-12-01 |
 | `.claude/agents/executor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/agents/revisor.md` | 1.0.0 | 2026-11-30 |
@@ -42,7 +42,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `inpage/i18n.js` | 1.6.0 | 2026-12-01 |
 | `testes/i18n.test.js` | 1.6.0 | 2026-12-01 |
 | `testes/opcoes.test.js` | 1.6.0 | 2026-12-01 |
-| `testes/pacote.test.js` | 1.6.0 | 2026-12-01 |
+| `testes/pacote.test.js` | 1.6.1 | 2026-12-01 |
 | `testes/releases.test.js` | 1.6.0 | 2026-12-01 |
 | `testes/icones.test.js` | 1.6.0 | 2026-12-01 |
 | `ferramentas/pacote.mjs` | 1.6.0 | 2026-12-01 |
@@ -50,6 +50,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `ferramentas/notas-da-versao.mjs` | 1.6.0 | 2026-12-01 |
 | `ferramentas/publicar-releases.mjs` | 1.6.0 | 2026-12-01 |
 | `ferramentas/gerar-icones.mjs` | 1.6.0 | 2026-12-01 |
+| `ferramentas/gerar-capturas.mjs` | 1.6.1 | 2026-12-01 |
 | `.github/workflows/release.yml` | 1.6.0 | 2026-12-01 |
 | `.github/historico-versoes.json` | 1.0.0 | 2026-12-01 |
 | `_locales/en/messages.json` | 1.0.0 | 2026-12-01 |
@@ -59,6 +60,11 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `design/icone/icone.svg` | 1.0.0 | 2026-12-01 |
 | `design/icone/icone-pequeno.svg` | 1.0.0 | 2026-12-01 |
 | `assets/logo.svg` | 1.1.0 | 2026-12-01 |
+
+## Extensão 1.6.1 (2026-12-01)
+
+- **"Carregar mais mensagens" no primeiro clique:** quando a conversa ainda não estava aberta, o primeiro clique podia terminar sem trazer mensagens, e só o segundo funcionava. Agora a extensão espera a conversa terminar de abrir (ativa, desenhada na tela e com a contagem de mensagens estável) antes de buscar o histórico.
+- **README:** ícone no topo, sumário, capturas de tela do popup (em português, em inglês e no celular), guia de uso passo a passo, arquitetura e referência completa das opções.
 
 ## Extensão 1.6.0 (2026-12-01)
 
@@ -128,6 +134,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `manifest.json`
 
+- **1.6.1** (2026-12-01): versão 1.6.1.
 - **1.6.0** (2026-12-01): versão 1.6.0; `default_locale` en; nome e descrição vindos de `_locales`; `inpage/i18n.js` em `web_accessible_resources`.
 - **1.5.0** (2026-11-16): versão 1.5.0; `inpage/vendor/fflate.js` em `web_accessible_resources`; Firefox mínimo 140.
 - **1.4.3** (2026-11-16): versão 1.4.3; `background` somente com `service_worker` (fim do aviso do Chrome).
@@ -139,6 +146,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `package.json`
 
+- **1.6.1** (2026-12-01): versão 1.6.1; comando `capturas`.
 - **1.6.0** (2026-12-01): versão 1.6.0; comandos `pacote` e `icones`.
 - **1.5.0** (2026-11-16): versão 1.5.0; bibliotecas com versões exatas (fflate, ESLint, Playwright, c8 e web-ext); comandos `lint`, `cobertura`, `firefox:validar`, `firefox:empacotar`, `atualizar:fflate` e `qualidade`.
 - **1.4.3** (2026-11-16): versão 1.4.3; comando `npm run firefox`; `test:navegador` executa também o teste de carregamento de mensagens.
@@ -167,6 +175,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.js`
 
+- **1.6.1** (2026-12-01): versão do app (APP_VERSION) 1.6.1.
 - **1.6.0** (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador; idioma enviado a cada comando; filtro e "Selecionar visíveis"; atalhos de 7, 30 e 365 dias contados em dias; limites de tamanho comparados em bytes, com aviso para máximo que vale zero byte e para texto não numérico; formato de data sincronizado após carregar as preferências; "Carregar mais mensagens" registra erros e cancela a espera; prazo de 5 s para a confirmação da página, contado a partir da entrega do comando, com a barra reaberta se a confirmação chegar depois.
 - **1.5.0** (2026-11-16): injeta o fflate antes do app.js.
 - **1.4.3** (2026-11-16): "Carregar mais mensagens" aguarda a resposta real da página, informa quantas mensagens vieram e para quando não há mais histórico.
@@ -185,6 +194,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/app.js`
 
+- **1.6.1** (2026-12-01): "Carregar mais mensagens" espera a conversa aberta ficar pronta (`aguardarConversaAberta`) antes de buscar o histórico, para que o primeiro clique funcione.
 - **1.6.0** (2026-12-01): exportação em massa (filtros, pastas por data, índice CSV, limites de tamanho e duplicados); nomes limitados a 200 bytes sem dividir caracteres visíveis (`limitarNomeArquivo`); contagem de itens do ZIP sem o índice CSV (`itensDeMidia`); exportação única (`executarExportacao`) para o popup e para o console, com a guarda de execução antes da validação e o idioma fixo durante a exportação; confirmação ao popup (`inpage:ack`); espera, sem abrir a conversa, antes das estatísticas e da busca de mídias (`aguardarConversaCarregada`); tempo limite traduzido; data das estatísticas pelo idioma; índice ordenado por número.
 - **1.5.0** (2026-11-16): ZIP com compressão pelo fflate (texto e documentos comprimidos, mídias apenas armazenadas, data da mensagem em cada arquivo), com o gerador próprio (`makeZipStore`) como alternativa automática; ajustes apontados pelo ESLint (variável sem uso, bloco vazio e escapes desnecessários).
 - **1.4.3** (2026-11-16): `loadMoreMessages` reescrito (função interna do WhatsApp, rolagem somente de `#main`, botão do celular reconhecido pelo texto); removidas `findScrollContainer` e `findLoadEarlierButton`.
@@ -260,6 +270,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/navegador/carregar-mais.mjs`
 
+- **1.6.1** (2026-12-01): cenário de primeiro clique, com a conversa ainda abrindo (falha sem a correção).
 - **1.6.0** (2026-12-01): carrega o dicionário de textos antes do app.js.
 - **1.5.0** (2026-11-16): o Playwright passa a ser instalado com `npm install`.
 - **1.4.3** (2026-11-16): criado; valida as três estratégias de "Carregar mais mensagens" em uma página que simula o WhatsApp Web.
@@ -276,6 +287,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `eslint.config.mjs`
 
+- **1.6.1** (2026-12-01): o gerador de capturas usa as variáveis globais do navegador.
 - **1.6.0** (2026-12-01): inclui `inpage/i18n.js` nas regras de navegador.
 - **1.5.0** (2026-11-16): criado; regras recomendadas do ESLint para cada ambiente do projeto.
 
@@ -310,6 +322,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/pacote.test.js`
 
+- **1.6.1** (2026-12-01): o teste do gerador lê a versão do manifesto, em vez de fixá-la.
 - **1.6.0** (2026-12-01): criado; testes da lista de arquivos obrigatórios por versão, da pasta de saída do Firefox (posix e Windows), da identificação de saída anterior e do gerador.
 
 ### `testes/releases.test.js`
@@ -335,6 +348,10 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 ### `ferramentas/publicar-releases.mjs`
 
 - **1.6.0** (2026-12-01): criado; publica as releases que ainda não existem, com os pacotes e as notas; remove as pastas temporárias mesmo quando algo falha; `lerOpcoes` recusa opções desconhecidas e valores ausentes.
+
+### `ferramentas/gerar-capturas.mjs`
+
+- **1.6.1** (2026-12-01): criado; gera as capturas de tela do README em `docs/capturas/`, com dados de exemplo neutros.
 
 ### `ferramentas/gerar-icones.mjs`
 

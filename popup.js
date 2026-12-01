@@ -1,9 +1,5 @@
 // WhatSave — popup.js
-// Versão 1.6.0 (2026-12-01): textos em pt-BR ou en-US conforme o idioma do navegador;
-// idioma enviado a cada comando da página; filtro e "Selecionar visíveis" para as
-// conversas; atalhos de período; opções de pastas por data, índice CSV, tamanho e
-// duplicados, com validação dos limites; confirmação da exportação pela página (prazo de 5 s,
-// contado a partir da entrega do comando).
+// Versão 1.6.1 (2026-12-01): versão do app (APP_VERSION) 1.6.1.
 // Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -312,7 +308,7 @@ async function injectFile(tabId, file) {
 }
 
 // Precisa ser igual a APP_VERSION em inpage/app.js.
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 
 function waitForTabComplete(tabId, timeoutMs = 20000) {
   const deadline = Date.now() + timeoutMs;

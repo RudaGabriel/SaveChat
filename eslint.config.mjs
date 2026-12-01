@@ -1,5 +1,5 @@
 // WhatSave — eslint.config.mjs
-// Versão 1.6.0 (2026-12-01): configuração do ESLint (análise estática do código); inclui o dicionário de textos.
+// Versão 1.6.1 (2026-12-01): o gerador de capturas usa as variáveis globais do navegador.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -37,8 +37,8 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node } }
   },
   {
-    // A função prepararPagina é executada dentro do navegador pelo Playwright.
-    files: ['testes/navegador/**/*.mjs'],
+    // Funções executadas dentro do navegador pelo Playwright (testes de navegador e capturas).
+    files: ['testes/navegador/**/*.mjs', 'ferramentas/gerar-capturas.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } }
   },
   {

@@ -1,5 +1,5 @@
 // WhatSave — testes/navegador/carregar-mais.mjs
-// Versão 1.6.0 (2026-12-01): valida "Carregar mais mensagens" com o dicionário de textos carregado.
+// Versão 1.6.1 (2026-12-01): cenário de primeiro clique, com a conversa ainda abrindo.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -39,7 +39,7 @@ const PAGINA = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><s
 </body></html>`;
 
 // Prepara a página: lista lateral longa, mensagens iniciais e contadores.
-function prepararPagina({ conversa, modo }) {
+function prepararPagina({ conversa, modo, abreDevagar = false }) {
   const lateral = document.getElementById('pane-side');
   for (let i = 0; i < 200; i++) lateral.appendChild(Object.assign(document.createElement('div'), { textContent: `Conversa ${i}` }));
   lateral.scrollTop = 500;
@@ -66,8 +66,13 @@ function prepararPagina({ conversa, modo }) {
       aviso.after(novaLinha());
     }
   };
-  for (let i = 0; i < 20; i++) { modelos.push({ id: { _serialized: `false_${conversa}_I${i}` }, t: base + i * 60 }); lista.appendChild(novaLinha()); }
-  lista.scrollTop = lista.scrollHeight;
+  const desenharIniciais = () => {
+    for (let i = 0; i < 20; i++) { modelos.push({ id: { _serialized: `false_${conversa}_I${i}` }, t: base + i * 60 }); lista.appendChild(novaLinha()); }
+    lista.scrollTop = lista.scrollHeight;
+  };
+  // Primeiro clique: a conversa ainda não está aberta e o WhatsApp leva 1,5 s para desenhá-la.
+  let aberta = !abreDevagar;
+  if (aberta) desenharIniciais();
 
   // Rolagem: ao chegar ao topo, o "WhatsApp" acrescenta 30 mensagens (até 3 vezes).
   let cargasRolagem = 0;
@@ -91,8 +96,13 @@ function prepararPagina({ conversa, modo }) {
   }
 
   const chat = { id: conversa, msgs: { get models() { return modelos; } } };
+  const abrir = async () => {
+    if (aberta) return;
+    aberta = true;
+    setTimeout(desenharIniciais, 1500);
+  };
   window.WPP = {
-    chat: { list: async () => [], getMessages: async () => [], openChatBottom: async () => {}, openChatAt: async () => {} },
+    chat: { list: async () => [], getMessages: async () => [], openChatBottom: abrir, openChatAt: abrir },
     whatsapp: { ChatStore: { get: (id) => (id === conversa ? chat : undefined) } },
     webpack: {
       search: (predicado) => {
@@ -105,12 +115,12 @@ function prepararPagina({ conversa, modo }) {
   window.__WAMD_MODO_TESTE__ = true;
 }
 
-async function cenario(navegador, modo) {
+async function cenario(navegador, modo, abreDevagar = false) {
   const pagina = await navegador.newPage({ viewport: { width: 1000, height: 600 } });
   const erros = [];
   pagina.on('pageerror', e => erros.push(e.message));
   await pagina.setContent(PAGINA);
-  await pagina.evaluate(prepararPagina, { conversa: CONVERSA, modo });
+  await pagina.evaluate(prepararPagina, { conversa: CONVERSA, modo, abreDevagar });
   // Dicionário de textos antes do app.js, como o popup faz na injeção real.
   await pagina.addScriptTag({ path: join(raiz, 'inpage', 'i18n.js') });
   await pagina.addScriptTag({ path: join(raiz, 'inpage', 'app.js') });
@@ -133,12 +143,14 @@ async function cenario(navegador, modo) {
   assert.equal(estado.aviso, 0, `${modo}: o aviso de criptografia foi clicado`);
   if (modo === 'rolagem') assert.equal(estado.lista, 'lista', 'painel errado escolhido');
   if (modo === 'celular') assert.equal(estado.celular, 1, 'botão do celular não clicado');
-  console.log(`Carregar mais mensagens aprovado (${modo}): ${r.carregadas} mensagem(ns).`);
+  console.log(`Carregar mais mensagens aprovado (${modo}${abreDevagar ? ', conversa abrindo no primeiro clique' : ''}): ${r.carregadas} mensagem(ns).`);
 }
 
 const navegador = await playwright.chromium.launch();
 try {
   for (const modo of ['api', 'rolagem', 'celular']) await cenario(navegador, modo);
+  // Primeiro clique com a conversa ainda fechada: precisa funcionar já na primeira vez.
+  await cenario(navegador, 'rolagem', true);
 } finally {
   await navegador.close();
 }

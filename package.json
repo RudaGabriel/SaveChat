@@ -1,6 +1,6 @@
 {
   "name": "whatsave",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Extensão de navegador para exportar em massa mídias, legendas e links do WhatsApp Web, na ordem cronológica da conversa.",
   "private": true,
   "license": "MIT",
@@ -27,6 +27,7 @@
     "firefox:empacotar": "node ferramentas/gerar-firefox.mjs && web-ext build --source-dir dist/firefox --artifacts-dir dist --overwrite-dest",
     "pacote": "node ferramentas/gerar-pacote.mjs",
     "icones": "node ferramentas/gerar-icones.mjs",
+    "capturas": "node ferramentas/gerar-capturas.mjs",
     "atualizar:fflate": "node ferramentas/atualizar-fflate.mjs",
     "qualidade": "npm run lint && npm test && npm run test:navegador && npm run firefox:validar"
   },
