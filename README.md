@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-1.6.1-e8a33d" alt="Versão 1.6.1" />
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.6.2-e8a33d" alt="Versão 1.6.2" />
   <img src="https://img.shields.io/badge/testes-137%20aprovados-2ea043" alt="137 testes aprovados" />
   <img src="https://github.com/RudaGabriel/WhatSave/actions/workflows/release.yml/badge.svg" alt="Releases" />
   <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT" />
@@ -197,8 +197,9 @@ do Firefox é gerado com `npm run firefox` (veja [Desenvolvimento e testes](#des
 
    <img src="docs/capturas/popup-atividade.png" width="380" alt="Barra de progresso e registro de atividade durante uma exportação" />
 
-Ao selecionar uma única conversa, o popup mostra as **estatísticas** dela: período
-carregado e quantidade de imagens, vídeos, áudios, documentos e links.
+Ao selecionar uma única conversa, o popup mostra as **estatísticas** dela, com o nome da
+conversa ao lado do título: período carregado e quantidade de imagens, vídeos, áudios,
+documentos e links.
 
 ### Exportar o histórico antigo
 
