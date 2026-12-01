@@ -1,5 +1,6 @@
 // WhatSave — testes/projeto.test.js
-// Versão 1.6.0 (2026-12-01): verificações de idiomas (_locales), dicionário, releases e ícones.
+// Versão 1.6.5 (2026-12-01): confere se todas as imagens locais citadas no README existem,
+// incluindo o banner e o popup aberto no navegador.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
@@ -88,6 +89,17 @@ test('o README mostra a versão e a quantidade de testes atuais', () => {
     .filter(n => n.endsWith('.test.js'))
     .reduce((soma, n) => soma + (ler(`testes/${n}`).match(/^test\(/gm) || []).length, 0);
   assert.ok(readme.includes(`testes-${total}%20aprovados`), `badge de testes deveria indicar ${total}`);
+});
+
+test('todas as imagens locais citadas no README existem', () => {
+  const readme = ler('README.md');
+  const caminhos = new Set();
+  for (const m of readme.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)) caminhos.add(m[1]);
+  for (const m of readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) caminhos.add(m[1]);
+  const locais = [...caminhos].filter(c => !/^[a-z]+:/i.test(c));
+  assert.ok(locais.includes('docs/branding/banner.png'), 'o README deveria exibir o banner');
+  assert.ok(locais.includes('docs/capturas/popup-no-navegador.png'), 'o README deveria exibir o popup no navegador');
+  for (const c of locais) assert.ok(fs.existsSync(path.join(RAIZ, c)), `imagem inexistente no README: ${c}`);
 });
 
 test('os créditos e o endereço do repositório estão corretos', () => {

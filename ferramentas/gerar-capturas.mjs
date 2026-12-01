@@ -1,13 +1,13 @@
 // WhatSave — ferramentas/gerar-capturas.mjs
-// Versão 1.6.1 (2026-12-01): gera as capturas do popup usadas no README (docs/capturas),
-// em pt-BR e en-US, no computador e no celular, com dados de exemplo neutros.
+// Versão 1.6.5 (2026-12-01): também gera o banner do README (docs/branding/banner.png) e a
+// cena do popup aberto no navegador (docs/capturas/popup-no-navegador.png), com fundo neutro.
 // Autor: Ruda Gabriel.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Uso: npm run capturas
 // Abre o popup verdadeiro com uma API "chrome" simulada: nenhuma conversa real é lida.
 // As mensagens do registro vêm do próprio dicionário de textos (inpage/i18n.js).
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -24,6 +24,7 @@ try {
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const urlPopup = pathToFileURL(join(raiz, 'popup.html')).href;
 const saida = join(raiz, 'docs', 'capturas');
+const saidaMarca = join(raiz, 'docs', 'branding');
 
 // Conversas de exemplo: nomes neutros e números só com zeros.
 const CONVERSAS = [
@@ -121,7 +122,90 @@ async function capturarTrecho(pagina, seletores, arquivo) {
   console.log(`Captura gerada: docs/capturas/${arquivo}`);
 }
 
+// Imagem do disco em data URL, para montar o banner e a cena do navegador sem servidor.
+const dataUrl = (caminho, tipo) => `data:${tipo};base64,${readFileSync(caminho).toString('base64')}`;
+
+// Banner do README (2560 × 800): ícone, nome, frase, recursos e o popup inclinado à direita.
+async function gerarBanner(navegador) {
+  const icone = dataUrl(join(raiz, 'design', 'icone', 'icone-pequeno.svg'), 'image/svg+xml');
+  const popup = dataUrl(join(saida, 'popup-topo.png'), 'image/png');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+    * { box-sizing: border-box; margin: 0; }
+    body { width: 1280px; height: 400px; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(900px 420px at 18% 30%, rgba(232,163,61,.20), transparent 60%),
+        linear-gradient(135deg, #16130f 0%, #0c0b0a 55%, #1d160d 100%); color: #fcfcfb; border-radius: 28px; position: relative; }
+    body::before { content: ""; position: absolute; inset: 0; opacity: .07;
+      background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size: 32px 32px; }
+    .texto { position: absolute; left: 64px; top: 52px; width: 700px; }
+    .marca { display: flex; align-items: center; gap: 28px; }
+    .marca img { width: 96px; height: 96px; filter: drop-shadow(0 10px 30px rgba(232,163,61,.35)); }
+    .marca h1 { font-size: 88px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+    .marca h1 span { color: #e8a33d; }
+    p { margin-top: 24px; font-size: 27px; line-height: 1.35; color: #c9c6c2; }
+    p b { color: #fcfcfb; font-weight: 700; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .chips span { padding: 8px 16px; border: 1px solid #3a3733; border-radius: 999px; background: rgba(255,255,255,.04); font-size: 17px; font-weight: 600; }
+    .popup { position: absolute; right: 40px; top: 40px; width: 420px; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #302e2c; transform: perspective(1400px) rotateY(-10deg) rotateZ(2deg); }
+    .popup img { display: block; width: 100%; }
+  </style></head><body>
+    <div class="texto">
+      <div class="marca"><img src="${icone}" alt=""><h1>What<span>Save</span></h1></div>
+      <p>Exporte em massa as <b>mídias, legendas e links</b> do WhatsApp Web, na ordem da conversa.</p>
+      <div class="chips"><span>Ordem da conversa</span><span>ZIP e índice CSV</span><span>Pastas por data</span><span>Tudo no seu computador</span></div>
+    </div>
+    <div class="popup"><img src="${popup}" alt=""></div>
+  </body></html>`;
+  const contexto = await navegador.newContext({ viewport: { width: 1280, height: 400 }, deviceScaleFactor: 2 });
+  const pagina = await contexto.newPage();
+  await pagina.setContent(html);
+  await pagina.waitForTimeout(200);
+  await pagina.screenshot({ path: join(saidaMarca, 'banner.png'), omitBackground: true });
+  console.log('Imagem gerada: docs/branding/banner.png');
+  await contexto.close();
+}
+
+// Popup aberto sobre uma janela de navegador. A página de fundo é neutra (sem imitar a
+// interface do WhatsApp Web): apenas a barra do navegador e blocos genéricos.
+async function gerarCenaNavegador(navegador) {
+  const icone = dataUrl(join(raiz, 'design', 'icone', 'icone-pequeno.svg'), 'image/svg+xml');
+  const popup = dataUrl(join(saida, 'popup-topo.png'), 'image/png');
+  const blocos = Array.from({ length: 8 }, (_, i) => `<div class="linha"><i></i><div><b style="width:${120 + (i * 37) % 110}px"></b><b style="width:${200 + (i * 53) % 160}px"></b></div></div>`).join('');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+    * { box-sizing: border-box; margin: 0; }
+    body { width: 1000px; height: 760px; overflow: hidden; background: #1b1a18; font-family: system-ui, sans-serif; color: #cfcac4; border-radius: 14px; }
+    .abas { height: 44px; background: #0f0e0d; display: flex; align-items: end; padding: 0 12px; gap: 6px; }
+    .aba { background: #24221f; border-radius: 10px 10px 0 0; padding: 10px 16px; font-size: 14px; width: 240px; }
+    .barra { height: 50px; background: #24221f; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid #302e2c; }
+    .url { flex: 1; height: 34px; border-radius: 17px; background: #151412; display: flex; align-items: center; padding: 0 16px; font-size: 15px; color: #e6e2dd; }
+    .url span { color: #8a857f; }
+    .ext { width: 34px; height: 34px; border-radius: 9px; background: #3a342a; display: grid; place-items: center; box-shadow: 0 0 0 2px #e8a33d; }
+    .ext img { width: 22px; height: 22px; }
+    .pagina { display: flex; height: calc(100% - 94px); }
+    .lateral { width: 330px; background: #141311; border-right: 1px solid #262421; padding: 14px; }
+    .linha { display: flex; gap: 12px; align-items: center; padding: 12px 6px; }
+    .linha i { width: 44px; height: 44px; border-radius: 50%; background: #2c2925; flex: none; }
+    .linha b { display: block; height: 10px; border-radius: 5px; background: #2c2925; margin: 6px 0; }
+    .conteudo { flex: 1; background: #171614; }
+    .popup { position: absolute; right: 22px; top: 92px; width: 400px; height: 640px; overflow: hidden; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 0 1px #302e2c; }
+    .popup img { width: 100%; display: block; }
+  </style></head><body>
+    <div class="abas"><div class="aba">WhatsApp Web</div></div>
+    <div class="barra"><div class="url">web.whatsapp.com<span>/</span></div><div class="ext"><img src="${icone}" alt=""></div></div>
+    <div class="pagina"><div class="lateral">${blocos}</div><div class="conteudo"></div></div>
+    <div class="popup"><img src="${popup}" alt=""></div>
+  </body></html>`;
+  const contexto = await navegador.newContext({ viewport: { width: 1000, height: 760 }, deviceScaleFactor: 2 });
+  const pagina = await contexto.newPage();
+  await pagina.setContent(html);
+  await pagina.waitForTimeout(200);
+  await pagina.screenshot({ path: join(saida, 'popup-no-navegador.png'), omitBackground: true });
+  console.log('Captura gerada: docs/capturas/popup-no-navegador.png');
+  await contexto.close();
+}
+
 mkdirSync(saida, { recursive: true });
+mkdirSync(saidaMarca, { recursive: true });
 const navegador = await playwright.chromium.launch();
 try {
   const computador = { viewport: { width: 420, height: 900 }, deviceScaleFactor: 2 };
@@ -133,6 +217,10 @@ try {
   await capturarTrecho(pt.pagina, ['h2[data-i18n="popup.tiposItem"]', 'h2[data-i18n="popup.opcoes"]'], 'popup-tipos-periodo.png');
   await capturarTrecho(pt.pagina, ['h2[data-i18n="popup.opcoes"]', '#start'], 'popup-opcoes.png');
   await capturarTrecho(pt.pagina, ['label[for="log"]', '#log'], 'popup-atividade.png');
+  await pt.pagina.evaluate(() => window.scrollTo(0, 0));
+  await pt.pagina.waitForTimeout(100);
+  await pt.pagina.screenshot({ path: join(saida, 'popup-topo.png'), fullPage: false });
+  console.log('Captura gerada: docs/capturas/popup-topo.png');
   await pt.contexto.close();
 
   const en = await prepararPopup(navegador, 'en-US', computador);
@@ -148,6 +236,9 @@ try {
   await celular.pagina.screenshot({ path: join(saida, 'popup-celular.png'), fullPage: false });
   console.log('Captura gerada: docs/capturas/popup-celular.png');
   await celular.contexto.close();
+
+  await gerarBanner(navegador);
+  await gerarCenaNavegador(navegador);
 } finally {
   await navegador.close();
 }
