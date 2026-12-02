@@ -35,7 +35,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `ferramentas/gerar-firefox.mjs` | 1.7.0 | 2026-12-02 |
 | `ferramentas/atualizar-fflate.mjs` | 1.7.0 | 2026-12-02 |
 | `eslint.config.mjs` | 1.7.0 | 2026-12-02 |
-| `CLAUDE.md` | 1.3.0 | 2026-12-02 |
+| `CLAUDE.md` | 1.4.0 | 2026-12-02 |
 | `.claude/agents/executor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/agents/revisor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/skills/verificar/SKILL.md` | 1.0.0 | 2026-11-30 |
@@ -387,6 +387,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `CLAUDE.md`
 
+- **1.4.0** (2026-12-02): nome SaveChat (antigo WhatSave); formato do cabeçalho dos arquivos sem linha de autor; créditos somente nos arquivos `.md` e no `LICENSE`.
 - **1.3.0** (2026-12-02): distribuição das tarefas em três níveis: simples (modelo mais econômico ou intermediário), análise moderada (modelo intermediário) e mais raciocínio (modelo mais capaz, que também coordena e revisa).
 - **1.2.0** (2026-12-01): regra de idioma (extensão bilíngue, repositório em pt-BR), ciclo de verificação e agentes.
 - **1.1.0** (2026-11-30): ciclo de verificação e papéis dos agentes adicionados; a regra "Antes de entregar" foi incorporada ao ciclo; título "Regras gerais" separa as regras do restante.

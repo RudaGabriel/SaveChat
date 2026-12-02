@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="docs/branding/banner.png" alt="WhatSave: exporte em massa as mídias, legendas e links do WhatsApp Web, na ordem da conversa" width="100%">
+  <img src="docs/branding/banner.png" alt="SaveChat: exporte em massa as mídias, legendas e links do WhatsApp Web, na ordem da conversa" width="100%">
 </p>
 
 <h1 align="center">
   <img src="icons/128.png" alt="" width="40" height="40" align="top">
-  WhatSave
+  SaveChat
 </h1>
 
 <p align="center">
-  <a href="https://github.com/RudaGabriel/WhatSave/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.6.6-e8a33d" alt="Versão 1.6.6"></a>
+  <a href="https://github.com/RudaGabriel/WhatSave/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.7.0-e8a33d" alt="Versão 1.7.0"></a>
   <img src="https://img.shields.io/badge/testes-145%20aprovados-2ea043" alt="145 testes aprovados">
   <img src="https://github.com/RudaGabriel/WhatSave/actions/workflows/release.yml/badge.svg" alt="Releases">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT"></a>
@@ -34,13 +34,13 @@
 </p>
 
 O WhatsApp Web permite baixar as mídias somente uma a uma, e o histórico mais antigo
-não é exibido na tela. O **WhatSave** salva de uma só vez as **imagens, vídeos, áudios,
+não é exibido na tela. O **SaveChat** salva de uma só vez as **imagens, vídeos, áudios,
 documentos, legendas e links** de uma ou mais conversas, numerados na **ordem da
 conversa** (0001, 0002…), soltos, em pastas por data ou em ZIP, com um índice em
 planilha para cada conversa. Tudo acontece no seu computador.
 
 <p align="center">
-  <img src="docs/capturas/popup-no-navegador.png" alt="Popup do WhatSave aberto pela barra de extensões sobre a aba do WhatsApp Web" width="720">
+  <img src="docs/capturas/popup-no-navegador.png" alt="Popup do SaveChat aberto pela barra de extensões sobre a aba do WhatsApp Web" width="720">
 </p>
 
 ## Sumário
@@ -114,13 +114,13 @@ As capturas usam conversas de exemplo e são geradas a partir do popup real pelo
 
 ## Instalação
 
-O WhatSave não está nas lojas de extensões. Os pacotes prontos ficam na página de
+O SaveChat não está nas lojas de extensões. Os pacotes prontos ficam na página de
 [Releases](https://github.com/RudaGabriel/WhatSave/releases/latest); cada release traz
 somente os arquivos necessários para instalar e as notas daquela versão.
 
 **Chrome ou Edge**
 
-1. Baixe **WhatSave-X.Y.Z.zip** da [versão mais recente](https://github.com/RudaGabriel/WhatSave/releases/latest)
+1. Baixe **SaveChat-X.Y.Z.zip** da [versão mais recente](https://github.com/RudaGabriel/WhatSave/releases/latest)
    e extraia a pasta. Ou clone o repositório:
    ```sh
    git clone https://github.com/RudaGabriel/WhatSave.git
@@ -129,11 +129,13 @@ somente os arquivos necessários para instalar e as notas daquela versão.
 3. Ative o **Modo do desenvolvedor**.
 4. Clique em **Carregar sem compactação** (no Edge, pode aparecer como **Carregar
    desempacotada**) e selecione a pasta que contém o `manifest.json`.
-5. Fixe o ícone do WhatSave na barra de extensões para acessá-lo com um clique.
+5. Fixe o ícone do SaveChat na barra de extensões para acessá-lo com um clique. O ícone é um
+   balão de conversa claro com uma seta de download sobre um fundo âmbar, com balões
+   translúcidos ao fundo que representam a exportação de várias mensagens de uma vez.
 
 **Firefox para computador (140 ou superior)**
 
-1. Baixe **WhatSave-X.Y.Z-firefox.zip** e extraia a pasta.
+1. Baixe **SaveChat-X.Y.Z-firefox.zip** e extraia a pasta.
 2. Abra `about:debugging#/runtime/this-firefox`.
 3. Clique em **Carregar extensão temporária** e selecione o `manifest.json` da pasta extraída.
 
@@ -142,13 +144,13 @@ novamente na próxima vez. O Firefox para Android não aceita o pacote, porque e
 assinadas pela Mozilla.
 
 **Atualização:** baixe o pacote da versão nova (ou execute `git pull`), substitua a pasta
-extraída e clique no ícone de recarregar do WhatSave em `chrome://extensions`. Se o WhatsApp
+extraída e clique no ícone de recarregar do SaveChat em `chrome://extensions`. Se o WhatsApp
 Web já estiver aberto, a extensão recarrega a aba automaticamente para usar a versão nova.
 
 ## Uso no dia a dia
 
 Abra o [WhatsApp Web](https://web.whatsapp.com), entre na sua conta e clique no ícone do
-WhatSave. Se o WhatsApp Web não estiver aberto, a extensão abre uma aba nova; reabra o
+SaveChat. Se o WhatsApp Web não estiver aberto, a extensão abre uma aba nova; reabra o
 popup quando a página terminar de carregar.
 
 | Para… | Faça isto |
@@ -215,8 +217,8 @@ Exemplo: `0001_Celular do Caixa 1_2026-09-23_15-30-45_Pedido 12.jpg`
 
 | Modo | Local |
 |---|---|
-| Arquivos soltos | `Downloads/WhatSave/<Conversa>/` (ou `.../<Conversa>/AAAA/MM/` com pastas por data). |
-| ZIP | Raiz de `Downloads`, como `<Conversa>_WhatSave.zip` (ou `_parte01`, `_parte02`…). Cada parte tem até 1 GB; com pastas por data, os arquivos ficam em `AAAA/MM/` dentro do ZIP. |
+| Arquivos soltos | `Downloads/SaveChat/<Conversa>/` (ou `.../<Conversa>/AAAA/MM/` com pastas por data). |
+| ZIP | Raiz de `Downloads`, como `<Conversa>_SaveChat.zip` (ou `_parte01`, `_parte02`…). Cada parte tem até 1 GB; com pastas por data, os arquivos ficam em `AAAA/MM/` dentro do ZIP. |
 | Índice CSV | `<Conversa>_indice.csv` na pasta da conversa; no ZIP, dentro da última parte. Pode ser aberto no Excel com acentos corretos (UTF-8 com BOM); separador `;` em português e `,` em inglês. |
 | Arquivos soltos acima de 40 MB | Raiz de `Downloads`, com o nome da conversa no início, porque a comunicação interna da extensão aceita no máximo 64 MB por mensagem. No ZIP, esse limite não se aplica. |
 
@@ -260,7 +262,7 @@ As preferências do popup ficam no armazenamento local do próprio navegador.
 
 ## Privacidade
 
-O WhatSave não tem servidores, telemetria nem análise de uso.
+O SaveChat não tem servidores, telemetria nem análise de uso.
 
 - **Nada sai do seu computador:** os arquivos são salvos diretamente na pasta **Downloads**. As
   mídias são baixadas do próprio WhatsApp, pela sua sessão do WhatsApp Web, e nenhum dado é
@@ -386,10 +388,12 @@ releases e `historico-versoes.json`, com o commit de cada versão antiga), `CHAN
 **Versões e releases:** cada arquivo tem a própria versão no cabeçalho, e o
 [CHANGELOG.md](CHANGELOG.md) guarda o histórico completo e a tabela de versões atuais. As
 releases são criadas automaticamente pelo GitHub Actions quando uma versão nova chega à branch
-principal; cada uma traz `WhatSave-<versão>.zip` (Chrome/Edge), `WhatSave-<versão>-firefox.zip`
-(a partir da 1.5.0) e as notas tiradas do CHANGELOG. As versões antigas são publicadas pelo
-modo **historico** do mesmo workflow (**Actions → Releases → Run workflow**), que cria somente
-as releases que ainda não existem.
+principal; cada uma traz `SaveChat-<versão>.zip` (Chrome/Edge), `SaveChat-<versão>-firefox.zip`
+(Firefox) e as notas tiradas do CHANGELOG. As versões antigas são publicadas pelo modo
+**historico** do mesmo workflow (**Actions → Releases → Run workflow**), que cria somente as
+releases que ainda não existem. As versões anteriores à 1.7.0 foram publicadas com o nome
+antigo (WhatSave) e mantêm esse nome nos arquivos das releases (`WhatSave-<versão>.zip` e, a
+partir da 1.5.0, `WhatSave-<versão>-firefox.zip`).
 
 ## Limitações conhecidas
 
@@ -404,7 +408,7 @@ as releases que ainda não existem.
   mensagens como lidas.
 - **Firefox.** A extensão é carregada como temporária e não é instalável no Firefox para Android.
 - **Mudanças no WhatsApp Web.** O WhatsApp Web muda com frequência; se algo deixar de
-  funcionar, verifique se há uma versão nova do WhatSave.
+  funcionar, verifique se há uma versão nova do SaveChat.
 
 ## Solução de problemas
 
@@ -414,6 +418,8 @@ as releases que ainda não existem.
 - **"Versão anterior na aba":** a extensão recarrega o WhatsApp Web automaticamente; aguarde e reabra.
 - **A interface aparece em outro idioma:** o idioma segue a primeira preferência do navegador.
   Altere-a e reabra a extensão.
+- **Não encontro as exportações antigas:** a partir da versão 1.7.0, os arquivos são salvos em
+  `Downloads/SaveChat`. As exportações feitas antes dessa versão continuam em `Downloads/WhatSave`.
 - **Faltam mídias antigas:** selecione a conversa, use **Carregar mais mensagens** e exporte
   novamente.
 - **"Não há mensagens anteriores disponíveis":** todo o histórico disponível no WhatsApp Web
@@ -452,15 +458,17 @@ as releases que ainda não existem.
 ## Contribuição
 
 Relatos de problemas (issues) e pull requests são bem-vindos. Ao relatar um problema, informe o navegador e a versão
-dele, a versão do WhatSave e a mensagem exibida no quadro **Atividade**. As regras de
+dele, a versão do SaveChat e a mensagem exibida no quadro **Atividade**. As regras de
 contribuição (idioma, tom formal, exemplos neutros, versionamento por arquivo e ciclo de
 verificação) estão em [CLAUDE.md](CLAUDE.md); antes de abrir um pull request, execute
 `npm run qualidade`.
 
 ## Créditos e licença
 
-- **Autor original:** [Jstarzz](https://github.com/Jstarzz), criador do WhatSave.
+- **Autor original:** [Jstarzz](https://github.com/Jstarzz), criador do projeto.
 - **Edição, análise e manutenção desta versão:** Ruda Gabriel.
+
+Os créditos ficam somente na documentação do projeto (arquivos .md) e no LICENSE; o aplicativo não exibe nomes de autores.
 
 Código sob a licença [MIT](LICENSE). A biblioteca wa-js em `inpage/vendor` segue a própria
 licença (Apache-2.0), e o fflate, a licença MIT.
