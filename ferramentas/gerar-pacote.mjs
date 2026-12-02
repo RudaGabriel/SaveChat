@@ -1,7 +1,6 @@
-// WhatSave — ferramentas/gerar-pacote.mjs
-// Versão 1.6.0 (2026-12-01): gera os pacotes de instalação. O pacote do Chrome e do
-// Edge sempre é gerado; o do Firefox, a partir da versão 1.5.0.
-// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+// SaveChat — ferramentas/gerar-pacote.mjs
+// Versão 1.7.0 (2026-12-02): pacotes SaveChat-<versão>.zip (versões anteriores à 1.7.0 mantêm
+// WhatSave-<versão>.zip); cabeçalho sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Uso: npm run pacote -- [--origem <pasta>] [--saida <pasta>] [--versao <X.Y.Z>]
@@ -11,7 +10,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { zipSync } from 'fflate';
 import {
-  faltandoArquivos, listarArquivosDeInstalacao, manifestoFirefox, versaoComFirefox
+  faltandoArquivos, listarArquivosDeInstalacao, manifestoFirefox, versaoComFirefox, nomeDoProduto
 } from './pacote.mjs';
 
 const RAIZ_PROJETO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -57,14 +56,14 @@ export function montarPacotes({ origem, saida, versao = null }) {
 
   mkdirSync(saida, { recursive: true });
   const gerados = [];
-  const chrome = join(saida, `WhatSave-${alvo}.zip`);
+  const chrome = join(saida, `${nomeDoProduto(alvo)}-${alvo}.zip`);
   writeFileSync(chrome, montarZip(raiz, arquivos));
-  gerados.push({ nome: `WhatSave-${alvo}.zip`, caminho: chrome, arquivos: arquivos.length });
+  gerados.push({ nome: `${nomeDoProduto(alvo)}-${alvo}.zip`, caminho: chrome, arquivos: arquivos.length });
 
   if (versaoComFirefox(alvo)) {
-    const firefox = join(saida, `WhatSave-${alvo}-firefox.zip`);
+    const firefox = join(saida, `${nomeDoProduto(alvo)}-${alvo}-firefox.zip`);
     writeFileSync(firefox, montarZip(raiz, arquivos, manifestoFirefox(manifesto)));
-    gerados.push({ nome: `WhatSave-${alvo}-firefox.zip`, caminho: firefox, arquivos: arquivos.length });
+    gerados.push({ nome: `${nomeDoProduto(alvo)}-${alvo}-firefox.zip`, caminho: firefox, arquivos: arquivos.length });
   }
   return { versao: alvo, pacotes: gerados };
 }

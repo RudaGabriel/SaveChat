@@ -1,13 +1,9 @@
 {
-  "name": "whatsave",
-  "version": "1.6.6",
+  "name": "savechat",
+  "version": "1.7.0",
   "description": "Extensão de navegador para exportar em massa mídias, legendas e links do WhatsApp Web, na ordem cronológica da conversa.",
   "private": true,
   "license": "MIT",
-  "author": "Ruda Gabriel",
-  "contributors": [
-    "Jstarzz (autor original)"
-  ],
   "homepage": "https://github.com/RudaGabriel/WhatSave",
   "repository": {
     "type": "git",

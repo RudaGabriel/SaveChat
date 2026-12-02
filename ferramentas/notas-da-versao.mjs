@@ -1,13 +1,13 @@
-// WhatSave — ferramentas/notas-da-versao.mjs
-// Versão 1.6.0 (2026-12-01): monta o texto de cada release a partir do CHANGELOG.
-// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+// SaveChat — ferramentas/notas-da-versao.mjs
+// Versão 1.7.0 (2026-12-02): instruções de instalação com o nome do pacote conforme a versão
+// (SaveChat a partir da 1.7.0); cabeçalho sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Uso: node ferramentas/notas-da-versao.mjs <versao> [--changelog <arquivo>] [--saida <arquivo>]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { versaoComFirefox } from './pacote.mjs';
+import { nomeDoProduto, versaoComFirefox } from './pacote.mjs';
 
 const RAIZ_PROJETO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -32,6 +32,7 @@ export function extrairSecaoChangelog(texto, versao) {
 // Texto da release: a seção do CHANGELOG da versão, instruções de instalação e o
 // link para o histórico completo.
 export function montarNotasDaRelease({ secao, versao }) {
+  const nome = nomeDoProduto(versao);
   const linhas = [
     secao.trimEnd(),
     '',
@@ -39,14 +40,14 @@ export function montarNotasDaRelease({ secao, versao }) {
     '',
     '### Como instalar',
     '',
-    `1. Baixe \`WhatSave-${versao}.zip\` nesta página e extraia a pasta.`,
+    `1. Baixe \`${nome}-${versao}.zip\` nesta página e extraia a pasta.`,
     '2. No Chrome ou no Edge, abra `chrome://extensions` (ou `edge://extensions`), ative o **Modo do desenvolvedor** e clique em **Carregar sem compactação**.',
     '3. Selecione a pasta extraída.'
   ];
   if (versaoComFirefox(versao)) {
     linhas.push(
       '',
-      `Para testar no Firefox 140 ou superior (computador), baixe \`WhatSave-${versao}-firefox.zip\`, extraia-o e carregue o \`manifest.json\` em \`about:debugging\` como extensão temporária. Ela é removida ao fechar o navegador.`
+      `Para testar no Firefox 140 ou superior (computador), baixe \`${nome}-${versao}-firefox.zip\`, extraia-o e carregue o \`manifest.json\` em \`about:debugging\` como extensão temporária. Ela é removida ao fechar o navegador.`
     );
   }
   linhas.push(

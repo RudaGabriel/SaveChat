@@ -1,10 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="WhatSave">
-  <rect width="512" height="512" rx="112" fill="#15130f"/>
-  <rect x="80" y="80" width="352" height="256" rx="72" fill="#e8a33d"/>
-  <path d="M150 300 L118 404 L240 326 Z" fill="#e8a33d"/>
-  <g fill="none" stroke="#15130f" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M256 124 V250"/>
-    <path d="M190 186 L256 252 L322 186"/>
-    <path d="M176 300 H336"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="SaveChat">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb447"/>
+      <stop offset="1" stop-color="#df7a1e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#fundo)"/>
+  <g fill="#fffaf3">
+    <rect x="56" y="88" width="400" height="300" rx="96"/>
+    <path d="M120 350 L84 452 L230 380 Z"/>
+  </g>
+  <g fill="none" stroke="#e0801f" stroke-width="50" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 150 V262 M194 202 L256 264 L318 202"/>
+    <path d="M176 326 H336"/>
   </g>
 </svg>

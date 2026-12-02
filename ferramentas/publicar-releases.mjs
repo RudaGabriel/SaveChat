@@ -1,6 +1,6 @@
-// WhatSave — ferramentas/publicar-releases.mjs
-// Versão 1.6.6 (2026-12-01): textos e comentários revisados para o tom formal.
-// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+// SaveChat — ferramentas/publicar-releases.mjs
+// Versão 1.7.0 (2026-12-02): título da release com o nome do produto conforme a versão; cabeçalho
+// sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Modos:
@@ -15,7 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { montarPacotes } from './gerar-pacote.mjs';
 import { extrairSecaoChangelog, montarNotasDaRelease } from './notas-da-versao.mjs';
-import { compararVersoes } from './pacote.mjs';
+import { compararVersoes, nomeDoProduto } from './pacote.mjs';
 
 const RAIZ_PROJETO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ARQUIVO_HISTORICO = join(RAIZ_PROJETO, '.github', 'historico-versoes.json');
@@ -52,7 +52,7 @@ export function listarVersoesPublicadas(repositorio) {
 // Extrai a árvore do commit em uma pasta temporária, sem depender do checkout atual.
 // Se a extração falhar, a pasta criada é removida antes de o erro subir.
 function extrairCommit(commit) {
-  const pasta = mkdtempSync(join(tmpdir(), 'whatsave-release-'));
+  const pasta = mkdtempSync(join(tmpdir(), 'savechat-release-'));
   try {
     const tar = execFileSync('git', ['archive', commit], { cwd: RAIZ_PROJETO, maxBuffer: 512 * 1024 * 1024 });
     execFileSync('tar', ['-x', '-f', '-', '-C', pasta], { input: tar });
@@ -77,7 +77,7 @@ export function publicarVersao({ versao, commit, ultima, repositorio, changelog,
     const secao = extrairSecaoChangelog(readFileSync(changelog, 'utf8'), versao);
     if (!secao) throw new Error(`O CHANGELOG não tem a seção "## Extensão ${versao}".`);
 
-    const saida = mkdtempSync(join(tmpdir(), `whatsave-pacotes-${versao}-`));
+    const saida = mkdtempSync(join(tmpdir(), `savechat-pacotes-${versao}-`));
     temporarios.push(saida);
     const { pacotes } = montarPacotes({ origem: pasta, saida, versao });
     const notas = join(saida, 'NOTAS.md');
@@ -90,7 +90,7 @@ export function publicarVersao({ versao, commit, ultima, repositorio, changelog,
       'release', 'create', `v${versao}`,
       '--repo', repositorio,
       '--target', commit,
-      '--title', `WhatSave ${versao}`,
+      '--title', `${nomeDoProduto(versao)} ${versao}`,
       '--notes-file', notas,
       `--latest=${ultima ? 'true' : 'false'}`,
       ...pacotes.map((p) => p.caminho)

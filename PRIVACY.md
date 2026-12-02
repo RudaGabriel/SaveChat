@@ -1,11 +1,11 @@
-# Política de privacidade — WhatSave
+# Política de privacidade — SaveChat
 
-O WhatSave não coleta, não armazena em servidores, não transmite e não vende
+O SaveChat não coleta, não armazena em servidores, não transmite e não vende
 nenhum dado.
 
 ## O que a extensão faz
 
-O WhatSave funciona somente em `web.whatsapp.com`, dentro da sua própria sessão
+O SaveChat funciona somente em `web.whatsapp.com`, dentro da sua própria sessão
 do WhatsApp Web. Quando você escolhe uma conversa e inicia a exportação, a
 extensão lê as mensagens e mídias que o próprio WhatsApp Web já carregou no seu
 navegador e salva os arquivos no seu computador, usando o recurso de downloads

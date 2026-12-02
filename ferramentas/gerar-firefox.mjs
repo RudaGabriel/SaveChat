@@ -1,7 +1,6 @@
-// WhatSave — ferramentas/gerar-firefox.mjs
-// Versão 1.6.0 (2026-12-01): gera a pasta da extensão para o Firefox (dist/firefox),
-// com o manifesto ajustado por ferramentas/pacote.mjs.
-// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+// SaveChat — ferramentas/gerar-firefox.mjs
+// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
+// (os créditos ficam somente na documentação).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // O manifest.json do repositório é o do Chrome (background.service_worker). O Firefox

@@ -1,6 +1,6 @@
-// WhatSave — testes/datas.test.js
-// Versão 1.4.0 (2026-11-13): filtro de período.
-// Autor: Ruda Gabriel.
+// SaveChat — testes/datas.test.js
+// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
+// (os créditos ficam somente na documentação).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
 

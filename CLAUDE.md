@@ -1,8 +1,8 @@
 # Regras do projeto (para o assistente de código)
 
-Projeto: **WhatSave**, extensão de navegador (Manifest V3) que exporta mídias,
-legendas e links do WhatsApp Web. Autor original: Jstarzz. Edição, análise e
-manutenção: Ruda Gabriel.
+Projeto: **SaveChat** (antigo WhatSave), extensão de navegador (Manifest V3) que
+exporta mídias, legendas e links do WhatsApp Web. Autor original: Jstarzz. Edição,
+análise e manutenção: Ruda Gabriel.
 
 ## Ciclo de verificação
 
@@ -39,12 +39,17 @@ O trabalho é distribuído em três níveis, conforme o raciocínio que a tarefa
 - **Código à prova de erros:** antes de entregar, procurar bugs e cenários de erro
   no próprio diff (entradas inválidas, rede caindo, aba fechada no meio, arquivos
   grandes, limites do navegador, Windows, celular) e corrigir.
-- **Changelog:** o cabeçalho de cada arquivo traz só a entrada da versão atual (mais
-  a linha "Histórico completo das versões: CHANGELOG.md no repositório."). O
-  histórico completo fica no `CHANGELOG.md`: nova entrada no topo da seção do
-  arquivo e tabela de versões atualizada. Toda mudança de código sobe a versão do
-  arquivo. Arquivos JSON (sem comentários) ficam apenas na tabela e na seção do
-  `CHANGELOG.md`.
+- **Changelog:** o cabeçalho de cada arquivo traz só a entrada da versão atual, neste
+  formato: (1) a primeira linha, `// SaveChat — <caminho do arquivo>` (por exemplo,
+  `// SaveChat — inpage/app.js`); (2) a linha da versão atual, no formato
+  `Versão X.Y.Z (AAAA-MM-DD): <resumo>`; (3) a linha
+  "Histórico completo das versões: CHANGELOG.md no repositório." Não há linha de autor:
+  os créditos ficam somente nos arquivos `.md` e no `LICENSE`. Em CSS e HTML, o mesmo
+  conteúdo fica dentro do comentário de bloco (`/* ... */` ou `<!-- ... -->`), com
+  `SaveChat — <caminho do arquivo>` na primeira linha do comentário. O histórico
+  completo fica no `CHANGELOG.md`: nova entrada no topo da seção do arquivo e tabela
+  de versões atualizada. Toda mudança de código sobe a versão do arquivo. Arquivos
+  JSON (sem comentários) ficam apenas na tabela e na seção do `CHANGELOG.md`.
 - **README sempre atualizado:** toda mudança que o usuário perceba (recurso novo,
   tela, opção, comando interno, arquivo, dependência, versão, quantidade de testes)
   atualiza o `README.md` no mesmo PR — badges de versão/testes, badges de
@@ -55,9 +60,11 @@ O trabalho é distribuído em três níveis, conforme o raciocínio que a tarefa
   pessoas, clientes, lojas ou marcas (ex.: "Celular do Caixa 1", VENDEDOR A,
   FULANO). Números de telefone de teste só com zeros (ex.: `5500000000001`).
 - **Projeto autônomo:** sem menções a outros projetos nem citações de terceiros.
-  Os créditos são do autor original, Jstarzz, e de Ruda Gabriel, responsável pela
-  edição, análise e manutenção (README, `LICENSE`, `package.json`, `manifest.json`,
-  rodapé do popup e cabeçalhos). A única exceção é a biblioteca wa-js em
+  Os créditos são do autor original, Jstarzz, e de Ruda Gabriel (edição, análise e
+  manutenção) e ficam somente nos arquivos `.md` do projeto (README e demais
+  documentos) e no `LICENSE` (exigido pela licença MIT). O aplicativo
+  (`manifest.json`, popup, textos da interface e cabeçalhos dos arquivos de código)
+  não exibe nomes de autores. A única exceção é a biblioteca wa-js em
   `inpage/vendor`, cuja licença exige manter o aviso de direitos autorais.
 - **Informações sempre atuais:** a cada mudança, procurar e corrigir no projeto
   inteiro o que ficou desatualizado — README (badges, versões, contagem de testes,

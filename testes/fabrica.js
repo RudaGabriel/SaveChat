@@ -1,6 +1,6 @@
-// WhatSave — testes/fabrica.js
-// Versão 1.4.0 (2026-11-13): fábrica de mensagens simuladas para os testes.
-// Autor: Ruda Gabriel.
+// SaveChat — testes/fabrica.js
+// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
+// (os créditos ficam somente na documentação).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
 

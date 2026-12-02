@@ -1,7 +1,6 @@
-// WhatSave — inpage/app.js
-// Versão 1.6.6 (2026-12-01): comentários revisados para o tom formal ("ordem da conversa", sem expressões
-// coloquiais); versão do app (APP_VERSION) 1.6.6.
-// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+// SaveChat — inpage/app.js
+// Versão 1.7.0 (2026-12-02): pasta Downloads/SaveChat e ZIP <Conversa>_SaveChat.zip; versão do app
+// (APP_VERSION) 1.7.0; cabeçalho sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Executado no contexto principal (MAIN world) da página do WhatsApp Web, por
@@ -12,7 +11,7 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.6.6';
+  const APP_VERSION = '1.7.0';
 
   // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
   // comando; sem ele, o idioma é o do próprio navegador.
@@ -2373,7 +2372,7 @@
   // sem ZIP64 aceita no máximo 4 GiB e 65.535 entradas).
   const LIMITE_PARTE_ZIP_BYTES = 1024 * 1024 * 1024;
   const LIMITE_ITENS_ZIP = 65000;
-  const PASTA_DOWNLOADS = 'WhatSave';
+  const PASTA_DOWNLOADS = 'SaveChat';
 
   function formatarTamanho(bytes) {
     const n = Number(bytes) || 0;
@@ -2697,7 +2696,7 @@
         if (!parte.length) return;
         numeroParte++;
         const sufixo = (ultima && numeroParte === 1) ? '' : `_parte${String(numeroParte).padStart(2, '0')}`;
-        const zipName = `${chatFolder}_WhatSave${sufixo}.zip`;
+        const zipName = `${chatFolder}_SaveChat${sufixo}.zip`;
         log(T('app.gerandoZip', { zip: zipName, tamanho: formatarTamanho(bytesParte) }));
         const blob = makeZip(parte);
         const res = saveBlobFromPage(blob, zipName);

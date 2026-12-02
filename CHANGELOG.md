@@ -1,4 +1,4 @@
-# Histórico de versões — WhatSave
+# Histórico de versões — SaveChat (antigo WhatSave)
 
 Todas as mudanças relevantes do projeto ficam registradas aqui. A entrada mais
 recente fica sempre no topo de cada seção. O cabeçalho de cada arquivo traz
@@ -10,56 +10,62 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 | Arquivo | Versão | Data |
 |---|---|---|
-| `manifest.json` | 1.6.6 | 2026-12-01 |
-| `package.json` | 1.6.6 | 2026-12-01 |
-| `background.js` | 1.4.0 | 2026-11-13 |
-| `content.js` | 1.6.6 | 2026-12-01 |
-| `popup.html` | 1.6.6 | 2026-12-01 |
-| `popup.js` | 1.6.6 | 2026-12-01 |
-| `popup.css` | 1.6.3 | 2026-12-01 |
-| `inpage/app.js` | 1.6.6 | 2026-12-01 |
-| `testes/ambiente.js` | 1.6.0 | 2026-12-01 |
-| `testes/fabrica.js` | 1.4.0 | 2026-11-13 |
-| `testes/executar.mjs` | 1.4.0 | 2026-11-13 |
-| `testes/verificar-sintaxe.mjs` | 1.6.0 | 2026-12-01 |
-| `testes/datas.test.js` | 1.4.0 | 2026-11-13 |
-| `testes/legendas.test.js` | 1.6.6 | 2026-12-01 |
-| `testes/links.test.js` | 1.4.0 | 2026-11-13 |
-| `testes/nomes.test.js` | 1.6.6 | 2026-12-01 |
-| `testes/ordem.test.js` | 1.4.0 | 2026-11-13 |
-| `testes/projeto.test.js` | 1.6.5 | 2026-12-01 |
-| `testes/zip.test.js` | 1.5.0 | 2026-11-16 |
-| `testes/navegador/popup.mjs` | 1.6.6 | 2026-12-01 |
-| `testes/carregar-mais.test.js` | 1.4.3 | 2026-11-16 |
-| `testes/navegador/carregar-mais.mjs` | 1.6.6 | 2026-12-01 |
-| `ferramentas/gerar-firefox.mjs` | 1.6.0 | 2026-12-01 |
-| `ferramentas/atualizar-fflate.mjs` | 1.5.0 | 2026-11-16 |
-| `eslint.config.mjs` | 1.6.1 | 2026-12-01 |
-| `CLAUDE.md` | 1.3.0 | 2026-12-02 |
+| `manifest.json` | 1.7.0 | 2026-12-02 |
+| `package.json` | 1.7.0 | 2026-12-02 |
+| `background.js` | 1.7.0 | 2026-12-02 |
+| `content.js` | 1.7.0 | 2026-12-02 |
+| `popup.html` | 1.7.0 | 2026-12-02 |
+| `popup.js` | 1.7.0 | 2026-12-02 |
+| `popup.css` | 1.7.0 | 2026-12-02 |
+| `inpage/app.js` | 1.7.0 | 2026-12-02 |
+| `testes/ambiente.js` | 1.7.0 | 2026-12-02 |
+| `testes/fabrica.js` | 1.7.0 | 2026-12-02 |
+| `testes/executar.mjs` | 1.7.0 | 2026-12-02 |
+| `testes/verificar-sintaxe.mjs` | 1.7.0 | 2026-12-02 |
+| `testes/datas.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/legendas.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/links.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/nomes.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/ordem.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/projeto.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/zip.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/navegador/popup.mjs` | 1.7.0 | 2026-12-02 |
+| `testes/carregar-mais.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/navegador/carregar-mais.mjs` | 1.7.0 | 2026-12-02 |
+| `ferramentas/gerar-firefox.mjs` | 1.7.0 | 2026-12-02 |
+| `ferramentas/atualizar-fflate.mjs` | 1.7.0 | 2026-12-02 |
+| `eslint.config.mjs` | 1.7.0 | 2026-12-02 |
+| `CLAUDE.md` | 1.4.0 | 2026-12-02 |
 | `.claude/agents/executor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/agents/revisor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/skills/verificar/SKILL.md` | 1.0.0 | 2026-11-30 |
-| `inpage/i18n.js` | 1.6.6 | 2026-12-01 |
-| `testes/i18n.test.js` | 1.6.0 | 2026-12-01 |
-| `testes/opcoes.test.js` | 1.6.6 | 2026-12-01 |
-| `testes/pacote.test.js` | 1.6.1 | 2026-12-01 |
-| `testes/releases.test.js` | 1.6.0 | 2026-12-01 |
-| `testes/icones.test.js` | 1.6.0 | 2026-12-01 |
-| `ferramentas/pacote.mjs` | 1.6.6 | 2026-12-01 |
-| `ferramentas/gerar-pacote.mjs` | 1.6.0 | 2026-12-01 |
-| `ferramentas/notas-da-versao.mjs` | 1.6.0 | 2026-12-01 |
-| `ferramentas/publicar-releases.mjs` | 1.6.6 | 2026-12-01 |
-| `ferramentas/gerar-icones.mjs` | 1.6.6 | 2026-12-01 |
-| `ferramentas/gerar-capturas.mjs` | 1.6.5 | 2026-12-01 |
-| `.github/workflows/release.yml` | 1.6.0 | 2026-12-01 |
+| `inpage/i18n.js` | 1.7.0 | 2026-12-02 |
+| `testes/i18n.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/opcoes.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/pacote.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/releases.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/icones.test.js` | 1.7.0 | 2026-12-02 |
+| `ferramentas/pacote.mjs` | 1.7.0 | 2026-12-02 |
+| `ferramentas/gerar-pacote.mjs` | 1.7.0 | 2026-12-02 |
+| `ferramentas/notas-da-versao.mjs` | 1.7.0 | 2026-12-02 |
+| `ferramentas/publicar-releases.mjs` | 1.7.0 | 2026-12-02 |
+| `ferramentas/gerar-icones.mjs` | 1.7.0 | 2026-12-02 |
+| `ferramentas/gerar-capturas.mjs` | 1.7.0 | 2026-12-02 |
+| `.github/workflows/release.yml` | 1.7.0 | 2026-12-02 |
 | `.github/historico-versoes.json` | 1.0.0 | 2026-12-01 |
-| `_locales/en/messages.json` | 1.0.0 | 2026-12-01 |
-| `_locales/pt_BR/messages.json` | 1.0.0 | 2026-12-01 |
-| `_locales/pt/messages.json` | 1.6.0 | 2026-12-01 |
-| `_locales/pt_PT/messages.json` | 1.0.0 | 2026-12-01 |
-| `design/icone/icone.svg` | 1.0.0 | 2026-12-01 |
-| `design/icone/icone-pequeno.svg` | 1.0.0 | 2026-12-01 |
-| `assets/logo.svg` | 1.1.0 | 2026-12-01 |
+| `_locales/en/messages.json` | 1.7.0 | 2026-12-02 |
+| `_locales/pt_BR/messages.json` | 1.7.0 | 2026-12-02 |
+| `_locales/pt/messages.json` | 1.7.0 | 2026-12-02 |
+| `_locales/pt_PT/messages.json` | 1.7.0 | 2026-12-02 |
+| `design/icone/icone.svg` | 1.7.0 | 2026-12-02 |
+| `design/icone/icone-pequeno.svg` | 1.7.0 | 2026-12-02 |
+| `assets/logo.svg` | 1.7.0 | 2026-12-02 |
+
+## Extensão 1.7.0 (2026-12-02)
+
+- **Novo nome: SaveChat.** A extensão passa a se chamar SaveChat (antes WhatSave), um nome que não usa a marca de terceiros. Mudam o nome na lista de extensões, o título do popup, a pasta `Downloads/SaveChat/`, o ZIP `<Conversa>_SaveChat.zip` e os pacotes `SaveChat-<versão>.zip` e `SaveChat-<versão>-firefox.zip`. As releases das versões anteriores mantêm o nome WhatSave, com que foram publicadas. O identificador da extensão no Firefox não muda, para que a atualização funcione normalmente.
+- **Ícone novo:** um balão de conversa claro com uma seta de download sobre um fundo âmbar, com balões translúcidos ao fundo que representam a exportação de várias mensagens de uma vez. O desenho é original, sem logotipos nem cores de marcas de terceiros, e tem uma versão simplificada para os tamanhos pequenos (16 e 32 pixels).
+- **Créditos somente na documentação:** o aplicativo deixa de exibir nomes de autores (rodapé do popup, manifesto e cabeçalhos dos arquivos). Os créditos ao autor original, Jstarzz, e a Ruda Gabriel, responsável pela edição, análise e manutenção, ficam no README, nos demais documentos do projeto e no `LICENSE`.
 
 ## Desenvolvimento (2026-12-02, sem nova versão da extensão)
 
@@ -162,6 +168,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `manifest.json`
 
+- **1.7.0** (2026-12-02): versão 1.7.0; título do botão SaveChat; campo "author" removido (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): versão 1.6.6.
 - **1.6.5** (2026-12-01): versão 1.6.5.
 - **1.6.4** (2026-12-01): versão 1.6.4.
@@ -179,6 +186,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `package.json`
 
+- **1.7.0** (2026-12-02): versão 1.7.0; nome do pacote "savechat"; campos "author" e "contributors" removidos (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): versão 1.6.6.
 - **1.6.5** (2026-12-01): versão 1.6.5.
 - **1.6.4** (2026-12-01): versão 1.6.4.
@@ -194,11 +202,13 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `background.js`
 
+- **1.7.0** (2026-12-02): registro com o prefixo [SaveChat]; cabeçalho sem linha de autor.
 - **1.4.0** (2026-11-13): textos e comentários em português; nome de arquivo normalizado (sem `..`, sem barras invertidas ou segmentos vazios); registro com o prefixo `[WhatSave]`.
 - **1.2.0**: versão original.
 
 ### `content.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): textos e comentários revisados para o tom formal.
 - **1.6.3** (2026-12-01): avisa a página quando o popup é fechado (fim da conexão `wamd-popup`), para que as atividades iniciadas por ele sejam interrompidas.
 - **1.4.0** (2026-11-13): textos e comentários em português; aceita somente mensagens da própria janela.
@@ -206,6 +216,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.html`
 
+- **1.7.0** (2026-12-02): nome SaveChat no título e no topo; rodapé sem créditos de autoria (os créditos ficam somente na documentação); logotipo novo.
 - **1.6.6** (2026-12-01): textos de ajuda revisados para o tom formal e "Manter a ordem da conversa".
 - **1.6.3** (2026-12-01): caixa "Manter atividades ao fechar o popup" (`keepRunning`), com texto de ajuda.
 - **1.6.2** (2026-12-01): nome da conversa ao lado do título das estatísticas (`statsChatName`).
@@ -218,6 +229,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.js`
 
+- **1.7.0** (2026-12-02): título da janela SaveChat; versão do app (APP_VERSION) 1.7.0; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): comentários revisados para o tom formal; exemplo de nome de arquivo com "Conversa" (pt-BR) ou "Chat" (en-US); versão do app (APP_VERSION) 1.6.6.
 - **1.6.5** (2026-12-01): versão do app (APP_VERSION) 1.6.5.
 - **1.6.4** (2026-12-01): versão do app (APP_VERSION) 1.6.4.
@@ -235,6 +247,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.css`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.3** (2026-12-01): barras de rolagem finas e escuras (`scrollbar-color` e `::-webkit-scrollbar`), com a cor `--scroll`.
 - **1.6.2** (2026-12-01): título das estatísticas em linha com o nome da conversa, apagado e com reticências quando não cabe.
 - **1.6.0** (2026-12-01): botões de período e de seleção sem quebra de linha; linha de filtro de conversas; cabeçalhos de seção que quebram em telas estreitas.
@@ -244,6 +257,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/app.js`
 
+- **1.7.0** (2026-12-02): pasta Downloads/SaveChat e ZIP <Conversa>_SaveChat.zip; versão do app (APP_VERSION) 1.7.0; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): comentários revisados para o tom formal ("ordem da conversa", sem expressões coloquiais); versão do app (APP_VERSION) 1.6.6.
 - **1.6.5** (2026-12-01): versão do app (APP_VERSION) 1.6.5.
 - **1.6.4** (2026-12-01): `mesmaConversa` reconhece a mesma conversa em formatos de id diferentes; `conversaEstaAtiva` compara o objeto da conversa ativa; `aguardarConversaAberta` mede a cada 200 ms (até 3 s) sem exigir o id no `data-id`; a conversa já aberta não é reaberta; a rolagem segue assim que chegam mensagens; `aguardarConversaCarregada` espera até 0,6 s e termina imediatamente quando o armazenamento tem a conversa.
@@ -261,48 +275,58 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/ambiente.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.0** (2026-12-01): carrega o dicionário de textos e simula o idioma do navegador; devolve a janela simulada.
 - **1.5.0** (2026-11-16): opção de carregar o fflate; caminho absoluto para a cobertura.
 - **1.4.0** (2026-11-13): criado; carrega o `inpage/app.js` em contexto isolado do Node.
 
 ### `testes/fabrica.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.4.0** (2026-11-13): criado; fábrica de mensagens simuladas.
 
 ### `testes/executar.mjs`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.4.0** (2026-11-13): criado; executor portátil dos testes.
 
 ### `testes/verificar-sintaxe.mjs`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.0** (2026-12-01): inclui `inpage/i18n.js` na verificação de sintaxe.
 - **1.4.0** (2026-11-13): criado; verificação de sintaxe dos scripts.
 
 ### `testes/datas.test.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.4.0** (2026-11-13): criado; 4 testes do filtro de período.
 
 ### `testes/legendas.test.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): nomes de testes revisados para o tom formal.
 - **1.4.0** (2026-11-13): criado; 13 testes da recuperação de legendas.
 
 ### `testes/links.test.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.4.0** (2026-11-13): criado; 8 testes da extração de links.
 
 ### `testes/nomes.test.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): nomes de testes revisados para o tom formal.
 - **1.6.0** (2026-12-01): exemplo neutro ("Celular do Caixa 2"); testes do limite de 200 bytes e do corte que não divide emojis, bandeiras e sequências com ZWJ.
 - **1.4.0** (2026-11-13): criado; 11 testes dos nomes de arquivo.
 
 ### `testes/ordem.test.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.4.0** (2026-11-13): criado; 6 testes de ordenação e processamento em ordem.
 
 ### `testes/projeto.test.js`
 
+- **1.7.0** (2026-12-02): confere que os créditos ficam somente na documentação (sem autor no manifesto, no package.json, no popup e nos cabeçalhos); cabeçalho sem linha de autor.
 - **1.6.5** (2026-12-01): confere se todas as imagens locais citadas no README existem, incluindo o banner e o popup aberto no navegador.
 - **1.6.0** (2026-12-01): confere o idioma `pt` genérico em `_locales`, o badge de testes e a consistência das versões.
 - **1.5.1** (2026-11-30): 2 testes novos (agentes e skill de verificação; ausência de nomes de modelo); total de 13.
@@ -312,11 +336,13 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/zip.test.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.5.0** (2026-11-16): 2 testes novos (ZIP com o fflate e alternativa sem compressão); total de 6.
 - **1.4.0** (2026-11-13): criado; 4 testes do gerador de ZIP.
 
 ### `testes/navegador/popup.mjs`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): comentários revisados para o tom formal; exemplo de nome de arquivo com "Conversa" em português.
 - **1.6.3** (2026-12-01): confere a conexão com o content script, a opção "Manter atividades" e as barras de rolagem estilizadas.
 - **1.6.2** (2026-12-01): confere o nome da conversa nas estatísticas, o estilo apagado e as reticências em nomes longos.
@@ -327,10 +353,12 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/carregar-mais.test.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.4.3** (2026-11-16): criado; 5 testes do reconhecimento do botão de mensagens antigas e da medição.
 
 ### `testes/navegador/carregar-mais.mjs`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): mensagens revisadas para o tom formal.
 - **1.6.4** (2026-12-01): mede o tempo de cada cenário; conversa já aberta (sem nova abertura) e ids em outro formato (`@lid`), em que a espera não pode ir até o limite.
 - **1.6.1** (2026-12-01): cenário de primeiro clique, com a conversa ainda abrindo (falha sem a correção).
@@ -340,22 +368,26 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `ferramentas/gerar-firefox.mjs`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.0** (2026-12-01): a pasta de saída é avaliada por `avaliarPastaDeSaida` antes de ser apagada e recriada: recusa a raiz do disco, o projeto, pastas que o contêm e pastas do usuário que não são saídas deste pacote.
 - **1.5.0** (2026-11-16): declara `data_collection_permissions` (nenhuma coleta) e Firefox mínimo 140 (Android 142), conforme o web-ext.
 - **1.4.3** (2026-11-16): criado; gera o pacote do Firefox em `dist/firefox`.
 
 ### `ferramentas/atualizar-fflate.mjs`
 
+- **1.7.0** (2026-12-02): invólucro com o nome SaveChat; cabeçalho sem linha de autor.
 - **1.5.0** (2026-11-16): criado; gera `inpage/vendor/fflate.js` a partir do pacote npm, com invólucro que garante `window.fflate`.
 
 ### `eslint.config.mjs`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.1** (2026-12-01): o gerador de capturas usa as variáveis globais do navegador.
 - **1.6.0** (2026-12-01): inclui `inpage/i18n.js` nas regras de navegador.
 - **1.5.0** (2026-11-16): criado; regras recomendadas do ESLint para cada ambiente do projeto.
 
 ### `CLAUDE.md`
 
+- **1.4.0** (2026-12-02): nome SaveChat (antigo WhatSave); formato do cabeçalho dos arquivos sem linha de autor; créditos somente nos arquivos `.md` e no `LICENSE`.
 - **1.3.0** (2026-12-02): distribuição das tarefas em três níveis: simples (modelo mais econômico ou intermediário), análise moderada (modelo intermediário) e mais raciocínio (modelo mais capaz, que também coordena e revisa).
 - **1.2.0** (2026-12-01): regra de idioma (extensão bilíngue, repositório em pt-BR), ciclo de verificação e agentes.
 - **1.1.0** (2026-11-30): ciclo de verificação e papéis dos agentes adicionados; a regra "Antes de entregar" foi incorporada ao ciclo; título "Regras gerais" separa as regras do restante.
@@ -374,16 +406,19 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/i18n.js`
 
+- **1.7.0** (2026-12-02): nome SaveChat no título dos arquivos de link; chave popup.rodape2 (créditos no rodapé) removida nos dois idiomas; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): textos em português revisados para o tom formal (ajudas do popup, "Manter a ordem da conversa" e "Nenhum item encontrado com esses filtros"); chave nova `popup.conversaExemplo`.
 - **1.6.3** (2026-12-01): textos da opção "Manter atividades" e da interrupção ao fechar o popup.
 - **1.6.0** (2026-12-01): criado; dicionário de textos (pt-BR e en-US) e escolha automática do idioma pelo navegador; chaves sem uso removidas; textos de ajuda em tom formal.
 
 ### `testes/i18n.test.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.0** (2026-12-01): criado; testes de paridade entre os idiomas, de marcadores e de chaves usadas no código.
 
 ### `testes/opcoes.test.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): nomes de testes e mensagens revisados para o tom formal.
 - **1.6.4** (2026-12-01): testes da mesma conversa em formatos de id diferentes e das esperas curtas.
 - **1.6.3** (2026-12-01): testes da interrupção ao fechar o popup (processamento em ordem, exportação pelo popup, "Manter atividades" e exportação pelo console).
@@ -391,47 +426,57 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/pacote.test.js`
 
+- **1.7.0** (2026-12-02): pacotes SaveChat-<versão>.zip; versões antigas mantêm o nome WhatSave; cabeçalho sem linha de autor.
 - **1.6.1** (2026-12-01): o teste do gerador lê a versão do manifesto, em vez de fixá-la.
 - **1.6.0** (2026-12-01): criado; testes da lista de arquivos obrigatórios por versão, da pasta de saída do Firefox (posix e Windows), da identificação de saída anterior e do gerador.
 
 ### `testes/releases.test.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.0** (2026-12-01): criado; checagem do workflow pelo texto do YAML (sem Python), notas das releases, plano de publicação e opções do publicador.
 
 ### `testes/icones.test.js`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.0** (2026-12-01): criado; 3 testes dos ícones (tamanhos, transparência e cor da marca).
 
 ### `ferramentas/pacote.mjs`
 
+- **1.7.0** (2026-12-02): nomeDoProduto(versao): SaveChat a partir da 1.7.0 e WhatSave nas versões anteriores; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): textos e comentários revisados para o tom formal.
 - **1.6.0** (2026-12-01): criado; lista de arquivos de instalação e obrigatórios por versão (`arquivosObrigatorios`), manifesto do Firefox, `avaliarPastaDeSaida` e `ehSaidaDoPacoteFirefox`, que decidem se a pasta de saída pode ser apagada.
 
 ### `ferramentas/gerar-pacote.mjs`
 
+- **1.7.0** (2026-12-02): pacotes SaveChat-<versão>.zip (versões anteriores à 1.7.0 mantêm WhatSave-<versão>.zip); cabeçalho sem linha de autor.
 - **1.6.0** (2026-12-01): criado; gera os pacotes de instalação (Chrome/Edge e, a partir da 1.5.0, Firefox) e confere os arquivos obrigatórios da própria versão.
 
 ### `ferramentas/notas-da-versao.mjs`
 
+- **1.7.0** (2026-12-02): instruções de instalação com o nome do pacote conforme a versão (SaveChat a partir da 1.7.0); cabeçalho sem linha de autor.
 - **1.6.0** (2026-12-01): criado; monta o texto de cada release a partir do CHANGELOG (seção da versão, instruções de instalação e, a partir da 1.5.0, o pacote do Firefox para o computador).
 
 ### `ferramentas/publicar-releases.mjs`
 
+- **1.7.0** (2026-12-02): título da release com o nome do produto conforme a versão; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): textos e comentários revisados para o tom formal.
 - **1.6.0** (2026-12-01): criado; publica as releases que ainda não existem, com os pacotes e as notas; remove as pastas temporárias mesmo quando algo falha; `lerOpcoes` recusa opções desconhecidas e valores ausentes.
 
 ### `ferramentas/gerar-capturas.mjs`
 
+- **1.7.0** (2026-12-02): banner com o nome SaveChat e o ícone novo; cabeçalho sem linha de autor.
 - **1.6.5** (2026-12-01): também gera o banner do README (`docs/branding/banner.png`), a cena do popup aberto no navegador (`docs/capturas/popup-no-navegador.png`, com fundo neutro) e a captura do topo do popup usada nas duas imagens (`docs/capturas/popup-topo.png`).
 - **1.6.1** (2026-12-01): criado; gera as capturas de tela do README em `docs/capturas/`, com dados de exemplo neutros.
 
 ### `ferramentas/gerar-icones.mjs`
 
+- **1.7.0** (2026-12-02): gera os PNG do ícone novo do SaveChat; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): textos e comentários revisados para o tom formal.
 - **1.6.0** (2026-12-01): criado; gera os PNG de `icons/` a partir de `design/icone/` (`npm run icones`).
 
 ### `.github/workflows/release.yml`
 
+- **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.0** (2026-12-01): releases automáticas pela main e modo manual `historico` para as versões antigas; cabeçalho na versão atual.
 - **1.0.0** (2026-12-01): criado; workflow do GitHub Actions que cria as releases automaticamente.
 
@@ -441,28 +486,35 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `_locales/en/messages.json`
 
+- **1.7.0** (2026-12-02): nome da extensão: SaveChat.
 - **1.0.0** (2026-12-01): criado; nome e descrição da extensão em inglês (idioma padrão).
 
 ### `_locales/pt/messages.json`
 
+- **1.7.0** (2026-12-02): nome da extensão: SaveChat.
 - **1.6.0** (2026-12-01): criado; nome e descrição da extensão para qualquer variante do português (pt), com o mesmo texto do pt-BR.
 
 ### `_locales/pt_BR/messages.json`
 
+- **1.7.0** (2026-12-02): nome da extensão: SaveChat.
 - **1.0.0** (2026-12-01): criado; nome e descrição da extensão em português do Brasil.
 
 ### `_locales/pt_PT/messages.json`
 
+- **1.7.0** (2026-12-02): nome da extensão: SaveChat.
 - **1.0.0** (2026-12-01): criado; nome e descrição da extensão em português (variante pt-PT, com o mesmo texto do pt-BR).
 
 ### `design/icone/icone.svg`
 
+- **1.7.0** (2026-12-02): ícone novo: balão de conversa claro com uma seta de download sobre fundo âmbar em degradê, com dois balões translúcidos ao fundo (a exportação de várias mensagens de uma vez).
 - **1.0.0** (2026-12-01): criado; desenho do ícone (balão com seta de download).
 
 ### `design/icone/icone-pequeno.svg`
 
+- **1.7.0** (2026-12-02): versão simplificada do ícone novo para 16 e 32 pixels e para o logotipo do popup: um só balão, maior, com a seta de download mais espessa.
 - **1.0.0** (2026-12-01): criado; desenho simplificado do ícone para 16 e 32 px e para o logotipo do popup.
 
 ### `assets/logo.svg`
 
+- **1.7.0** (2026-12-02): logotipo do popup igual ao desenho simplificado do ícone novo.
 - **1.1.0** (2026-12-01): logotipo redesenhado com o desenho simplificado do ícone.

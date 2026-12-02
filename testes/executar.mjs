@@ -1,6 +1,6 @@
-// WhatSave — testes/executar.mjs
-// Versão 1.4.0 (2026-11-13): executor portátil dos testes (Windows, Linux e macOS).
-// Autor: Ruda Gabriel.
+// SaveChat — testes/executar.mjs
+// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
+// (os créditos ficam somente na documentação).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Lista os arquivos *.test.js da pasta testes e os executa com o executor
