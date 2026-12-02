@@ -1,8 +1,5 @@
-// WhatSave — background.js
-// Versão 1.4.0 (2026-11-13): textos e comentários em português do Brasil;
-// validação do nome de arquivo e do conteúdo antes de salvar; registro com o
-// prefixo [WhatSave].
-// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+// SaveChat — background.js
+// Versão 1.7.0 (2026-12-02): registro com o prefixo [SaveChat]; cabeçalho sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Service worker da extensão (Manifest V3).
@@ -73,14 +70,14 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       }
 
       if (msg?.type === 'wa:log') {
-        console.log('[WhatSave]', msg.message);
+        console.log('[SaveChat]', msg.message);
         sendResponse({ ok: true });
         return;
       }
 
       sendResponse({ ok: false, error: 'tipo de mensagem desconhecido' });
     } catch (e) {
-      console.error('[WhatSave] Erro no service worker:', e);
+      console.error('[SaveChat] Erro no service worker:', e);
       sendResponse({ ok: false, error: String(e?.message || e) });
     }
   })();

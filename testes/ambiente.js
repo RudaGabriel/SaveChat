@@ -1,6 +1,6 @@
-// WhatSave — testes/ambiente.js
-// Versão 1.6.0 (2026-12-01): carrega o dicionário de textos (i18n.js) e simula o idioma do navegador.
-// Autor: Ruda Gabriel.
+// SaveChat — testes/ambiente.js
+// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
+// (os créditos ficam somente na documentação).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Executa o inpage/app.js dentro de um contexto `vm` do Node com uma janela

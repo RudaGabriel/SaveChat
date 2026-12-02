@@ -1,6 +1,6 @@
-// WhatSave — content.js
-// Versão 1.6.6 (2026-12-01): textos e comentários revisados para o tom formal.
-// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+// SaveChat — content.js
+// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
+// (os créditos ficam somente na documentação).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Ponte leve entre a página do WhatsApp Web (script no MAIN world,

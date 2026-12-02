@@ -1,6 +1,6 @@
-// WhatSave — testes/carregar-mais.test.js
-// Versão 1.4.3 (2026-11-16): reconhecimento do botão de mensagens antigas.
-// Autor: Ruda Gabriel.
+// SaveChat — testes/carregar-mais.test.js
+// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
+// (os créditos ficam somente na documentação).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
 

@@ -1,6 +1,5 @@
-// WhatSave — ferramentas/gerar-icones.mjs
-// Versão 1.6.6 (2026-12-01): textos e comentários revisados para o tom formal.
-// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+// SaveChat — ferramentas/gerar-icones.mjs
+// Versão 1.7.0 (2026-12-02): gera os PNG do ícone novo do SaveChat; cabeçalho sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Uso: npm run icones   (requer o Playwright instalado: npm install)

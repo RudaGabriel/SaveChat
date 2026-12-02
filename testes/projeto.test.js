@@ -1,7 +1,6 @@
-// WhatSave — testes/projeto.test.js
-// Versão 1.6.5 (2026-12-01): confere se todas as imagens locais citadas no README existem,
-// incluindo o banner e o popup aberto no navegador.
-// Autor: Ruda Gabriel.
+// SaveChat — testes/projeto.test.js
+// Versão 1.7.0 (2026-12-02): confere que os créditos ficam somente na documentação (sem autor no
+// manifesto, no package.json, no popup e nos cabeçalhos); cabeçalho sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Garante que nenhuma informação fique desatualizada: versões iguais em todos
@@ -102,8 +101,14 @@ test('todas as imagens locais citadas no README existem', () => {
   for (const c of locais) assert.ok(fs.existsSync(path.join(RAIZ, c)), `imagem inexistente no README: ${c}`);
 });
 
-test('os créditos e o endereço do repositório estão corretos', () => {
-  assert.equal(pacote.author, 'Ruda Gabriel');
+test('os créditos ficam somente na documentação e o endereço do repositório está correto', () => {
+  assert.equal(manifesto.author, undefined, 'o manifesto não exibe autor');
+  assert.equal(pacote.author, undefined, 'o package.json não exibe autor');
+  for (const rel of [...VERSIONADOS.filter((r) => r !== 'testes/projeto.test.js'), 'manifest.json', '_locales/en/messages.json', '_locales/pt_BR/messages.json']) {
+    assert.doesNotMatch(ler(rel), /Jstarzz|Ruda Gabriel/, `${rel}: créditos fora da documentação`);
+  }
+  assert.match(ler('README.md'), /Jstarzz/);
+  assert.match(ler('README.md'), /Ruda Gabriel/);
   assert.match(ler('LICENSE'), /Jstarzz/);
   assert.match(ler('LICENSE'), /Ruda Gabriel/);
   assert.match(ler('popup.html'), /github\.com\/RudaGabriel\/WhatSave/);
@@ -118,7 +123,7 @@ test('o manifesto do Chrome não usa background.scripts', () => {
 test('o pacote do Firefox é gerado com background.scripts', () => {
   const os = require('node:os');
   const { spawnSync } = require('node:child_process');
-  const destino = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-firefox-'));
+  const destino = fs.mkdtempSync(path.join(os.tmpdir(), 'savechat-firefox-'));
   try {
     const r = spawnSync(process.execPath, [path.join(RAIZ, 'ferramentas', 'gerar-firefox.mjs'), destino], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);

@@ -1,6 +1,5 @@
-// WhatSave — ferramentas/atualizar-fflate.mjs
-// Versão 1.5.0 (2026-11-16): gera inpage/vendor/fflate.js a partir do pacote npm.
-// Autor: Ruda Gabriel.
+// SaveChat — ferramentas/atualizar-fflate.mjs
+// Versão 1.7.0 (2026-12-02): invólucro com o nome SaveChat; cabeçalho sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Copia a versão UMD oficial do fflate (instalada com npm install) para
@@ -30,7 +29,7 @@ const versao = JSON.parse(readFileSync(join(pastaPacote, 'package.json'), 'utf8'
 const umd = readFileSync(join(pastaPacote, 'umd', 'index.js'), 'utf8');
 
 const conteudo = `/*! fflate v${versao} — MIT License — licença completa em inpage/vendor/LICENSE-fflate.txt */
-/* Invólucro do WhatSave: oculta module/exports/define para registrar sempre window.fflate. */
+/* Invólucro do SaveChat: oculta module/exports/define para registrar sempre window.fflate. */
 (function (module, exports, define) {
 ${umd}
 }).call(window, undefined, undefined, undefined);

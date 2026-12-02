@@ -1,6 +1,6 @@
-// WhatSave — testes/verificar-sintaxe.mjs
-// Versão 1.6.0 (2026-12-01): verificação de sintaxe dos scripts da extensão, incluindo o dicionário de textos.
-// Autor: Ruda Gabriel.
+// SaveChat — testes/verificar-sintaxe.mjs
+// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
+// (os créditos ficam somente na documentação).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Executa "node --check" em cada script da extensão (a biblioteca de terceiros

@@ -1,7 +1,6 @@
-# WhatSave — .github/workflows/release.yml
-# Versão 1.6.0 (2026-12-01): cria as releases da extensão automaticamente, com os
-# pacotes de instalação e as notas do CHANGELOG de cada versão.
-# Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+# SaveChat — .github/workflows/release.yml
+# Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os
+# créditos ficam somente na documentação).
 #
 # Automático: a cada atualização da main que traga uma versão ainda sem release.
 # Manual (Actions > Releases > Run workflow): modo "historico" cria as releases das

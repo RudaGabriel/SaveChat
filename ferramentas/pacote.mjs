@@ -1,6 +1,6 @@
-// WhatSave — ferramentas/pacote.mjs
-// Versão 1.6.6 (2026-12-01): textos e comentários revisados para o tom formal.
-// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+// SaveChat — ferramentas/pacote.mjs
+// Versão 1.7.0 (2026-12-02): nomeDoProduto(versao): SaveChat a partir da 1.7.0 e WhatSave nas
+// versões anteriores; cabeçalho sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Usado pelo gerador de pacotes, pelo gerador do Firefox e pelo workflow de releases.
@@ -63,6 +63,16 @@ export function compararVersoes(a, b) {
     if (x !== y) return x < y ? -1 : 1;
   }
   return 0;
+}
+
+// Nome do produto nos pacotes e nas releases: a extensão passou a se chamar SaveChat na
+// versão 1.7.0; as versões anteriores mantêm o nome WhatSave, com que foram publicadas.
+export const NOME_DO_PRODUTO = 'SaveChat';
+export const NOME_ANTERIOR = 'WhatSave';
+const NOME_NOVO_DESDE = '1.7.0';
+
+export function nomeDoProduto(versao) {
+  return compararVersoes(versao, NOME_NOVO_DESDE) >= 0 ? NOME_DO_PRODUTO : NOME_ANTERIOR;
 }
 
 export function versaoComFirefox(versao) {

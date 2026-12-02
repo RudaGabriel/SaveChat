@@ -1,7 +1,6 @@
-// WhatSave — testes/navegador/popup.mjs
-// Versão 1.6.6 (2026-12-01): comentários revisados para o tom formal; exemplo de nome de
-// arquivo com "Conversa" em português.
-// Autor: Ruda Gabriel.
+// SaveChat — testes/navegador/popup.mjs
+// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
+// (os créditos ficam somente na documentação).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Requer o Playwright instalado (npm install). Usa uma API "chrome" simulada: nenhuma

@@ -1,7 +1,6 @@
-// WhatSave — inpage/i18n.js
-// Versão 1.6.6 (2026-12-01): textos em português revisados para o tom formal (ajudas do popup, "Manter a
-// ordem da conversa" e "Nenhum item encontrado com esses filtros").
-// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+// SaveChat — inpage/i18n.js
+// Versão 1.7.0 (2026-12-02): nome SaveChat no título dos arquivos de link; chave popup.rodape2
+// (créditos no rodapé) removida nos dois idiomas; cabeçalho sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Carregado pelo popup e injetado na página (MAIN world) antes do app.js.
@@ -78,7 +77,6 @@
       'popup.exportar': 'Exportar itens selecionados',
       'popup.atividade': 'Atividade',
       'popup.rodape1': 'Código aberto · Tudo fica no seu computador',
-      'popup.rodape2': 'Autor original: Jstarzz · Edição e manutenção: Ruda Gabriel',
       'popup.carregandoMais': 'Carregando {i}/{n}…',
 
       // Popup: registro de atividade
@@ -183,7 +181,7 @@
       'app.semConversaSelecionada': 'Nenhuma conversa selecionada',
       'app.comandoDesconhecido': 'Comando desconhecido',
       'app.remetenteProprio': 'Eu',
-      'app.tituloLink': 'WhatSave: exportação de link',
+      'app.tituloLink': 'SaveChat: exportação de link',
       'app.enderecoLink': 'Endereço: {url}',
 
       // CSV do índice
@@ -272,7 +270,6 @@
       'popup.exportar': 'Export selected items',
       'popup.atividade': 'Activity',
       'popup.rodape1': 'Open source · Everything stays on your computer',
-      'popup.rodape2': 'Original author: Jstarzz · Editing and maintenance: Ruda Gabriel',
       'popup.carregandoMais': 'Loading {i}/{n}…',
 
       // Popup: activity log
@@ -377,7 +374,7 @@
       'app.semConversaSelecionada': 'No chat selected',
       'app.comandoDesconhecido': 'Unknown command',
       'app.remetenteProprio': 'Me',
-      'app.tituloLink': 'WhatSave: link export',
+      'app.tituloLink': 'SaveChat: link export',
       'app.enderecoLink': 'Link: {url}',
 
       // Index CSV

@@ -1,6 +1,6 @@
-// WhatSave — eslint.config.mjs
-// Versão 1.6.1 (2026-12-01): o gerador de capturas usa as variáveis globais do navegador.
-// Autor: Ruda Gabriel.
+// SaveChat — eslint.config.mjs
+// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
+// (os créditos ficam somente na documentação).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Regras recomendadas do ESLint, com os ambientes de cada parte do projeto:

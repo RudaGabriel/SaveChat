@@ -1,6 +1,6 @@
-// WhatSave — testes/pacote.test.js
-// Versão 1.6.1 (2026-12-01): o teste do gerador lê a versão do manifesto, em vez de fixá-la.
-// Autor: Ruda Gabriel.
+// SaveChat — testes/pacote.test.js
+// Versão 1.7.0 (2026-12-02): pacotes SaveChat-<versão>.zip; versões antigas mantêm o nome WhatSave;
+// cabeçalho sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
 
@@ -73,14 +73,14 @@ test('faltandoArquivos aponta o que não pode faltar num pacote', async () => {
 
 test('o gerador monta o pacote do Chrome e o do Firefox, sem arquivos de desenvolvimento', async () => {
   const { montarPacotes } = await importar('ferramentas/gerar-pacote.mjs');
-  const saida = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-pacote-'));
+  const saida = fs.mkdtempSync(path.join(os.tmpdir(), 'savechat-teste-pacote-'));
   try {
     const VERSAO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'manifest.json'), 'utf8')).version;
     const { versao, pacotes } = montarPacotes({ origem: RAIZ, saida, versao: VERSAO });
     assert.equal(versao, VERSAO);
-    assert.deepEqual(pacotes.map((p) => p.nome), [`WhatSave-${VERSAO}.zip`, `WhatSave-${VERSAO}-firefox.zip`]);
+    assert.deepEqual(pacotes.map((p) => p.nome), [`SaveChat-${VERSAO}.zip`, `SaveChat-${VERSAO}-firefox.zip`]);
 
-    const chrome = unzipSync(new Uint8Array(fs.readFileSync(path.join(saida, `WhatSave-${VERSAO}.zip`))));
+    const chrome = unzipSync(new Uint8Array(fs.readFileSync(path.join(saida, `SaveChat-${VERSAO}.zip`))));
     const nomes = Object.keys(chrome);
     assert.ok(nomes.includes('manifest.json'));
     assert.ok(nomes.includes('inpage/i18n.js'));
@@ -88,7 +88,7 @@ test('o gerador monta o pacote do Chrome e o do Firefox, sem arquivos de desenvo
     assert.equal(nomes.filter((n) => /^(README|CHANGELOG|PRIVACY|CLAUDE|package|testes\/|ferramentas\/|design\/|\.github\/)/.test(n)).length, 0);
     assert.equal(JSON.parse(strFromU8(chrome['manifest.json'])).background.service_worker, 'background.js');
 
-    const firefox = unzipSync(new Uint8Array(fs.readFileSync(path.join(saida, `WhatSave-${VERSAO}-firefox.zip`))));
+    const firefox = unzipSync(new Uint8Array(fs.readFileSync(path.join(saida, `SaveChat-${VERSAO}-firefox.zip`))));
     assert.deepEqual(JSON.parse(strFromU8(firefox['manifest.json'])).background, { scripts: ['background.js'] });
   } finally {
     fs.rmSync(saida, { recursive: true, force: true });
@@ -97,8 +97,8 @@ test('o gerador monta o pacote do Chrome e o do Firefox, sem arquivos de desenvo
 
 test('versões anteriores à 1.5.0 não geram pacote do Firefox', async () => {
   const { montarPacotes } = await importar('ferramentas/gerar-pacote.mjs');
-  const origem = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-antigo-'));
-  const saida = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-saida-'));
+  const origem = fs.mkdtempSync(path.join(os.tmpdir(), 'savechat-teste-antigo-'));
+  const saida = fs.mkdtempSync(path.join(os.tmpdir(), 'savechat-teste-saida-'));
   try {
     for (const item of ['background.js', 'content.js', 'popup.html', 'popup.js', 'popup.css', 'icons', 'assets', 'inpage', 'LICENSE']) {
       fs.cpSync(path.join(RAIZ, item), path.join(origem, item), { recursive: true });
@@ -116,7 +116,7 @@ test('versões anteriores à 1.5.0 não geram pacote do Firefox', async () => {
 
 test('o gerador recusa pacote com versão diferente da pedida', async () => {
   const { montarPacotes } = await importar('ferramentas/gerar-pacote.mjs');
-  const saida = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-erro-'));
+  const saida = fs.mkdtempSync(path.join(os.tmpdir(), 'savechat-teste-erro-'));
   try {
     assert.throws(() => montarPacotes({ origem: RAIZ, saida, versao: '9.9.9' }), /não é 9\.9\.9/);
   } finally {
@@ -143,7 +143,7 @@ test('a 1.6.0 exige os textos de idioma, o logotipo e a licença', async () => {
 
 test('pasta de saída do Firefox: recusa a raiz do disco, o projeto e as pastas que o contêm (posix)', async () => {
   const { avaliarPastaDeSaida } = await importar('ferramentas/pacote.mjs');
-  const raiz = '/home/dev/WhatSave';
+  const raiz = '/home/dev/SaveChat';
   const avalia = (destino, extra = {}) => avaliarPastaDeSaida({
     destino, raiz, saidaPadrao: `${raiz}/dist`, caminho: path.posix, ...extra
   });
@@ -158,7 +158,7 @@ test('pasta de saída do Firefox: recusa a raiz do disco, o projeto e as pastas 
 test('pasta de saída externa: só quando não existe, está vazia ou é saída anterior', async () => {
   const { avaliarPastaDeSaida } = await importar('ferramentas/pacote.mjs');
   const avalia = (destino, extra = {}) => avaliarPastaDeSaida({
-    destino, raiz: '/home/dev/WhatSave', saidaPadrao: '/home/dev/WhatSave/dist', caminho: path.posix, ...extra
+    destino, raiz: '/home/dev/SaveChat', saidaPadrao: '/home/dev/SaveChat/dist', caminho: path.posix, ...extra
   });
   assert.equal(avalia('/tmp/saida').ok, true, 'inexistente');
   assert.equal(avalia('/tmp/saida', { existe: true, vazia: true }).ok, true, 'vazia');
@@ -169,20 +169,20 @@ test('pasta de saída externa: só quando não existe, está vazia ou é saída 
 
 test('pasta de saída no Windows: compara sem diferenciar maiúsculas e aceita pastas dentro de dist', async () => {
   const { avaliarPastaDeSaida } = await importar('ferramentas/pacote.mjs');
-  const raiz = 'C:\\Users\\dev\\WhatSave';
+  const raiz = 'C:\\Users\\dev\\SaveChat';
   const avalia = (destino, extra = {}) => avaliarPastaDeSaida({
     destino, raiz, saidaPadrao: `${raiz}\\dist`, caminho: path.win32, ...extra
   });
   assert.equal(avalia('C:\\').ok, false, 'raiz da unidade');
-  assert.equal(avalia('c:\\users\\dev\\whatsave').ok, false, 'o mesmo projeto, com outras maiúsculas');
+  assert.equal(avalia('c:\\users\\dev\\savechat').ok, false, 'o mesmo projeto, com outras maiúsculas');
   assert.equal(avalia('C:\\Users\\dev').ok, false, 'pasta que contém o projeto');
-  assert.equal(avalia('C:\\Users\\dev\\WhatSave\\dist\\firefox').ok, true, 'dentro de dist');
+  assert.equal(avalia('C:\\Users\\dev\\SaveChat\\dist\\firefox').ok, true, 'dentro de dist');
   assert.equal(avalia('D:\\saida', { existe: false }).ok, true, 'outra unidade, inexistente');
 });
 
 test('pasta de saída: um nome que começa com dois pontos continua dentro do projeto', async () => {
   const { avaliarPastaDeSaida } = await importar('ferramentas/pacote.mjs');
-  const raiz = '/home/dev/WhatSave';
+  const raiz = '/home/dev/SaveChat';
   const resultado = avaliarPastaDeSaida({ destino: `${raiz}/..saida`, raiz, saidaPadrao: `${raiz}/dist`, caminho: path.posix });
   assert.equal(resultado.ok, false, 'fora de dist, mesmo sem existir');
 });
@@ -190,7 +190,7 @@ test('pasta de saída: um nome que começa com dois pontos continua dentro do pr
 test('pasta de saída: o mesmo diretório do projeto por link ou outro nome é recusado', async () => {
   const { avaliarPastaDeSaida } = await importar('ferramentas/pacote.mjs');
   const resultado = avaliarPastaDeSaida({
-    destino: '/tmp/atalho', raiz: '/home/dev/WhatSave', saidaPadrao: '/home/dev/WhatSave/dist',
+    destino: '/tmp/atalho', raiz: '/home/dev/SaveChat', saidaPadrao: '/home/dev/SaveChat/dist',
     existe: true, vazia: true, mesmoQueProjetoOuAncestral: true, caminho: path.posix
   });
   assert.equal(resultado.ok, false, 'mesmo com pasta vazia');
@@ -213,7 +213,7 @@ test('o gerador recusa, com status 1 e sem apagar nada, uma pasta com conteúdo 
   const { spawnSync } = require('node:child_process');
   const os = require('node:os');
   const fs = require('node:fs');
-  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-firefox-'));
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'savechat-teste-firefox-'));
   try {
     fs.writeFileSync(path.join(pasta, 'arquivo-do-usuario.txt'), 'não apagar');
     const r = spawnSync(process.execPath, [path.join(RAIZ, 'ferramentas', 'gerar-firefox.mjs'), pasta], { encoding: 'utf8' });
@@ -228,7 +228,7 @@ test('o gerador recusa uma cópia do projeto (mesmo id) como se fosse saída ant
   const { spawnSync } = require('node:child_process');
   const os = require('node:os');
   const fs = require('node:fs');
-  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsave-teste-copia-'));
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'savechat-teste-copia-'));
   try {
     fs.copyFileSync(path.join(RAIZ, 'manifest.json'), path.join(pasta, 'manifest.json'));
     const r = spawnSync(process.execPath, [path.join(RAIZ, 'ferramentas', 'gerar-firefox.mjs'), pasta], { encoding: 'utf8' });

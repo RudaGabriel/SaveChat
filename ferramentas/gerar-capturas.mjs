@@ -1,7 +1,6 @@
-// WhatSave — ferramentas/gerar-capturas.mjs
-// Versão 1.6.5 (2026-12-01): também gera o banner do README (docs/branding/banner.png) e a
-// cena do popup aberto no navegador (docs/capturas/popup-no-navegador.png), com fundo neutro.
-// Autor: Ruda Gabriel.
+// SaveChat — ferramentas/gerar-capturas.mjs
+// Versão 1.7.0 (2026-12-02): banner com o nome SaveChat e o ícone novo; cabeçalho sem linha de
+// autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Uso: npm run capturas
@@ -127,7 +126,7 @@ const dataUrl = (caminho, tipo) => `data:${tipo};base64,${readFileSync(caminho).
 
 // Banner do README (2560 × 800): ícone, nome, frase, recursos e o popup inclinado à direita.
 async function gerarBanner(navegador) {
-  const icone = dataUrl(join(raiz, 'design', 'icone', 'icone-pequeno.svg'), 'image/svg+xml');
+  const icone = dataUrl(join(raiz, 'design', 'icone', 'icone.svg'), 'image/svg+xml');
   const popup = dataUrl(join(saida, 'popup-topo.png'), 'image/png');
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>
     * { box-sizing: border-box; margin: 0; }
@@ -150,7 +149,7 @@ async function gerarBanner(navegador) {
     .popup img { display: block; width: 100%; }
   </style></head><body>
     <div class="texto">
-      <div class="marca"><img src="${icone}" alt=""><h1>What<span>Save</span></h1></div>
+      <div class="marca"><img src="${icone}" alt=""><h1>Save<span>Chat</span></h1></div>
       <p>Exporte em massa as <b>mídias, legendas e links</b> do WhatsApp Web, na ordem da conversa.</p>
       <div class="chips"><span>Ordem da conversa</span><span>ZIP e índice CSV</span><span>Pastas por data</span><span>Tudo no seu computador</span></div>
     </div>

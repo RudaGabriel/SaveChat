@@ -1,7 +1,6 @@
-// WhatSave — popup.js
-// Versão 1.6.6 (2026-12-01): comentários revisados para o tom formal; exemplo de nome de arquivo
-// com "Conversa" (pt-BR) ou "Chat" (en-US); versão do app (APP_VERSION) 1.6.6.
-// Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
+// SaveChat — popup.js
+// Versão 1.7.0 (2026-12-02): título da janela SaveChat; versão do app (APP_VERSION) 1.7.0;
+// cabeçalho sem linha de autor.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Liga a interface do popup ao script da página, por meio do content.js.
@@ -102,7 +101,7 @@ function preencherConcorrencia() {
 // Aplica o idioma aos textos fixos (data-i18n) e recria as opções dinâmicas.
 function aplicarIdioma() {
   document.documentElement.lang = IDIOMA;
-  document.title = 'WhatSave';
+  document.title = 'SaveChat';
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-placeholder]')) el.placeholder = T(el.dataset.i18nPlaceholder);
   for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', T(el.dataset.i18nAria));
@@ -317,7 +316,7 @@ async function injectFile(tabId, file) {
 }
 
 // Precisa ser igual a APP_VERSION em inpage/app.js.
-const APP_VERSION = '1.6.6';
+const APP_VERSION = '1.7.0';
 
 function waitForTabComplete(tabId, timeoutMs = 20000) {
   const deadline = Date.now() + timeoutMs;

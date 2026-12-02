@@ -1,7 +1,6 @@
-// WhatSave — testes/icones.test.js
-// Versão 1.6.0 (2026-12-01): confere os ícones da extensão (tamanhos reais e transparência)
-// e a regra de não usar a cor da marca de terceiros.
-// Autor: Ruda Gabriel.
+// SaveChat — testes/icones.test.js
+// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
+// (os créditos ficam somente na documentação).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
 
