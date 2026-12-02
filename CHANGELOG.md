@@ -35,7 +35,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `ferramentas/gerar-firefox.mjs` | 1.6.0 | 2026-12-01 |
 | `ferramentas/atualizar-fflate.mjs` | 1.5.0 | 2026-11-16 |
 | `eslint.config.mjs` | 1.6.1 | 2026-12-01 |
-| `CLAUDE.md` | 1.2.0 | 2026-12-01 |
+| `CLAUDE.md` | 1.3.0 | 2026-12-02 |
 | `.claude/agents/executor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/agents/revisor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/skills/verificar/SKILL.md` | 1.0.0 | 2026-11-30 |
@@ -60,6 +60,10 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `design/icone/icone.svg` | 1.0.0 | 2026-12-01 |
 | `design/icone/icone-pequeno.svg` | 1.0.0 | 2026-12-01 |
 | `assets/logo.svg` | 1.1.0 | 2026-12-01 |
+
+## Desenvolvimento (2026-12-02, sem nova versão da extensão)
+
+- O `CLAUDE.md` passa a distribuir as tarefas em três níveis: as simples vão ao agente `executor` com o modelo mais econômico ou com o intermediário; as de análise moderada, com o modelo intermediário; e as que exigem mais raciocínio ficam com o modelo mais capaz, que também coordena os agentes e revisa todo o trabalho.
 
 ## Extensão 1.6.6 (2026-12-01)
 
@@ -352,6 +356,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `CLAUDE.md`
 
+- **1.3.0** (2026-12-02): distribuição das tarefas em três níveis: simples (modelo mais econômico ou intermediário), análise moderada (modelo intermediário) e mais raciocínio (modelo mais capaz, que também coordena e revisa).
 - **1.2.0** (2026-12-01): regra de idioma (extensão bilíngue, repositório em pt-BR), ciclo de verificação e agentes.
 - **1.1.0** (2026-11-30): ciclo de verificação e papéis dos agentes adicionados; a regra "Antes de entregar" foi incorporada ao ciclo; título "Regras gerais" separa as regras do restante.
 
