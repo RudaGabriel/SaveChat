@@ -8,15 +8,29 @@
 </h1>
 
 <p align="center">
-  Exportação em massa de mídias, legendas e links do WhatsApp Web, como extensão para Chrome, Edge e Firefox.
+  <a href="https://github.com/RudaGabriel/WhatSave/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.6.6-e8a33d" alt="Versão 1.6.6"></a>
+  <img src="https://img.shields.io/badge/testes-145%20aprovados-2ea043" alt="145 testes aprovados">
+  <img src="https://github.com/RudaGabriel/WhatSave/actions/workflows/release.yml/badge.svg" alt="Releases">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT"></a>
+  <br>
+  <img src="https://img.shields.io/badge/Manifest-V3-4285F4" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/Chrome-compat%C3%ADvel-4285F4?logo=googlechrome&logoColor=white" alt="Chrome">
+  <img src="https://img.shields.io/badge/Edge-compat%C3%ADvel-0078D7?logo=microsoftedge&logoColor=white" alt="Edge">
+  <img src="https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox 140 ou superior">
+  <br>
+  <img src="https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript ES2022">
+  <img src="https://img.shields.io/badge/wa--js-4.8.0-555555" alt="wa-js 4.8.0">
+  <img src="https://img.shields.io/badge/fflate-0.8.3-6E4AFF" alt="fflate 0.8.3">
+  <img src="https://img.shields.io/badge/Node.js-18%2B%20(testes)-339933?logo=nodedotjs&logoColor=white" alt="Node.js 18 ou superior">
+  <img src="https://img.shields.io/badge/ESLint-9.39.5-4B32C3?logo=eslint&logoColor=white" alt="ESLint 9.39.5">
+  <img src="https://img.shields.io/badge/Playwright-1.63.0-2EAD33?logo=playwright&logoColor=white" alt="Playwright 1.63.0">
+  <img src="https://img.shields.io/badge/c8-12.0.0-F7B93E" alt="c8 12.0.0">
+  <img src="https://img.shields.io/badge/web--ext-10.8.0-FF7139?logo=firefoxbrowser&logoColor=white" alt="web-ext 10.8.0">
+  <img src="https://img.shields.io/badge/GitHub%20Actions-releases-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
 </p>
 
 <p align="center">
-  <a href="https://github.com/RudaGabriel/WhatSave/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.6.6-e8a33d" alt="Versão 1.6.6"></a>
-  <img src="https://img.shields.io/badge/testes-145%20aprovados-2ea043" alt="145 testes aprovados">
-  <img src="https://img.shields.io/badge/Manifest-V3-4285F4" alt="Manifest V3">
-  <img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Firefox%20140%2B-compat%C3%ADvel-555555" alt="Chrome, Edge e Firefox 140 ou superior">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT"></a>
+  Exportação em massa de mídias, legendas e links do WhatsApp Web, como extensão para Chrome, Edge e Firefox.
 </p>
 
 O WhatsApp Web permite baixar as mídias somente uma a uma, e o histórico mais antigo
@@ -306,21 +320,7 @@ nesse caso, o popup também recebe o resultado.
 
 ## Tecnologias e bibliotecas
 
-<p>
-  <img src="https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript ES2022">
-  <img src="https://img.shields.io/badge/Chrome-compat%C3%ADvel-4285F4?logo=googlechrome&logoColor=white" alt="Chrome">
-  <img src="https://img.shields.io/badge/Edge-compat%C3%ADvel-0078D7?logo=microsoftedge&logoColor=white" alt="Edge">
-  <img src="https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox 140 ou superior">
-  <img src="https://img.shields.io/badge/wa--js-4.8.0-555555" alt="wa-js 4.8.0">
-  <img src="https://img.shields.io/badge/fflate-0.8.3-6E4AFF" alt="fflate 0.8.3">
-  <img src="https://img.shields.io/badge/Node.js-18%2B%20(testes)-339933?logo=nodedotjs&logoColor=white" alt="Node.js 18 ou superior">
-  <img src="https://img.shields.io/badge/ESLint-9.39.5-4B32C3?logo=eslint&logoColor=white" alt="ESLint 9.39.5">
-  <img src="https://img.shields.io/badge/Playwright-1.63.0-2EAD33?logo=playwright&logoColor=white" alt="Playwright 1.63.0">
-  <img src="https://img.shields.io/badge/c8-12.0.0-F7B93E" alt="c8 12.0.0">
-  <img src="https://img.shields.io/badge/web--ext-10.8.0-FF7139?logo=firefoxbrowser&logoColor=white" alt="web-ext 10.8.0">
-  <img src="https://img.shields.io/badge/GitHub%20Actions-releases-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
-  <img src="https://github.com/RudaGabriel/WhatSave/actions/workflows/release.yml/badge.svg" alt="Releases">
-</p>
+As versões abaixo também aparecem nos badges do topo desta página.
 
 **Na extensão (vão para o navegador do usuário):**
 
