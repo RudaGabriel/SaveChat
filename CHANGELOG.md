@@ -64,7 +64,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 ## Extensão 1.7.0 (2026-12-02)
 
 - **Novo nome: SaveChat.** A extensão passa a se chamar SaveChat (antes WhatSave), um nome que não usa a marca de terceiros. Mudam o nome na lista de extensões, o título do popup, a pasta `Downloads/SaveChat/`, o ZIP `<Conversa>_SaveChat.zip` e os pacotes `SaveChat-<versão>.zip` e `SaveChat-<versão>-firefox.zip`. As releases das versões anteriores mantêm o nome WhatSave, com que foram publicadas. O identificador da extensão no Firefox não muda, para que a atualização funcione normalmente.
-- **Ícone novo:** um balão de conversa âmbar com linhas de mensagem e uma seta que sai do balão para uma bandeja, representando a conversa exportada e salva. O desenho é original, sem logotipos nem cores de marcas de terceiros, e tem uma versão simplificada para os tamanhos pequenos (16 e 32 pixels).
+- **Ícone novo:** um balão de conversa claro com uma seta de download sobre um fundo âmbar, com balões translúcidos ao fundo que representam a exportação de várias mensagens de uma vez. O desenho é original, sem logotipos nem cores de marcas de terceiros, e tem uma versão simplificada para os tamanhos pequenos (16 e 32 pixels).
 - **Créditos somente na documentação:** o aplicativo deixa de exibir nomes de autores (rodapé do popup, manifesto e cabeçalhos dos arquivos). Os créditos ao autor original, Jstarzz, e a Ruda Gabriel, responsável pela edição, análise e manutenção, ficam no README, nos demais documentos do projeto e no `LICENSE`.
 
 ## Desenvolvimento (2026-12-02, sem nova versão da extensão)
@@ -505,12 +505,12 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `design/icone/icone.svg`
 
-- **1.7.0** (2026-12-02): ícone novo: balão de conversa âmbar com linhas de mensagem e uma seta que sai do balão para uma bandeja (a conversa exportada e salva), sobre fundo grafite.
+- **1.7.0** (2026-12-02): ícone novo: balão de conversa claro com uma seta de download sobre fundo âmbar em degradê, com dois balões translúcidos ao fundo (a exportação de várias mensagens de uma vez).
 - **1.0.0** (2026-12-01): criado; desenho do ícone (balão com seta de download).
 
 ### `design/icone/icone-pequeno.svg`
 
-- **1.7.0** (2026-12-02): versão simplificada do ícone novo para 16 e 32 pixels: balão sem as linhas de mensagem, seta e bandeja mais espessas.
+- **1.7.0** (2026-12-02): versão simplificada do ícone novo para 16 e 32 pixels e para o logotipo do popup: um só balão, maior, com a seta de download mais espessa.
 - **1.0.0** (2026-12-01): criado; desenho simplificado do ícone para 16 e 32 px e para o logotipo do popup.
 
 ### `assets/logo.svg`

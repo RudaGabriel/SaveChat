@@ -1,20 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="SaveChat">
   <defs>
     <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2b251d"/>
-      <stop offset="1" stop-color="#0d0b09"/>
-    </linearGradient>
-    <linearGradient id="balao" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f8c766"/>
-      <stop offset="1" stop-color="#e58f22"/>
+      <stop offset="0" stop-color="#ffb447"/>
+      <stop offset="1" stop-color="#df7a1e"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#fundo)"/>
-  <rect x="56" y="40" width="400" height="248" rx="80" fill="url(#balao)"/>
-  <path d="M108 258 L76 346 L206 284 Z" fill="#e8952a"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M256 196 V396 M188 330 L256 398 L324 330" stroke="#171310" stroke-width="116"/>
-    <path d="M256 196 V396 M188 330 L256 398 L324 330" stroke="#fbf5ec" stroke-width="60"/>
-    <path d="M90 360 V412 Q90 460 138 460 H374 Q422 460 422 412 V360" stroke="#fbf5ec" stroke-width="60"/>
+  <g fill="#fffaf3">
+    <rect x="56" y="88" width="400" height="300" rx="96"/>
+    <path d="M120 350 L84 452 L230 380 Z"/>
+  </g>
+  <g fill="none" stroke="#e0801f" stroke-width="50" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 150 V262 M194 202 L256 264 L318 202"/>
+    <path d="M176 326 H336"/>
   </g>
 </svg>
