@@ -17,9 +17,12 @@ Não declare sucesso sem ter executado a verificação. A skill `verificar` (`.c
 
 ## Agentes
 
-- O modelo mais capaz planeja as tarefas e revisa todo o trabalho.
-- Tarefas pequenas e bem definidas vão ao agente `executor` (`.claude/agents/executor.md`), com o modelo mais econômico e effort máximo. Vários executores podem rodar em paralelo.
-- A revisão é feita pelo agente `revisor` (`.claude/agents/revisor.md`), somente leitura, com o modelo mais capaz.
+O trabalho é distribuído em três níveis, conforme o raciocínio que a tarefa exige:
+
+- **Tarefas simples e bem definidas** (trocas de texto, ajustes pontuais, buscas no código, atualização de versões, cabeçalhos e documentação) vão ao agente `executor` (`.claude/agents/executor.md`) com o modelo mais econômico ou com o modelo intermediário, sempre com effort máximo. Vários executores podem rodar em paralelo.
+- **Tarefas que exigem análise moderada** (correções localizadas, testes novos, mudanças em poucos arquivos com regras claras) vão ao agente `executor` com o modelo intermediário.
+- **Tarefas que exigem mais raciocínio** (planejamento, arquitetura, depuração difícil, decisões de projeto e mudanças amplas) ficam com o modelo mais capaz, que também coordena os demais agentes.
+- A revisão de todo o trabalho é feita pelo agente `revisor` (`.claude/agents/revisor.md`), somente leitura, com o modelo mais capaz.
 - O modelo de cada agente é escolhido na chamada, e não gravado nos arquivos do repositório.
 
 ## Regras gerais
