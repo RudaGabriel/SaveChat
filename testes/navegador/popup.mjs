@@ -1,6 +1,7 @@
 // SaveChat — testes/navegador/popup.mjs
 // Versão 1.7.2 (2026-12-03): popup de 760 × 600 px em duas colunas; confere que somente as configurações rolam
-// e que o botão Exportar, os downloads simultâneos e a atividade ficam fixos e visíveis à direita.
+// e que o botão Exportar, os downloads simultâneos e a atividade ficam fixos e visíveis à direita; interruptor
+// inteligente de manter atividades no cabeçalho, com os quatro estados.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Requer o Playwright instalado (npm install). Usa uma API "chrome" simulada: nenhuma
@@ -78,6 +79,10 @@ const TEXTOS = {
     semRespostaExportacao: 'A página não confirmou o início da exportação. Recarregue o WhatsApp Web e tente novamente.',
     exportacaoConfirmadaDepois: 'A página confirmou a exportação depois do prazo. A barra de progresso foi reaberta.',
     manterAtividades: 'Manter atividades ao fechar o popup',
+    manterLigado: 'Continua em segundo plano',
+    manterLigadoAtivo: 'Pode fechar o popup',
+    manterAlerta: 'Fechar agora interrompe',
+    manterDesligado: 'Para ao fechar o popup',
     selecionarVisiveis: 'Selecionar visíveis',
     carregarMais: 'Carregar mais mensagens'
   },
@@ -100,6 +105,10 @@ const TEXTOS = {
     semRespostaExportacao: 'The page did not confirm the start of the export. Reload WhatsApp Web and try again.',
     exportacaoConfirmadaDepois: 'The page confirmed the export after the deadline. The progress bar was reopened.',
     manterAtividades: 'Keep running after closing the popup',
+    manterLigado: 'Runs in the background',
+    manterLigadoAtivo: 'You can close the popup',
+    manterAlerta: 'Closing now stops the task',
+    manterDesligado: 'Stops when the popup closes',
     selecionarVisiveis: 'Select visible',
     carregarMais: 'Load more messages'
   }
@@ -402,11 +411,30 @@ async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   }));
   assert.deepEqual(envio.conexoes, ['wamd-popup'], `${nome}: uma conexão com o content script`);
   assert.equal(envio.manter, false, `${nome}: manter atividades desmarcado por padrão`);
-  await pagina.check('#keepRunning');
+  // Interruptor inteligente no cabeçalho: um clique no interruptor liga a opção.
+  const estadoManter = () => pagina.evaluate(() => ({
+    texto: document.querySelector('#manterEstado').textContent.trim(),
+    situacao: document.querySelector('#manterBox').dataset.estado,
+    noCabecalho: !!document.querySelector('.app-header #keepRunning')
+  }));
+  assert.equal((await estadoManter()).noCabecalho, true, `${nome}: manter atividades no cabeçalho`);
+  await pagina.click('#manterBox');
   await pagina.waitForTimeout(100);
+  assert.equal(await pagina.isChecked('#keepRunning'), true, `${nome}: o interruptor liga a opção`);
   const aviso = await pagina.evaluate(() => window.__enviados.find((m) => m?.cmd === 'manterAtividades')?.payload?.valor);
   assert.equal(aviso, true, `${nome}: a página é avisada quando a opção muda`);
-  assert.equal((await pagina.textContent('label:has(#keepRunning)')).trim(), T.manterAtividades, `${nome}: rótulo de manter atividades`);
+  assert.equal(await pagina.getAttribute('#keepRunning', 'aria-label'), T.manterAtividades, `${nome}: nome acessível de manter atividades`);
+  // Estados: ligado/desligado, com e sem tarefa em andamento (barra de progresso visível).
+  const comBarra = async (visivel) => {
+    await pagina.evaluate((v) => { document.querySelector('#progressWrap').style.display = v ? 'block' : 'none'; }, visivel);
+    await pagina.waitForTimeout(50);
+    return estadoManter();
+  };
+  assert.deepEqual([(await comBarra(false)).texto, (await comBarra(false)).situacao], [T.manterLigado, 'ligado'], `${nome}: ligado sem tarefa`);
+  assert.deepEqual([(await comBarra(true)).texto, (await comBarra(true)).situacao], [T.manterLigadoAtivo, 'ligado-ativo'], `${nome}: ligado com tarefa`);
+  await pagina.click('#manterBox');
+  assert.deepEqual([(await comBarra(true)).texto, (await comBarra(true)).situacao], [T.manterAlerta, 'alerta'], `${nome}: alerta com tarefa e opção desligada`);
+  assert.deepEqual([(await comBarra(false)).texto, (await comBarra(false)).situacao], [T.manterDesligado, 'desligado'], `${nome}: desligado sem tarefa`);
 
   // 2) Sem confirmação: a barra fecha depois de 5 s e o aviso aparece uma vez.
   await pagina.click('#start');

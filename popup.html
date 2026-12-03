@@ -2,7 +2,8 @@
 <!--
   SaveChat — popup.html
   Versão 1.7.2 (2026-12-03): popup em duas colunas: à esquerda, as configurações (a única área com rolagem);
-  à direita, fixos e sem rolagem, o botão Exportar, os downloads simultâneos e a atividade.
+  à direita, fixos e sem rolagem, o botão Exportar, os downloads simultâneos e a atividade; "Manter
+  atividades" vira um interruptor inteligente no cabeçalho, do lado oposto ao nome.
   Histórico completo das versões: CHANGELOG.md no repositório.
 -->
 <html lang="pt-BR">
@@ -19,6 +20,16 @@
       <h1>SaveChat</h1>
       <p data-i18n="popup.subtitulo">Exporte mídias, legendas e links do WhatsApp Web</p>
     </div>
+    <!-- Interruptor inteligente de "Manter atividades ao fechar o popup": mostra o estado em
+         palavras e avisa quando há uma exportação ou um carregamento em andamento. -->
+    <label class="manter" id="manterBox" data-estado="desligado">
+      <input type="checkbox" id="keepRunning" role="switch" data-i18n-aria="popup.manterAtividades" aria-describedby="manterEstado">
+      <span class="manter-trilho" aria-hidden="true"><span class="manter-botao"></span></span>
+      <span class="manter-texto">
+        <span class="manter-titulo" data-i18n="popup.manterCurto">Manter ao fechar</span>
+        <span class="manter-estado" id="manterEstado" aria-live="polite"></span>
+      </span>
+    </label>
   </header>
 
   <main class="layout">
@@ -152,8 +163,6 @@
 
         <label class="check"><input type="checkbox" id="deepScan"> <span data-i18n="popup.analiseProfunda">Análise profunda (mais lenta)</span></label>
 
-        <label class="check"><input type="checkbox" id="keepRunning"> <span data-i18n="popup.manterAtividades">Manter atividades ao fechar o popup</span></label>
-        <p class="option-help" data-i18n="popup.ajudaManter">Quando desmarcada, o fechamento do popup interrompe a exportação e o carregamento de mensagens.</p>
       </div>
     </section>
 

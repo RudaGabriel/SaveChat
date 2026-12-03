@@ -108,6 +108,7 @@ function aplicarIdioma() {
   preencherConcorrencia();
   syncDateFormatVisibility();
   if (loadMoreBtn && !loadMoreBtn.disabled) loadMoreBtn.textContent = T('popup.carregarMais');
+  if (typeof atualizarManter === 'function') atualizarManter();
 }
 
 // --- Preferências da interface mantidas entre aberturas do popup ---
@@ -197,9 +198,43 @@ D('#keepRunning')?.addEventListener('change', () => {
 });
 D('#dateFormat')?.addEventListener('change', syncDateFormatVisibility);
 
+// Interruptor inteligente "Manter ao fechar" (cabeçalho). Mostra o estado em palavras e
+// reage ao que está acontecendo: com uma exportação ou um carregamento de mensagens em
+// andamento, avisa que fechar o popup interrompe a tarefa (desligado) ou confirma que o
+// popup pode ser fechado (ligado). "Em andamento" vem da barra de progresso visível ou do
+// botão "Carregar mais mensagens" desativado durante o carregamento.
+function tarefaEmAndamento() {
+  const barraVisivel = !!progWrap && progWrap.style.display !== 'none' && progWrap.style.display !== '';
+  return barraVisivel || loadMoreBtn?.disabled === true;
+}
+
+function atualizarManter() {
+  const caixa = D('#manterBox');
+  const entrada = D('#keepRunning');
+  const estado = D('#manterEstado');
+  if (!caixa || !entrada || !estado) return;
+  const ligado = entrada.checked === true;
+  const andamento = tarefaEmAndamento();
+  let chave = 'popup.manterDesligado';
+  let situacao = 'desligado';
+  if (ligado && andamento) { chave = 'popup.manterLigadoAtivo'; situacao = 'ligado-ativo'; }
+  else if (ligado) { chave = 'popup.manterLigado'; situacao = 'ligado'; }
+  else if (andamento) { chave = 'popup.manterAlerta'; situacao = 'alerta'; }
+  estado.textContent = T(chave);
+  caixa.dataset.estado = situacao;
+  caixa.title = T('popup.ajudaManter');
+}
+
 // Ordem: textos e opções primeiro, depois as preferências salvas.
 aplicarIdioma();
 bindPrefPersistence();
+atualizarManter();
+D('#keepRunning')?.addEventListener('change', atualizarManter);
+try {
+  const observador = new MutationObserver(atualizarManter);
+  if (progWrap) observador.observe(progWrap, { attributes: true, attributeFilter: ['style'] });
+  if (loadMoreBtn) observador.observe(loadMoreBtn, { attributes: true, attributeFilter: ['disabled'] });
+} catch (_) {}
 
 function log(msg) {
   const line = `[${new Date().toLocaleTimeString(IDIOMA)}] ${msg}`;
