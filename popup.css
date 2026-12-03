@@ -109,29 +109,67 @@ body {
 
 main { padding: var(--s4); }
 
-/* Duas colunas no computador: à esquerda, as configurações (com a mesma largura do
-   layout anterior); à direita, o botão Exportar e o registro de atividade, fixos
-   durante a rolagem, para que o andamento fique visível em tempo real. O popup usa
-   760 px, abaixo do limite de 800 px do Chrome, do Edge e do Firefox. */
+/* Duas colunas no computador, com altura fixa de 600 px (o máximo do popup no Chrome,
+   no Edge e no Firefox) e 760 px de largura (abaixo do limite de 800 px):
+   - à esquerda, as configurações, que são a única área com rolagem;
+   - à direita, fixos e sem rolagem, o botão Exportar, os downloads simultâneos e a
+     atividade. O registro ocupa a altura que sobra e só rola o próprio texto, sempre
+     mostrando a linha mais recente.
+   Cabeçalho e rodapé ficam fora das colunas e não rolam. */
+html:not(.celular) body {
+  height: 600px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html:not(.celular) .app-header,
+html:not(.celular) .footer { flex: none; }
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  column-gap: var(--s5);
+  grid-template-columns: minmax(0, 1fr) 340px;
   align-items: start;
 }
+html:not(.celular) .layout {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+}
 .coluna-controles { min-width: 0; }
+html:not(.celular) .coluna-controles {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s4);
+}
 .coluna-atividade {
-  position: sticky;
-  top: var(--s4);
   min-width: 0;
   padding-left: var(--s5);
   border-left: 1px solid var(--border);
 }
+html:not(.celular) .coluna-atividade {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--s4) var(--s4) var(--s4) var(--s5);
+}
 .coluna-atividade .section:first-child { padding-top: 0; border-top: none; }
+.coluna-atividade .section { padding-block: var(--s4); }
 .coluna-atividade .secao-atividade { padding-bottom: 0; }
-/* O registro ocupa a altura disponível da janela (no Chrome, até 600 px), sem nunca
-   ficar menor que a altura anterior. */
-.coluna-atividade .log { height: max(148px, calc(100vh - 250px)); }
+html:not(.celular) .coluna-atividade .secao-atividade {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+html:not(.celular) .coluna-atividade .log { flex: 1; min-height: 96px; height: auto; }
+html:not(.celular) .footer {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
 
 .section { padding-block: var(--s5); border-top: 1px solid var(--border); }
 .section:first-child { padding-top: 0; border-top: none; }

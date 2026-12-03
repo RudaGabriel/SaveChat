@@ -1,7 +1,8 @@
 <!doctype html>
 <!--
   SaveChat — popup.html
-  Versão 1.7.1 (2026-12-03): link do rodapé para o endereço novo do repositório (github.com/RudaGabriel/SaveChat).
+  Versão 1.7.2 (2026-12-03): popup em duas colunas: à esquerda, as configurações (a única área com rolagem);
+  à direita, fixos e sem rolagem, o botão Exportar, os downloads simultâneos e a atividade.
   Histórico completo das versões: CHANGELOG.md no repositório.
 -->
 <html lang="pt-BR">
@@ -154,12 +155,6 @@
         <label class="check"><input type="checkbox" id="keepRunning"> <span data-i18n="popup.manterAtividades">Manter atividades ao fechar o popup</span></label>
         <p class="option-help" data-i18n="popup.ajudaManter">Quando desmarcada, o fechamento do popup interrompe a exportação e o carregamento de mensagens.</p>
       </div>
-
-      <div class="field" style="margin-top:12px;">
-        <label for="concurrency" data-i18n="popup.simultaneos">Downloads simultâneos</label>
-        <select id="concurrency" class="select"></select>
-        <p class="hint" data-i18n="popup.dicaSimultaneos">Mais rápido, porém exige uma conexão melhor. Arquivos acima de 40 MB vão para a pasta Downloads.</p>
-      </div>
     </section>
 
     </div>
@@ -167,6 +162,14 @@
     <aside class="coluna-atividade">
     <section class="section secao-exportar">
       <button id="start" class="btn-primary" data-i18n="popup.exportar">Exportar itens selecionados</button>
+    </section>
+
+    <section class="section secao-simultaneos">
+      <div class="field">
+        <label for="concurrency" data-i18n="popup.simultaneos">Downloads simultâneos</label>
+        <select id="concurrency" class="select"></select>
+        <p class="hint" data-i18n="popup.dicaSimultaneos">Mais rápido, porém exige uma conexão melhor. Arquivos acima de 40 MB vão para a pasta Downloads.</p>
+      </div>
     </section>
 
     <section class="section secao-atividade">

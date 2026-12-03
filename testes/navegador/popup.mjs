@@ -1,6 +1,6 @@
 // SaveChat — testes/navegador/popup.mjs
-// Versão 1.7.2 (2026-12-03): popup de 760 px em duas colunas; confere que o botão Exportar e a atividade ficam
-// à direita e visíveis durante a rolagem; barras de rolagem redesenhadas (::-webkit-scrollbar de 10 px).
+// Versão 1.7.2 (2026-12-03): popup de 760 × 600 px em duas colunas; confere que somente as configurações rolam
+// e que o botão Exportar, os downloads simultâneos e a atividade ficam fixos e visíveis à direita.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Requer o Playwright instalado (npm install). Usa uma API "chrome" simulada: nenhuma
@@ -256,29 +256,41 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   assert.equal(await contaLog(T.tamanhoNaoNumerico), 1, `${nome}: texto não numérico avisado`);
   await pagina.fill('#maxMb', '');
 
-  // Duas colunas no computador: o botão Exportar e o registro de atividade ficam à
-  // direita das configurações e continuam visíveis com a página rolada até o fim.
+  // Duas colunas no computador: somente as configurações (à esquerda) rolam; à direita,
+  // o botão Exportar, os downloads simultâneos e a atividade ficam fixos, sem rolagem,
+  // e continuam visíveis com as configurações roladas até o fim.
   if (dispositivo === 'computador') {
     const colunas = await pagina.evaluate(async () => {
-      window.scrollTo(0, document.documentElement.scrollHeight);
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const controles = document.querySelector('.coluna-controles').getBoundingClientRect();
-      const log = document.querySelector('#log').getBoundingClientRect();
-      const exportar = document.querySelector('#start').getBoundingClientRect();
-      const resultado = {
-        rolou: window.scrollY > 0,
-        aDireita: exportar.left >= controles.right && log.left >= controles.right,
-        logVisivel: log.top >= 0 && log.bottom <= window.innerHeight,
-        exportarVisivel: exportar.top >= 0 && exportar.bottom <= window.innerHeight,
-        alturaLog: log.height
+      const quadro = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const controles = document.querySelector('.coluna-controles');
+      const direita = document.querySelector('.coluna-atividade');
+      const visivel = (sel) => {
+        const r = document.querySelector(sel).getBoundingClientRect();
+        return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight + 0.5;
       };
-      window.scrollTo(0, 0);
+      const pagina = document.scrollingElement;
+      const resultado = {
+        paginaSemRolagem: pagina.scrollHeight <= pagina.clientHeight + 1,
+        direitaSemRolagem: direita.scrollHeight <= direita.clientHeight + 1,
+        controlesRolam: controles.scrollHeight > controles.clientHeight,
+        simultaneosADireita: direita.contains(document.querySelector('#concurrency')),
+        aDireita: direita.getBoundingClientRect().left >= controles.getBoundingClientRect().right - 1
+      };
+      controles.scrollTop = controles.scrollHeight;
+      await quadro();
+      resultado.rolouControles = controles.scrollTop > 0;
+      resultado.visiveis = ['#start', '#concurrency', '#log'].every(visivel);
+      resultado.alturaLog = document.querySelector('#log').getBoundingClientRect().height;
+      controles.scrollTop = 0;
       return resultado;
     });
-    assert.equal(colunas.rolou, true, `${nome}: a página rola`);
-    assert.equal(colunas.aDireita, true, `${nome}: exportar e atividade à direita das configurações`);
-    assert.equal(colunas.logVisivel, true, `${nome}: atividade visível com a página rolada`);
-    assert.equal(colunas.exportarVisivel, true, `${nome}: botão Exportar visível com a página rolada`);
+    assert.equal(colunas.paginaSemRolagem, true, `${nome}: a página inteira não rola`);
+    assert.equal(colunas.direitaSemRolagem, true, `${nome}: a coluna da atividade não rola`);
+    assert.equal(colunas.controlesRolam, true, `${nome}: somente as configurações rolam`);
+    assert.equal(colunas.simultaneosADireita, true, `${nome}: downloads simultâneos na coluna da atividade`);
+    assert.equal(colunas.aDireita, true, `${nome}: coluna da atividade à direita das configurações`);
+    assert.equal(colunas.rolouControles, true, `${nome}: as configurações rolam até o fim`);
+    assert.equal(colunas.visiveis, true, `${nome}: Exportar, downloads simultâneos e atividade sempre visíveis`);
     assert.ok(colunas.alturaLog >= 148, `${nome}: registro com altura mínima de 148 px`);
   }
 
