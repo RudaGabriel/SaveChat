@@ -1,6 +1,5 @@
 // SaveChat — testes/projeto.test.js
-// Versão 1.7.0 (2026-12-02): confere que os créditos ficam somente na documentação (sem autor no
-// manifesto, no package.json, no popup e nos cabeçalhos); cabeçalho sem linha de autor.
+// Versão 1.7.1 (2026-12-03): confere o endereço novo do repositório (github.com/RudaGabriel/SaveChat) no popup e no manifesto.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Garante que nenhuma informação fique desatualizada: versões iguais em todos
@@ -111,8 +110,8 @@ test('os créditos ficam somente na documentação e o endereço do repositório
   assert.match(ler('README.md'), /Ruda Gabriel/);
   assert.match(ler('LICENSE'), /Jstarzz/);
   assert.match(ler('LICENSE'), /Ruda Gabriel/);
-  assert.match(ler('popup.html'), /github\.com\/RudaGabriel\/WhatSave/);
-  assert.equal(manifesto.homepage_url, 'https://github.com/RudaGabriel/WhatSave');
+  assert.match(ler('popup.html'), /github\.com\/RudaGabriel\/SaveChat/);
+  assert.equal(manifesto.homepage_url, 'https://github.com/RudaGabriel/SaveChat');
 });
 
 test('o manifesto do Chrome não usa background.scripts', () => {

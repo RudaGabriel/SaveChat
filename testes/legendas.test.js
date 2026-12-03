@@ -1,6 +1,5 @@
 // SaveChat — testes/legendas.test.js
-// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
-// (os créditos ficam somente na documentação).
+// Versão 1.7.1 (2026-12-03): testes da miniatura em base64 ignorada como legenda.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
 
@@ -98,4 +97,28 @@ test('a mesma mensagem não é usada como legenda de duas mídias', () => {
   const res = recuperar([m1, m2], [m1, m2, r, r2]);
   assert.equal(res[0].legenda, 'Resposta única');
   assert.equal(res[1].legenda, undefined);
+});
+
+// Miniatura de imagem sem legenda: o WhatsApp Web guarda a miniatura em base64 no corpo.
+const MINIATURA = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAQFBQkGCQkJCQkKCAkICgsLCgoLCwwKCwoLCwwMDAwNDAwMDA8PDA0ODREREQ4REREREREREQ';
+
+test('ignora a miniatura em base64 guardada no corpo de uma imagem sem legenda', () => {
+  const m = imagem({ body: MINIATURA });
+  assert.equal(interno.getOwnMediaCaption(m), '');
+  assert.deepEqual(recuperar([m], [m]), [{ legenda: undefined, fonte: undefined }]);
+});
+
+test('ignora a miniatura em base64 mesmo em um campo de legenda e mantém a legenda real', () => {
+  assert.equal(interno.getOwnMediaCaption(imagem({ caption: MINIATURA })), '');
+  assert.equal(interno.getOwnMediaCaption(imagem({ caption: 'Foto da entrega', body: MINIATURA })), 'Foto da entrega');
+});
+
+test('reconhece dados em base64 sem confundir legendas, links e textos curtos', () => {
+  assert.equal(interno.pareceDadosBase64(MINIATURA), true);
+  assert.equal(interno.pareceDadosBase64('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), true);
+  assert.equal(interno.pareceDadosBase64('Foto da entrega'), false);
+  assert.equal(interno.pareceDadosBase64('https://exemplo.com/arquivo/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'), false);
+  assert.equal(interno.pareceDadosBase64('Comprovante'), false);
+  assert.equal(interno.pareceDadosBase64(''), false);
+  assert.equal(interno.pareceDadosBase64(null), false);
 });
