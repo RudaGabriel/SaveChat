@@ -83,7 +83,9 @@ adapta a telas estreitas.
 </table>
 
 As capturas usam conversas de exemplo e são geradas a partir do popup real pelo comando
-`npm run capturas`, que também gera o banner (`docs/branding/banner.png`).
+`npm run capturas`, que também gera o banner (`docs/branding/banner.png`) e a prévia social do
+repositório (`docs/branding/previa-social.png`, 1280 × 640), a imagem exibida quando o link do
+repositório é compartilhado. Ela é enviada manualmente em **Settings → General → Social preview**.
 
 ## Recursos
 
@@ -371,7 +373,7 @@ antigas e consistência do projeto), os testes de navegador e a validação do p
 | `npm run cobertura` | Testes com medição de cobertura (`coverage/index.html`). |
 | `npm run pacote` | Gera os pacotes de instalação em `dist/pacotes`. |
 | `npm run icones` | Gera os PNG de `icons/` a partir de `design/icone/`. |
-| `npm run capturas` | Gera as capturas de tela (`docs/capturas/`) e o banner (`docs/branding/`) do README. |
+| `npm run capturas` | Gera as capturas de tela (`docs/capturas/`), o banner do README e a prévia social do repositório (`docs/branding/`). |
 | `npm run firefox` | Gera a pasta do Firefox em `dist/firefox`. |
 | `npm run firefox:validar` | Gera e valida o pacote do Firefox com o web-ext. |
 | `npm run firefox:empacotar` | Gera o `.zip` do Firefox em `dist/`. |
@@ -380,7 +382,7 @@ antigas e consistência do projeto), os testes de navegador e a validação do p
 Se o navegador do Playwright ainda não estiver instalado, execute `npx playwright install chromium`.
 
 **Outras pastas do repositório:** `assets/` e `icons/` (logotipo e ícones), `design/icone/`
-(desenhos-fonte do ícone), `docs/` (capturas e banner), `testes/`, `ferramentas/` (geradores
+(desenhos-fonte do ícone), `docs/` (capturas, banner e prévia social), `testes/`, `ferramentas/` (geradores
 de pacotes, ícones, capturas e Firefox, e o script das releases), `.github/` (workflow das
 releases e `historico-versoes.json`, com o commit de cada versão antiga), `CHANGELOG.md`,
 `PRIVACY.md` e `CLAUDE.md` com `.claude/` (regras do projeto e agentes usados no desenvolvimento).

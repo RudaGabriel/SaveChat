@@ -1,6 +1,5 @@
 // SaveChat — ferramentas/gerar-capturas.mjs
-// Versão 1.7.0 (2026-12-02): banner com o nome SaveChat e o ícone novo; cabeçalho sem linha de
-// autor.
+// Versão 1.7.1 (2026-12-03): gera a prévia social do repositório (docs/branding/previa-social.png, 1280 × 640).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Uso: npm run capturas
@@ -164,6 +163,48 @@ async function gerarBanner(navegador) {
   await contexto.close();
 }
 
+// Prévia social do repositório (1280 × 640, fundo opaco e menos de 1 MB, como o GitHub
+// recomenda): é a imagem exibida quando o link do repositório é compartilhado. O envio é
+// manual, em Settings → General → Social preview, pois o GitHub não oferece API para isso.
+async function gerarPreviaSocial(navegador) {
+  const icone = dataUrl(join(raiz, 'design', 'icone', 'icone.svg'), 'image/svg+xml');
+  const popup = dataUrl(join(saida, 'popup-topo.png'), 'image/png');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+    * { box-sizing: border-box; margin: 0; }
+    body { width: 1280px; height: 640px; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(800px 520px at 20% 35%, rgba(232,163,61,.22), transparent 62%),
+        linear-gradient(135deg, #16130f 0%, #0c0b0a 55%, #1d160d 100%); color: #fcfcfb; position: relative; }
+    body::before { content: ""; position: absolute; inset: 0; opacity: .07;
+      background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size: 32px 32px; }
+    .texto { position: absolute; left: 80px; top: 50%; transform: translateY(-50%); width: 640px; }
+    .marca { display: flex; align-items: center; gap: 26px; }
+    .marca img { width: 112px; height: 112px; filter: drop-shadow(0 10px 30px rgba(232,163,61,.35)); }
+    .marca h1 { font-size: 96px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+    .marca h1 span { color: #e8a33d; }
+    p { margin-top: 30px; font-size: 32px; line-height: 1.35; color: #c9c6c2; }
+    p b { color: #fcfcfb; font-weight: 700; }
+    .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .chips span { padding: 9px 18px; border: 1px solid #3a3733; border-radius: 999px; background: rgba(255,255,255,.04); font-size: 19px; font-weight: 600; }
+    .popup { position: absolute; right: 60px; top: 70px; width: 440px; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #302e2c; transform: perspective(1400px) rotateY(-10deg) rotateZ(2deg); }
+    .popup img { display: block; width: 100%; }
+  </style></head><body>
+    <div class="texto">
+      <div class="marca"><img src="${icone}" alt=""><h1>Save<span>Chat</span></h1></div>
+      <p>Exporte em massa as <b>mídias, legendas e links</b> do WhatsApp Web, na ordem da conversa.</p>
+      <div class="chips"><span>Chrome · Edge · Firefox</span><span>ZIP e índice CSV</span><span>Tudo no seu computador</span></div>
+    </div>
+    <div class="popup"><img src="${popup}" alt=""></div>
+  </body></html>`;
+  const contexto = await navegador.newContext({ viewport: { width: 1280, height: 640 }, deviceScaleFactor: 1 });
+  const pagina = await contexto.newPage();
+  await pagina.setContent(html);
+  await pagina.waitForTimeout(200);
+  await pagina.screenshot({ path: join(saidaMarca, 'previa-social.png') });
+  console.log('Imagem gerada: docs/branding/previa-social.png');
+  await contexto.close();
+}
+
 // Popup aberto sobre uma janela de navegador. A página de fundo é neutra (sem imitar a
 // interface do WhatsApp Web): apenas a barra do navegador e blocos genéricos.
 async function gerarCenaNavegador(navegador) {
@@ -237,6 +278,7 @@ try {
   await celular.contexto.close();
 
   await gerarBanner(navegador);
+  await gerarPreviaSocial(navegador);
   await gerarCenaNavegador(navegador);
 } finally {
   await navegador.close();

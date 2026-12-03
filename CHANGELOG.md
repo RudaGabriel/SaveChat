@@ -50,7 +50,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `ferramentas/notas-da-versao.mjs` | 1.7.1 | 2026-12-03 |
 | `ferramentas/publicar-releases.mjs` | 1.7.0 | 2026-12-02 |
 | `ferramentas/gerar-icones.mjs` | 1.7.0 | 2026-12-02 |
-| `ferramentas/gerar-capturas.mjs` | 1.7.0 | 2026-12-02 |
+| `ferramentas/gerar-capturas.mjs` | 1.7.1 | 2026-12-03 |
 | `.github/workflows/release.yml` | 1.7.0 | 2026-12-02 |
 | `.github/historico-versoes.json` | 1.0.0 | 2026-12-01 |
 | `_locales/en/messages.json` | 1.7.0 | 2026-12-02 |
@@ -60,6 +60,10 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `design/icone/icone.svg` | 1.7.0 | 2026-12-02 |
 | `design/icone/icone-pequeno.svg` | 1.7.0 | 2026-12-02 |
 | `assets/logo.svg` | 1.7.0 | 2026-12-02 |
+
+## Desenvolvimento (2026-12-03, sem nova versão da extensão)
+
+- **Prévia social do repositório:** `npm run capturas` passa a gerar `docs/branding/previa-social.png` (1280 × 640), a imagem exibida quando o link do repositório é compartilhado. O envio é manual, em Settings → General → Social preview, pois o GitHub não oferece API para isso.
 
 ## Extensão 1.7.1 (2026-12-03)
 
@@ -480,6 +484,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `ferramentas/gerar-capturas.mjs`
 
+- **1.7.1** (2026-12-03): gera a prévia social do repositório (`docs/branding/previa-social.png`, 1280 × 640, fundo opaco e menos de 1 MB), exibida quando o link do repositório é compartilhado.
 - **1.7.0** (2026-12-02): banner com o nome SaveChat e o ícone novo; cabeçalho sem linha de autor.
 - **1.6.5** (2026-12-01): também gera o banner do README (`docs/branding/banner.png`), a cena do popup aberto no navegador (`docs/capturas/popup-no-navegador.png`, com fundo neutro) e a captura do topo do popup usada nas duas imagens (`docs/capturas/popup-topo.png`).
 - **1.6.1** (2026-12-01): criado; gera as capturas de tela do README em `docs/capturas/`, com dados de exemplo neutros.
