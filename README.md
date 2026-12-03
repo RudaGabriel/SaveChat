@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/RudaGabriel/SaveChat/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.7.2-e8a33d" alt="Versão 1.7.2"></a>
+  <a href="https://github.com/RudaGabriel/SaveChat/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.7.3-e8a33d" alt="Versão 1.7.3"></a>
   <img src="https://img.shields.io/badge/testes-148%20aprovados-2ea043" alt="148 testes aprovados">
   <img src="https://github.com/RudaGabriel/SaveChat/actions/workflows/release.yml/badge.svg" alt="Releases">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT"></a>
@@ -165,7 +165,8 @@ popup quando a página terminar de carregar.
 | Juntar tudo em um arquivo | Marque **Salvar em ZIP** |
 | Acompanhar a exportação | Observe a barra de progresso e o quadro **Atividade** |
 | Fechar o popup sem interromper | Ligue o interruptor **Manter ao fechar**, no topo do popup (antes ou durante a atividade). Em vermelho, ele avisa que fechar agora interromperia a tarefa |
-| Ver a explicação de uma opção da exportação | Passe o mouse sobre **Downloads simultâneos** ou **Análise profunda** |
+| Ver a explicação de uma opção da exportação | Passe o mouse sobre **Downloads simultâneos** ou **Análise profunda** (ou chegue a elas com a tecla Tab); a dica aparece em um balão e some com Esc |
+| Voltar a acompanhar uma exportação | Com **Manter ao fechar** ligado, reabra o popup: a barra de progresso e as últimas linhas da atividade voltam a aparecer |
 
 O **Carregar mais mensagens** busca mensagens anteriores, rodada após rodada, até o início da
 conversa, e informa quantas vieram e a data da mais antiga. Enquanto ele trabalha, o botão
@@ -321,6 +322,7 @@ O popup envia comandos à página (`popup:cmd`), e todo comando traz o `idioma` 
 | `loadMore` | `selectedChatId`, `manterAtividades`, `idioma` | Busca mensagens mais antigas no WhatsApp Web. |
 | `download` | `chatIds`, `types`, `dateFrom`, `dateTo`, `naming`, `pack`, `manterAtividades`, `idioma` | Quantidade de itens exportados. |
 | `manterAtividades` | `valor`, `idioma` | Ativa ou desativa a continuação das atividades com o popup fechado. |
+| `estado` | `idioma` | Se há uma exportação em andamento, o último progresso e as últimas 80 linhas do registro (usado ao reabrir o popup). |
 
 Para uso técnico, o console da página também aceita `window.__WAMD_DIRECT_CMD(cmd, payload)`;
 nesse caso, o popup também recebe o resultado.
@@ -461,6 +463,10 @@ partir da 1.5.0, `WhatSave-<versão>-firefox.zip`).
   progresso terminar.
 - **"A página não confirmou o início da exportação.":** recarregue o WhatsApp Web e tente
   novamente. Se continuar, reinstale a extensão pelo pacote mais recente.
+- **Reabri o popup e quero ver o andamento:** com **Manter ao fechar** ligado, a barra de
+  progresso e as últimas linhas da atividade reaparecem com a mensagem "Exportação em andamento:
+  acompanhamento retomado". Se não reaparecerem, a exportação já terminou ou o WhatsApp Web foi
+  recarregado (o que interrompe a exportação).
 - **A exportação parou ao fechar o popup:** é o comportamento padrão. Para continuar com o
   popup fechado, ligue o interruptor **Manter ao fechar**, no topo do popup, antes de exportar
   (ou durante a exportação).

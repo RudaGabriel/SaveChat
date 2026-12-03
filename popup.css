@@ -1,8 +1,8 @@
 /*
   SaveChat — popup.css
-  Versão 1.7.2 (2026-12-03): popup de 800 × 600 px em duas colunas (configurações com rolagem à esquerda;
-  opções da exportação, botão Exportar e atividade fixos à direita); interruptor "Manter ao fechar" no
-  cabeçalho; explicações das opções da exportação no title; sem a adaptação para celulares.
+  Versão 1.7.3 (2026-12-03): estilo da dica personalizada (balão escuro, faixa na cor principal, seta e
+  entrada suave), no lugar do title nativo do navegador; seletor de downloads simultâneos e "Análise
+  profunda" lado a lado.
   Histórico completo das versões: CHANGELOG.md no repositório.
 */
 :root {
@@ -223,7 +223,24 @@ body {
 .coluna-atividade .section { padding-block: var(--s3); }
 .coluna-atividade .section:first-child { padding-top: 0; border-top: none; }
 .secao-exportar .field { margin-bottom: 0; }
-.secao-exportar .check-exportacao { margin-top: var(--s2); margin-left: calc(-1 * var(--s2)); }
+/* Seletor de downloads simultâneos e "Análise profunda" lado a lado, na mesma linha. O texto
+   da análise profunda pode quebrar em duas linhas, sem empurrar o seletor. */
+.linha-exportacao {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.linha-exportacao .select { flex: 0 0 auto; width: auto; max-width: 60%; }
+/* O rótulo da análise profunda fica dentro do .field, cuja regra de rótulos (display: block)
+   não pode valer para ele: mantém o checkbox e o texto alinhados na mesma linha. */
+.field .linha-exportacao .check-exportacao {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  line-height: 1.3;
+}
 /* As explicações das duas opções aparecem ao passar o mouse (title) e continuam
    disponíveis para leitores de tela, sem ocupar a altura da atividade. */
 .visualmente-oculto {
@@ -530,4 +547,58 @@ select[multiple] { padding: var(--s1); }
 
 @media (prefers-reduced-motion: reduce) {
   .bar { transition: none; }
+}
+
+/* Dica personalizada (substitui o title nativo): balão escuro com borda sutil, faixa na cor
+   principal à esquerda, seta apontando para o elemento e entrada suave. A posição é calculada
+   no popup.js para que o balão nunca saia da janela. */
+.dica {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  max-width: 260px;
+  padding: var(--s2) var(--s3) var(--s2) calc(var(--s3) + 3px);
+  background:
+    linear-gradient(var(--primary), var(--primary)) left / 3px 100% no-repeat,
+    linear-gradient(180deg, #242220, var(--raised));
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px) scale(0.98);
+  transition: opacity 0.14s ease-out, transform 0.14s ease-out, visibility 0s linear 0.14s;
+}
+.dica[data-lado="acima"] { transform: translateY(-4px) scale(0.98); }
+.dica.visivel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.16s ease-out, transform 0.16s ease-out, visibility 0s;
+}
+/* Seta: um quadrado girado, com a mesma borda do balão. */
+.dica::after {
+  content: "";
+  position: absolute;
+  left: var(--seta-x, 50%);
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: #242220;
+  border: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+.dica[data-lado="abaixo"]::after { top: -5px; border-right: none; border-bottom: none; }
+.dica[data-lado="acima"]::after { bottom: -5px; background: var(--raised); border-left: none; border-top: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dica, .dica.visivel, .dica[data-lado="acima"] { transition: none; transform: none; }
 }

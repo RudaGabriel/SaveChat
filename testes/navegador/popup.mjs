@@ -1,8 +1,6 @@
 // SaveChat — testes/navegador/popup.mjs
-// Versão 1.7.2 (2026-12-03): popup de 800 × 600 px em duas colunas; confere que somente as configurações rolam
-// e que as opções da exportação, o botão Exportar e a atividade ficam fixos e visíveis à direita; interruptor
-// inteligente "Manter ao fechar" com os quatro estados; "Carregar mais mensagens" até o fim, com parada e
-// celular sem resposta; cenários de celular removidos.
+// Versão 1.7.3 (2026-12-03): dica personalizada (nenhum title nativo, texto do idioma, dentro do popup,
+// fecha com Esc) e retomada da barra de progresso e do registro ao reabrir o popup durante uma exportação.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Requer o Playwright instalado (npm install). Usa uma API "chrome" simulada: nenhuma
@@ -160,9 +158,9 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   assert.equal((await pagina.textContent('#statsChatName')).trim(), CONVERSAS[0].name, `${nome}: nome da conversa nas estatísticas`);
   const estiloNome = await pagina.$eval('#statsChatName', (el) => {
     const css = getComputedStyle(el);
-    return { reticencias: css.textOverflow, quebra: css.whiteSpace, titulo: el.title };
+    return { reticencias: css.textOverflow, quebra: css.whiteSpace, dica: el.dataset.dica, titulo: el.title };
   });
-  assert.deepEqual(estiloNome, { reticencias: 'ellipsis', quebra: 'nowrap', titulo: CONVERSAS[0].name }, `${nome}: estilo do nome`);
+  assert.deepEqual(estiloNome, { reticencias: 'ellipsis', quebra: 'nowrap', dica: CONVERSAS[0].name, titulo: '' }, `${nome}: estilo do nome`);
   // Nome longo: termina em reticências sem empurrar o botão de fechar para fora do quadro.
   await pagina.$eval('#statsChatName', (el) => { el.textContent = 'Conversa com um nome muito longo para caber ao lado do título'; });
   const medidas = await pagina.evaluate(() => {
@@ -326,6 +324,41 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
     assert.doesNotMatch(visivel, /[ãõçáéíóúâêôà]/i, `${nome}: texto acentuado na interface`);
   }
 
+  // Dica personalizada no lugar do title nativo: nenhum elemento usa title; ao passar o mouse
+  // sobre a análise profunda, o balão aparece com o texto do idioma, dentro do popup, e some com Esc.
+  assert.equal(await pagina.$$eval('[title]', (els) => els.length), 0, `${nome}: nenhum title nativo`);
+  await pagina.hover('label[data-i18n-dica="popup.ajudaAnaliseProfunda"]');
+  await pagina.waitForSelector('.dica.visivel', { timeout: 2000 });
+  await pagina.waitForTimeout(250);
+  const balao = await pagina.evaluate((lang) => {
+    const el = document.querySelector('.dica');
+    const r = el.getBoundingClientRect();
+    return {
+      texto: el.textContent,
+      esperado: window.WAMD_I18N.criarTradutor(lang)('popup.ajudaAnaliseProfunda'),
+      dentro: r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth && r.bottom <= window.innerHeight,
+      opaco: getComputedStyle(el).opacity === '1'
+    };
+  }, idioma);
+  assert.equal(balao.texto, balao.esperado, `${nome}: texto da dica`);
+  assert.ok(balao.dentro, `${nome}: dica dentro do popup`);
+  assert.ok(balao.opaco, `${nome}: dica visível`);
+  if (dispositivo === 'computador') {
+    await pagina.screenshot({ path: join(raiz, 'testes', 'navegador', `captura-${idioma}-dica.png`) });
+  }
+  await pagina.keyboard.press('Escape');
+  assert.equal(await pagina.$$eval('.dica.visivel', (els) => els.length), 0, `${nome}: Esc fecha a dica`);
+  // O interruptor do cabeçalho também usa a dica, e ela fica dentro da janela (canto direito).
+  await pagina.hover('#manterBox');
+  await pagina.waitForSelector('.dica.visivel', { timeout: 2000 });
+  const canto = await pagina.evaluate(() => {
+    const r = document.querySelector('.dica').getBoundingClientRect();
+    return r.right <= window.innerWidth && r.left >= 0;
+  });
+  assert.ok(canto, `${nome}: dica do interruptor dentro do popup`);
+  await pagina.mouse.move(5, 595);
+  await pagina.waitForTimeout(50);
+
   await pagina.screenshot({ path: join(raiz, 'testes', 'navegador', `captura-${idioma}-${dispositivo}.png`), fullPage: true });
   assert.deepEqual(erros, [], `${nome}: erros de JavaScript`);
   await contexto.close();
@@ -442,6 +475,58 @@ async function verificarConfirmacaoDaExportacao(navegador, idioma) {
 // "Carregar mais mensagens" continua rodada após rodada até o fim do histórico (antes
 // eram só 5 rodadas), para quando o usuário pede e encerra após 3 rodadas vazias.
 // A página é simulada: cada pedido "loadMore" recebe a próxima resposta da fila.
+// Popup reaberto durante uma exportação que continuou com ele fechado: pede o estado à página,
+// reabre a barra no ponto atual e mostra o registro recente, com o horário original.
+async function verificarRetomada(navegador, idioma) {
+  const nome = `${idioma} retomada`;
+  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 800, height: 600 } });
+  const pagina = await contexto.newPage();
+  const erros = [];
+  pagina.on('pageerror', (e) => erros.push(e.message));
+  await pagina.addInitScript(simularChrome);
+  // Aba do WhatsApp Web ativa: o popup envia os comandos ao content script logo ao abrir.
+  await pagina.addInitScript(() => {
+    window.__enviados = [];
+    window.chrome.tabs.query = async () => [{ id: 1, url: 'https://web.whatsapp.com/' }];
+    window.chrome.tabs.connect = () => ({ onDisconnect: { addListener() {} }, disconnect() {} });
+    window.chrome.tabs.sendMessage = async (_id, msg) => { window.__enviados.push(msg?.payload); return { ok: true }; };
+  });
+  await pagina.goto(urlPopup);
+  await pagina.waitForFunction(() => window.__enviados.some((m) => m?.cmd === 'estado'), null, { timeout: 5000 });
+
+  // Sem exportação em andamento: nada muda.
+  await entregar(pagina, { type: 'inpage:resp', cmd: 'estado', payload: { exportando: false, progresso: null, registro: [] } });
+  assert.equal(await pagina.isVisible('#progressWrap'), false, `${nome}: barra fechada sem exportação`);
+
+  // Exportação em andamento: barra em 25% e registro recente com o horário de cada linha.
+  const horario = new Date(2026, 0, 1, 10, 20, 30).getTime();
+  await entregar(pagina, {
+    type: 'inpage:resp', cmd: 'estado',
+    payload: { exportando: true, progresso: { done: 50, total: 200, saved: 48 }, registro: [{ t: horario, m: 'Linha antiga do registro' }] }
+  });
+  const estado = await pagina.evaluate(() => ({
+    visivel: getComputedStyle(document.getElementById('progressWrap')).display !== 'none',
+    largura: document.getElementById('bar').style.width,
+    registro: document.getElementById('log').textContent,
+    esperado: window.WAMD_I18N.criarTradutor(document.documentElement.lang)('log.acompanhamentoRetomado'),
+    hora: new Date(2026, 0, 1, 10, 20, 30).toLocaleTimeString(document.documentElement.lang),
+    manter: document.getElementById('manterBox').dataset.estado
+  }));
+  assert.equal(estado.visivel, true, `${nome}: barra reaberta`);
+  assert.equal(estado.largura, '25%', `${nome}: progresso retomado`);
+  assert.ok(estado.registro.includes(estado.esperado), `${nome}: aviso de acompanhamento retomado`);
+  assert.ok(estado.registro.includes(`[${estado.hora}] Linha antiga do registro`), `${nome}: registro com o horário original`);
+  assert.notEqual(estado.manter, 'desligado', `${nome}: interruptor reconhece a tarefa em andamento`);
+
+  // A exportação termina: a barra fecha normalmente.
+  await entregar(pagina, { type: 'inpage:resp', cmd: 'download', payload: { count: 200, chats: 1 } });
+  await pagina.waitForTimeout(900);
+  assert.equal(await pagina.isVisible('#progressWrap'), false, `${nome}: barra fechada ao concluir`);
+  assert.deepEqual(erros, [], `${nome}: erros de JavaScript`);
+  await contexto.close();
+  console.log(`Retomada aprovada (${nome}).`);
+}
+
 async function verificarHistorico(navegador) {
   const contexto = await navegador.newContext({ locale: 'pt-BR', viewport: { width: 800, height: 600 } });
   const pagina = await contexto.newPage();
@@ -510,6 +595,7 @@ try {
   for (const idioma of ['pt-BR', 'en-US']) {
     await verificarPreferenciasDeData(navegador, idioma);
     await verificarConfirmacaoDaExportacao(navegador, idioma);
+    await verificarRetomada(navegador, idioma);
     await verificarIdioma(navegador, idioma, 'computador', { viewport: { width: 800, height: 600 } });
   }
 } finally {

@@ -1,7 +1,6 @@
 // SaveChat — inpage/app.js
-// Versão 1.7.2 (2026-12-03): versão do app (APP_VERSION) 1.7.2; o botão de mensagens antigas do celular é
-// encontrado também quando é um <div> sem role="button" e quando o histórico local já se esgotou (ele aparece
-// no topo da conversa); o fim do histórico só é informado quando esse botão não existe.
+// Versão 1.7.3 (2026-12-03): versão do app (APP_VERSION) 1.7.3; comando "estado", que informa ao popup
+// reaberto se há uma exportação em andamento, o último progresso e as últimas 80 linhas do registro.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Executado no contexto principal (MAIN world) da página do WhatsApp Web, por
@@ -12,7 +11,7 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.7.2';
+  const APP_VERSION = '1.7.3';
 
   // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
   // comando; sem ele, o idioma é o do próprio navegador.
@@ -40,7 +39,16 @@
   window.__WAMD_APP_VERSION__ = APP_VERSION;
 
   const busSend = (type, payload) => window.postMessage({ __from: 'wamd:inpage', type, ...payload }, '*');
-  const log = (m) => busSend('wa:log', { message: String(m) });
+  // Últimas linhas do registro, com o horário, para que o popup reaberto durante uma
+  // exportação mostre o que já aconteceu (o popup fechado não recebe as mensagens).
+  const REGISTRO_RECENTE_MAX = 80;
+  const registroRecente = [];
+  const log = (m) => {
+    const message = String(m);
+    registroRecente.push({ t: Date.now(), m: message });
+    if (registroRecente.length > REGISTRO_RECENTE_MAX) registroRecente.splice(0, registroRecente.length - REGISTRO_RECENTE_MAX);
+    busSend('wa:log', { message });
+  };
 
   function withTimeout(promise, ms, label) {
     let t;
@@ -2138,6 +2146,8 @@
   let atividadeDoPopup = false;
   let carregandoMais = false;
   let interromperAtividades = false;
+  // Último progresso informado, para o popup reaberto retomar a barra de onde ela está.
+  let ultimoProgresso = null;
 
   window.addEventListener('message', (ev) => {
     if (ev.source && ev.source !== window) return;
@@ -2162,6 +2172,8 @@
     if (!ids.length) return { ok: false, error: T('app.semConversaSelecionada') };
     downloadInProgress = true;
     interromperAtividades = false;
+    ultimoProgresso = null;
+    registroRecente.length = 0;
     atividadeDoPopup = pelaPopup;
     if (pelaPopup) manterAtividades = payload?.manterAtividades === true;
     try {
@@ -2623,7 +2635,10 @@
     let processed = 0;
     let saved = 0;
 
-    const reportProgress = () => busSend('wa:progress', { done: processed, total, saved });
+    const reportProgress = () => {
+      ultimoProgresso = { done: processed, total, saved };
+      busSend('wa:progress', ultimoProgresso);
+    };
 
     async function prepareEntry(m, i) {
       if (interromperAtividades) return null;
@@ -2868,6 +2883,17 @@
         }
         if (interromperAtividades && !downloadInProgress) result = { ...result, fim: true, interrompida: true };
         window.postMessage({ __from: 'wamd:inpage', type: 'inpage:resp', cmd, payload: result }, '*');
+        return;
+      }
+
+      // Popup reaberto: informa se há uma exportação em andamento, o progresso e o registro recente.
+      if (cmd === 'estado') {
+        const estado = {
+          exportando: downloadInProgress,
+          progresso: downloadInProgress && ultimoProgresso ? { ...ultimoProgresso } : null,
+          registro: downloadInProgress ? registroRecente.map((r) => ({ ...r })) : []
+        };
+        window.postMessage({ __from: 'wamd:inpage', type: 'inpage:resp', cmd, payload: estado }, '*');
         return;
       }
 
