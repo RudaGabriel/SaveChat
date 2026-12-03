@@ -71,7 +71,7 @@
 html, body { margin: 0; padding: 0; }
 
 body {
-  width: 420px;
+  width: 760px;
   background: var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -108,6 +108,30 @@ body {
 /* Estrutura */
 
 main { padding: var(--s4); }
+
+/* Duas colunas no computador: à esquerda, as configurações (com a mesma largura do
+   layout anterior); à direita, o botão Exportar e o registro de atividade, fixos
+   durante a rolagem, para que o andamento fique visível em tempo real. O popup usa
+   760 px, abaixo do limite de 800 px do Chrome, do Edge e do Firefox. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  column-gap: var(--s5);
+  align-items: start;
+}
+.coluna-controles { min-width: 0; }
+.coluna-atividade {
+  position: sticky;
+  top: var(--s4);
+  min-width: 0;
+  padding-left: var(--s5);
+  border-left: 1px solid var(--border);
+}
+.coluna-atividade .section:first-child { padding-top: 0; border-top: none; }
+.coluna-atividade .secao-atividade { padding-bottom: 0; }
+/* O registro ocupa a altura disponível da janela (no Chrome, até 600 px), sem nunca
+   ficar menor que a altura anterior. */
+.coluna-atividade .log { height: max(148px, calc(100vh - 250px)); }
 
 .section { padding-block: var(--s5); border-top: 1px solid var(--border); }
 .section:first-child { padding-top: 0; border-top: none; }
@@ -400,5 +424,9 @@ select[multiple] { padding: var(--s1); }
    largura da tela, sem rolagem horizontal, e o computador não é afetado. */
 html.celular body { width: auto; max-width: 100vw; overflow-x: hidden; }
 html.celular .grid-2 { grid-template-columns: 1fr; }
+html.celular .layout { display: block; }
+html.celular .coluna-atividade { position: static; padding-left: 0; border-left: none; }
+html.celular .coluna-atividade .section:first-child { padding-top: var(--s5); border-top: 1px solid var(--border); }
+html.celular .coluna-atividade .log { height: 148px; }
 html.celular .footer a { word-break: break-all; }
 html.celular .section-head { flex-wrap: wrap; }

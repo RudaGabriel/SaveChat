@@ -248,7 +248,7 @@ mkdirSync(saida, { recursive: true });
 mkdirSync(saidaMarca, { recursive: true });
 const navegador = await playwright.chromium.launch();
 try {
-  const computador = { viewport: { width: 420, height: 900 }, deviceScaleFactor: 2 };
+  const computador = { viewport: { width: 760, height: 600 }, deviceScaleFactor: 2 };
 
   const pt = await prepararPopup(navegador, 'pt-BR', computador);
   await pt.pagina.screenshot({ path: join(saida, 'popup-visao-geral.png'), fullPage: true });

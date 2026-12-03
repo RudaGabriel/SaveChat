@@ -20,7 +20,8 @@
     </div>
   </header>
 
-  <main>
+  <main class="layout">
+    <div class="coluna-controles">
     <section class="section">
       <div class="section-head">
         <h2><label for="chatSelect" data-i18n="popup.conversas">Conversas</label></h2>
@@ -161,17 +162,21 @@
       </div>
     </section>
 
-    <section class="section">
+    </div>
+
+    <aside class="coluna-atividade">
+    <section class="section secao-exportar">
       <button id="start" class="btn-primary" data-i18n="popup.exportar">Exportar itens selecionados</button>
     </section>
 
-    <section class="section">
+    <section class="section secao-atividade">
       <h2><label for="log" data-i18n="popup.atividade">Atividade</label></h2>
       <div class="progress" id="progressWrap" style="display:none;">
         <div class="bar" id="bar"></div>
       </div>
       <pre id="log" class="log" role="log" aria-live="polite" tabindex="0"></pre>
     </section>
+    </aside>
   </main>
 
   <footer class="footer">

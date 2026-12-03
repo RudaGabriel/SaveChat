@@ -1,5 +1,6 @@
 // SaveChat — testes/navegador/popup.mjs
-// Versão 1.7.1 (2026-12-03): confere as barras de rolagem redesenhadas (::-webkit-scrollbar de 10 px no Chromium).
+// Versão 1.7.2 (2026-12-03): popup de 760 px em duas colunas; confere que o botão Exportar e a atividade ficam
+// à direita e visíveis durante a rolagem; barras de rolagem redesenhadas (::-webkit-scrollbar de 10 px).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Requer o Playwright instalado (npm install). Usa uma API "chrome" simulada: nenhuma
@@ -255,6 +256,32 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   assert.equal(await contaLog(T.tamanhoNaoNumerico), 1, `${nome}: texto não numérico avisado`);
   await pagina.fill('#maxMb', '');
 
+  // Duas colunas no computador: o botão Exportar e o registro de atividade ficam à
+  // direita das configurações e continuam visíveis com a página rolada até o fim.
+  if (dispositivo === 'computador') {
+    const colunas = await pagina.evaluate(async () => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const controles = document.querySelector('.coluna-controles').getBoundingClientRect();
+      const log = document.querySelector('#log').getBoundingClientRect();
+      const exportar = document.querySelector('#start').getBoundingClientRect();
+      const resultado = {
+        rolou: window.scrollY > 0,
+        aDireita: exportar.left >= controles.right && log.left >= controles.right,
+        logVisivel: log.top >= 0 && log.bottom <= window.innerHeight,
+        exportarVisivel: exportar.top >= 0 && exportar.bottom <= window.innerHeight,
+        alturaLog: log.height
+      };
+      window.scrollTo(0, 0);
+      return resultado;
+    });
+    assert.equal(colunas.rolou, true, `${nome}: a página rola`);
+    assert.equal(colunas.aDireita, true, `${nome}: exportar e atividade à direita das configurações`);
+    assert.equal(colunas.logVisivel, true, `${nome}: atividade visível com a página rolada`);
+    assert.equal(colunas.exportarVisivel, true, `${nome}: botão Exportar visível com a página rolada`);
+    assert.ok(colunas.alturaLog >= 148, `${nome}: registro com altura mínima de 148 px`);
+  }
+
   // Barras de rolagem estilizadas, e não as nativas. No Chromium, o estilo vem do
   // ::-webkit-scrollbar (10 px, em cápsula); para isso, as propriedades padrão
   // scrollbar-width/scrollbar-color não podem estar ativas, pois o desativariam.
@@ -300,7 +327,7 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
 // (antes da correção, o grupo ficava oculto porque a sincronização ocorria antes de ler as preferências).
 async function verificarPreferenciasDeData(navegador, idioma) {
   const nome = `${idioma} preferências`;
-  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 420, height: 800 } });
+  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 760, height: 600 } });
   const pagina = await contexto.newPage();
   const erros = [];
   pagina.on('pageerror', (e) => erros.push(e.message));
@@ -325,7 +352,7 @@ async function verificarPreferenciasDeData(navegador, idioma) {
 async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   const T = TEXTOS[idioma];
   const nome = `${idioma} confirmação`;
-  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 420, height: 800 } });
+  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 760, height: 600 } });
   const pagina = await contexto.newPage();
   const erros = [];
   pagina.on('pageerror', (e) => erros.push(e.message));
@@ -389,7 +416,7 @@ try {
   for (const idioma of ['pt-BR', 'en-US']) {
     await verificarPreferenciasDeData(navegador, idioma);
     await verificarConfirmacaoDaExportacao(navegador, idioma);
-    await verificarIdioma(navegador, idioma, 'computador', { viewport: { width: 420, height: 800 } });
+    await verificarIdioma(navegador, idioma, 'computador', { viewport: { width: 760, height: 600 } });
     await verificarIdioma(navegador, idioma, 'celular', {
       viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true
     });
