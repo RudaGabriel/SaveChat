@@ -71,14 +71,12 @@ planilha para cada conversa. Tudo acontece no seu computador.
 |---|---|
 | ![Seção de opções do popup, com ZIP, data no nome, pastas por data e índice CSV marcados](docs/capturas/popup-opcoes.png) | ![Barra de progresso e registro de atividade durante uma exportação](docs/capturas/popup-atividade.png) |
 
-**Popup completo, em inglês e no celular:** a interface segue o idioma do navegador e se
-adapta a telas estreitas.
+**Popup completo e em inglês:** a interface segue o idioma do navegador.
 
 <table>
   <tr>
-    <td align="center" width="34%"><img src="docs/capturas/popup-visao-geral.png" width="250" alt="Popup completo em português, com uma conversa selecionada e uma exportação em andamento"><br><sub>Popup completo (português)</sub></td>
-    <td align="center" width="33%"><img src="docs/capturas/popup-en-US.png" width="250" alt="Popup em inglês, com a lista de conversas e as estatísticas"><br><sub>Interface em inglês</sub></td>
-    <td align="center" width="33%"><img src="docs/capturas/popup-celular.png" width="250" alt="Popup na largura de um celular"><br><sub>Tela de celular</sub></td>
+    <td align="center" width="50%"><img src="docs/capturas/popup-visao-geral.png" width="380" alt="Popup completo em português, com uma conversa selecionada e uma exportação em andamento"><br><sub>Popup completo (português)</sub></td>
+    <td align="center" width="50%"><img src="docs/capturas/popup-en-US.png" width="380" alt="Popup em inglês, com a lista de conversas e as estatísticas"><br><sub>Interface em inglês</sub></td>
   </tr>
 </table>
 
@@ -142,8 +140,7 @@ somente os arquivos necessários para instalar e as notas daquela versão.
 3. Clique em **Carregar extensão temporária** e selecione o `manifest.json` da pasta extraída.
 
 No Firefox, a extensão temporária é removida ao fechar o navegador e precisa ser carregada
-novamente na próxima vez. O Firefox para Android não aceita o pacote, porque exige extensões
-assinadas pela Mozilla.
+novamente na próxima vez. O SaveChat é feito somente para navegadores de computador.
 
 **Atualização:** baixe o pacote da versão nova (ou execute `git pull`), substitua a pasta
 extraída e clique no ícone de recarregar do SaveChat em `chrome://extensions`. Se o WhatsApp
@@ -344,7 +341,7 @@ As licenças das bibliotecas de terceiros ficam em `inpage/vendor/` (`LICENSE-wa
 |---|---|---|---|
 | Node.js — `node:test` | 18+ | Testes automatizados. | `npm test` |
 | [ESLint](https://eslint.org) + `@eslint/js` + `globals` | 9.39.5 / 17.14.0 | Análise estática do código. | `npm run lint` |
-| [Playwright](https://playwright.dev) | 1.63.0 | Testes em navegador real (popup no computador e no celular e "Carregar mais mensagens" em página simulada) e geração das capturas e do banner. | `npm run test:navegador` |
+| [Playwright](https://playwright.dev) | 1.63.0 | Testes em navegador real (popup e "Carregar mais mensagens" em página simulada) e geração das capturas e do banner. | `npm run test:navegador` |
 | [c8](https://www.npmjs.com/package/c8) | 12.0.0 | Cobertura dos testes (relatório em `coverage/`). | `npm run cobertura` |
 | [web-ext](https://www.npmjs.com/package/web-ext) | 10.8.0 | Ferramenta oficial da Mozilla: valida e empacota a versão do Firefox. | `npm run firefox:validar` |
 | [GitHub Actions](https://docs.github.com/actions) | — | Criação automática das releases. | `.github/workflows/release.yml` |
@@ -408,7 +405,8 @@ partir da 1.5.0, `WhatSave-<versão>-firefox.zip`).
 - **Duplicados.** O filtro depende da impressão digital do arquivo informada pelo WhatsApp.
 - **Mensagens lidas.** O **Carregar mais mensagens** abre a conversa, o que pode marcar as
   mensagens como lidas.
-- **Firefox.** A extensão é carregada como temporária e não é instalável no Firefox para Android.
+- **Somente computador.** O SaveChat funciona apenas em navegadores de computador. No Firefox,
+  a extensão é carregada como temporária.
 - **Mudanças no WhatsApp Web.** O WhatsApp Web muda com frequência; se algo deixar de
   funcionar, verifique se há uma versão nova do SaveChat.
 

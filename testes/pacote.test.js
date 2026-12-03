@@ -54,7 +54,7 @@ test('o manifesto do Firefox usa background.scripts e declara a coleta de dados'
   assert.deepEqual(firefox.background, { scripts: ['background.js'] });
   assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, '140.0');
   assert.deepEqual(firefox.browser_specific_settings.gecko.data_collection_permissions, { required: ['none'] });
-  assert.equal(firefox.browser_specific_settings.gecko_android.strict_min_version, '142.0');
+  assert.equal(firefox.browser_specific_settings.gecko_android, undefined, 'somente computador');
   assert.equal(firefox.browser_specific_settings.gecko.id, 'whatsave@rudagabriel.github.io', 'mantém o id');
   assert.equal(chrome.background.scripts, undefined, 'não altera o original');
 });

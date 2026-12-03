@@ -97,6 +97,8 @@ async function prepararPopup(navegador, idioma, opcoesContexto) {
   }, idioma);
   for (const texto of textos) await entregar(pagina, { type: 'wa:log', message: texto });
   await entregar(pagina, { type: 'wa:progress', done: 163, total: 260, saved: 160 });
+  // Os cliques acima rolam a coluna das configurações; a captura começa do topo.
+  await pagina.evaluate(() => { const c = document.querySelector('.coluna-controles'); if (c) c.scrollTop = 0; });
   await pagina.waitForTimeout(400);
   return { contexto, pagina };
 }
@@ -118,6 +120,16 @@ async function capturarTrecho(pagina, seletores, arquivo) {
   const altura = Math.max(...caixas.map((c) => c.y + c.height)) - y + 8;
   await pagina.screenshot({ path: join(saida, arquivo), clip: { x, y, width: largura, height: altura }, fullPage: true });
   console.log(`Captura gerada: docs/capturas/${arquivo}`);
+}
+
+// Remove a altura fixa do popup, para que a coluna das configurações apareça inteira nos recortes.
+async function expandirConfiguracoes(pagina) {
+  await pagina.addStyleTag({ content: `
+    body { height: auto !important; overflow: visible !important; }
+    .layout { grid-template-rows: auto !important; align-items: start !important; }
+    .coluna-controles, .coluna-atividade { overflow: visible !important; }
+  ` });
+  await pagina.waitForTimeout(100);
 }
 
 // Imagem do disco em data URL, para montar o banner e a cena do navegador sem servidor.
@@ -253,10 +265,14 @@ try {
   const pt = await prepararPopup(navegador, 'pt-BR', computador);
   await pt.pagina.screenshot({ path: join(saida, 'popup-visao-geral.png'), fullPage: true });
   console.log('Captura gerada: docs/capturas/popup-visao-geral.png');
-  await capturarTrecho(pt.pagina, ['header', '#statsSection'], 'popup-conversas.png');
+  // Coluna da exportação (opções, botão Exportar e atividade), na altura real do popup.
+  await capturarTrecho(pt.pagina, ['.coluna-atividade'], 'popup-atividade.png');
+  // A coluna das configurações rola dentro do popup; para os recortes, ela é aberta por
+  // inteiro, sem alterar a largura nem o visual das seções.
+  await expandirConfiguracoes(pt.pagina);
+  await capturarTrecho(pt.pagina, ['.coluna-controles > .section:first-child', '#statsSection'], 'popup-conversas.png');
   await capturarTrecho(pt.pagina, ['h2[data-i18n="popup.tiposItem"]', 'h2[data-i18n="popup.opcoes"]'], 'popup-tipos-periodo.png');
-  await capturarTrecho(pt.pagina, ['h2[data-i18n="popup.opcoes"]', '#start'], 'popup-opcoes.png');
-  await capturarTrecho(pt.pagina, ['label[for="log"]', '#log'], 'popup-atividade.png');
+  await capturarTrecho(pt.pagina, ['.coluna-controles > .section:last-child'], 'popup-opcoes.png');
   await pt.pagina.evaluate(() => window.scrollTo(0, 0));
   await pt.pagina.waitForTimeout(100);
   await pt.pagina.screenshot({ path: join(saida, 'popup-topo.png'), fullPage: false });
@@ -269,13 +285,6 @@ try {
   await en.pagina.screenshot({ path: join(saida, 'popup-en-US.png'), fullPage: false });
   console.log('Captura gerada: docs/capturas/popup-en-US.png');
   await en.contexto.close();
-
-  const celular = await prepararPopup(navegador, 'pt-BR', { ...playwright.devices['Pixel 7'] });
-  await celular.pagina.evaluate(() => window.scrollTo(0, 0));
-  await celular.pagina.waitForTimeout(100);
-  await celular.pagina.screenshot({ path: join(saida, 'popup-celular.png'), fullPage: false });
-  console.log('Captura gerada: docs/capturas/popup-celular.png');
-  await celular.contexto.close();
 
   await gerarBanner(navegador);
   await gerarPreviaSocial(navegador);

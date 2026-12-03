@@ -1,6 +1,6 @@
 // SaveChat — testes/navegador/carregar-mais.mjs
-// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
-// (os créditos ficam somente na documentação).
+// Versão 1.7.2 (2026-12-03): cenários de histórico local esgotado com o botão do celular no topo (um <div>
+// sem role="button") e de fim real do histórico.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Monta no Chromium uma página que imita a estrutura do WhatsApp Web (lista
@@ -96,7 +96,25 @@ function prepararPagina({ conversa, modo, abreDevagar = false, jaAberta = false,
     aviso.after(botao);
   }
 
-  const chat = { id: conversa, msgs: { get models() { return modelos; } } };
+  // Histórico local esgotado (noEarlierMsgs), como no relato: o WhatsApp só desenha o
+  // botão do celular no topo da conversa, e ele é um <div> sem role="button".
+  // No modo "fim", o histórico acabou de verdade e não há botão.
+  const estadoCarga = { noEarlierMsgs: modo === 'esgotado' || modo === 'fim' };
+  if (modo === 'esgotado') {
+    let desenhado = false;
+    lista.addEventListener('scroll', () => {
+      if (lista.scrollTop !== 0 || desenhado) return;
+      desenhado = true;
+      const botao = document.createElement('div');
+      const texto = document.createElement('span');
+      texto.textContent = 'Clique aqui para obter mensagens mais antigas do seu celular.';
+      botao.appendChild(texto);
+      botao.addEventListener('click', () => { window.__cliquesCelular++; setTimeout(() => acrescentarAntigas(25), 400); });
+      aviso.after(botao);
+    });
+  }
+
+  const chat = { id: conversa, msgs: { get models() { return modelos; }, msgLoadState: estadoCarga } };
   window.__aberturas = 0;
   const abrir = async () => {
     window.__aberturas++;
@@ -142,9 +160,22 @@ async function cenario(navegador, modo, abreDevagar = false, jaAberta = false, i
 
   assert.deepEqual(erros, [], `${modo}: erros de JavaScript`);
   assert.equal(r.ok, true, `${modo}: ${r.error}`);
-  assert.equal(r.metodo, modo === 'celular' ? 'celular' : modo, `${modo}: método`);
+  if (modo === 'fim') {
+    assert.equal(r.fim, true, 'fim: histórico encerrado sem o botão do celular');
+    assert.equal(r.carregadas, 0, 'fim: nada carregado');
+    assert.equal(estado.celular, 0, 'fim: nenhum clique');
+    console.log(`Carregar mais mensagens aprovado (fim do histórico): encerrado em ${duracao} ms.`);
+    return;
+  }
+  const esperado = modo === 'esgotado' ? 'celular' : modo;
+  assert.equal(r.metodo, esperado, `${modo}: método`);
   assert.ok(r.carregadas > 0, `${modo}: nenhuma mensagem carregada`);
   assert.ok(r.maisAntiga > 0, `${modo}: horário da mais antiga ausente`);
+  if (modo === 'esgotado') {
+    assert.equal(r.fim, false, 'esgotado: com o botão do celular, não é o fim do histórico');
+    assert.equal(r.celular, true, 'esgotado: botão do celular informado');
+    assert.equal(estado.celular, 1, 'esgotado: botão do celular (sem role) clicado');
+  }
   assert.equal(estado.lateral, 500, `${modo}: a lista lateral foi rolada`);
   assert.equal(estado.aviso, 0, `${modo}: o aviso de criptografia foi clicado`);
   if (modo === 'rolagem') assert.equal(estado.lista, 'lista', 'painel errado escolhido');
@@ -167,6 +198,10 @@ try {
   await cenario(navegador, 'api', false, true);
   // Primeiro clique com as linhas em outro formato de id (@lid): a espera não pode ir até o limite.
   await cenario(navegador, 'api', true, false, true);
+  // Histórico local esgotado, mas com o botão do celular no topo: não pode ser tratado como fim.
+  await cenario(navegador, 'esgotado');
+  // Histórico realmente encerrado: fim, sem cliques.
+  await cenario(navegador, 'fim');
 } finally {
   await navegador.close();
 }

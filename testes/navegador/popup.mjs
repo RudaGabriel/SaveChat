@@ -325,19 +325,6 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
     assert.doesNotMatch(visivel, /[ãõçáéíóúâêôà]/i, `${nome}: texto acentuado na interface`);
   }
 
-  // Layout: sem rolagem horizontal no celular.
-  if (contextoOpcoes.isMobile) {
-    const medidas = await pagina.evaluate(() => {
-      let maior = 0;
-      for (const el of document.querySelectorAll('body *')) {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0) maior = Math.max(maior, r.right);
-      }
-      return { maior: Math.ceil(maior), limite: window.innerWidth };
-    });
-    assert.ok(medidas.maior <= medidas.limite + 1, `${nome}: conteúdo ultrapassa a tela (${medidas.maior} > ${medidas.limite})`);
-  }
-
   await pagina.screenshot({ path: join(raiz, 'testes', 'navegador', `captura-${idioma}-${dispositivo}.png`), fullPage: true });
   assert.deepEqual(erros, [], `${nome}: erros de JavaScript`);
   await contexto.close();
@@ -451,15 +438,78 @@ async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   console.log(`Confirmação aprovada (${nome}).`);
 }
 
+// "Carregar mais mensagens" continua rodada após rodada até o fim do histórico (antes
+// eram só 5 rodadas), para quando o usuário pede e encerra após 3 rodadas vazias.
+// A página é simulada: cada pedido "loadMore" recebe a próxima resposta da fila.
+async function verificarHistorico(navegador) {
+  const contexto = await navegador.newContext({ locale: 'pt-BR', viewport: { width: 760, height: 600 } });
+  const pagina = await contexto.newPage();
+  const erros = [];
+  pagina.on('pageerror', (e) => erros.push(e.message));
+  await pagina.addInitScript(simularChrome);
+  await pagina.goto(urlPopup);
+  await pagina.waitForTimeout(300);
+  await entregar(pagina, { type: 'inpage:resp', cmd: 'listChats', payload: CONVERSAS });
+  await pagina.evaluate(() => {
+    window.chrome.tabs.query = async () => [{ id: 1, url: 'https://web.whatsapp.com/' }];
+    window.chrome.tabs.connect = () => ({ onDisconnect: { addListener() {} }, disconnect() {} });
+    window.__pedidos = 0;
+    window.__fila = [];
+    window.__atraso = 30;
+    window.chrome.tabs.sendMessage = async (_id, msg) => {
+      if (msg?.payload?.cmd === 'loadMore') {
+        window.__pedidos++;
+        const r = window.__fila.length ? window.__fila.shift() : window.__padrao;
+        setTimeout(() => {
+          for (const f of window.__ouvintes) f({ __from: 'wamd:content', payload: { type: 'inpage:resp', cmd: 'loadMore', payload: r } }, {}, () => {});
+        }, window.__atraso);
+      }
+      return { ok: true };
+    };
+  });
+  await pagina.selectOption('#chatSelect', CONVERSAS[0].id);
+  await entregar(pagina, { type: 'inpage:resp', cmd: 'getStats', payload: { dateRange: '01/01/2026 - 02/01/2026', totalMedia: 1 } });
+  const texto = () => pagina.textContent('#log');
+  const terminou = () => pagina.waitForFunction(() => document.querySelector('#loadMoreBtn').textContent.trim() === 'Carregar mais mensagens' && !document.querySelector('#loadMoreBtn').disabled, null, { timeout: 15000 });
+  const rodada = (c, extra = {}) => ({ ok: true, carregadas: c, metodo: 'api', maisAntiga: 1700000000, fim: false, ...extra });
+
+  // 1) Sete rodadas com mensagens e, depois, o fim: passa das antigas 5 rodadas.
+  await pagina.evaluate((fila) => { window.__pedidos = 0; window.__fila = fila; }, [...Array(7)].map(() => rodada(50)).concat([rodada(0, { fim: true, metodo: 'nenhum' })]));
+  await pagina.click('#loadMoreBtn');
+  await terminou();
+  assert.equal(await pagina.evaluate(() => window.__pedidos), 8, 'histórico: rodadas até o fim, sem limite de 5');
+  assert.match(await texto(), /Total: 350 mensagem\(ns\) carregada\(s\)\./, 'histórico: total de mensagens');
+  assert.match(await texto(), /Não há mensagens anteriores disponíveis\./, 'histórico: fim informado');
+
+  // 2) Segundo clique durante o carregamento: o botão vira "Parar" e interrompe.
+  await pagina.evaluate((r) => { window.__pedidos = 0; window.__fila = []; window.__padrao = r; window.__atraso = 150; }, rodada(10));
+  await pagina.click('#loadMoreBtn');
+  await pagina.waitForTimeout(400);
+  assert.match((await pagina.textContent('#loadMoreBtn')).trim(), /^Parar \(\d+ carregada\(s\)\)$/, 'histórico: botão de parar com a contagem');
+  await pagina.click('#loadMoreBtn');
+  await terminou();
+  assert.match(await texto(), /Carregamento de mensagens antigas interrompido\./, 'histórico: interrompido pelo usuário');
+  assert.ok(await pagina.evaluate(() => window.__pedidos) < 10, 'histórico: parou logo após o pedido');
+
+  // 3) Celular sem resposta: três rodadas vazias encerram com a orientação.
+  await pagina.evaluate((r) => { window.__pedidos = 0; window.__fila = []; window.__padrao = r; window.__atraso = 30; }, rodada(0, { metodo: 'celular', celular: true }));
+  await pagina.click('#loadMoreBtn');
+  await terminou();
+  assert.equal(await pagina.evaluate(() => window.__pedidos), 3, 'histórico: três rodadas vazias');
+  assert.match(await texto(), /O celular ainda não enviou as mensagens antigas\./, 'histórico: orientação do celular');
+
+  assert.deepEqual(erros, [], 'histórico: erros de JavaScript');
+  await contexto.close();
+  console.log('Carregar mais mensagens no popup aprovado (até o fim, parar e celular sem resposta).');
+}
+
 const navegador = await playwright.chromium.launch();
 try {
+  await verificarHistorico(navegador);
   for (const idioma of ['pt-BR', 'en-US']) {
     await verificarPreferenciasDeData(navegador, idioma);
     await verificarConfirmacaoDaExportacao(navegador, idioma);
     await verificarIdioma(navegador, idioma, 'computador', { viewport: { width: 760, height: 600 } });
-    await verificarIdioma(navegador, idioma, 'celular', {
-      viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true
-    });
   }
 } finally {
   await navegador.close();

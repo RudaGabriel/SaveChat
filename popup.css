@@ -179,64 +179,69 @@ main { padding: var(--s4); }
 /* Duas colunas no computador, com altura fixa de 600 px (o máximo do popup no Chrome,
    no Edge e no Firefox) e 760 px de largura (abaixo do limite de 800 px):
    - à esquerda, as configurações, que são a única área com rolagem;
-   - à direita, fixos e sem rolagem, o botão Exportar, os downloads simultâneos e a
-     atividade. O registro ocupa a altura que sobra e só rola o próprio texto, sempre
+   - à direita, fixos e sem rolagem, as opções da exportação (downloads simultâneos e
+     análise profunda), o botão Exportar e a atividade. O registro ocupa a altura que sobra e só rola o próprio texto, sempre
      mostrando a linha mais recente.
    Cabeçalho e rodapé ficam fora das colunas e não rolam. */
-html:not(.celular) body {
+body {
   height: 600px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-html:not(.celular) .app-header,
-html:not(.celular) .footer { flex: none; }
+.app-header,
+.footer { flex: none; }
 .layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  align-items: start;
-}
-html:not(.celular) .layout {
   flex: 1;
   min-height: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
   grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
 }
-.coluna-controles { min-width: 0; }
-html:not(.celular) .coluna-controles {
+.coluna-controles {
+  min-width: 0;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--s4);
 }
+/* Coluna da exportação: as opções da exportação (downloads simultâneos e análise profunda)
+   ficam antes do botão "Exportar", em um bloco compacto, para sobrar altura para a atividade. */
 .coluna-atividade {
   min-width: 0;
-  padding-left: var(--s5);
-  border-left: 1px solid var(--border);
-}
-html:not(.celular) .coluna-atividade {
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
   padding: var(--s4) var(--s4) var(--s4) var(--s5);
+  border-left: 1px solid var(--border);
 }
+.coluna-atividade .section { padding-block: var(--s3); }
 .coluna-atividade .section:first-child { padding-top: 0; border-top: none; }
-.coluna-atividade .section { padding-block: var(--s4); }
-.coluna-atividade .secao-atividade { padding-bottom: 0; }
-html:not(.celular) .coluna-atividade .secao-atividade {
+.secao-exportar .field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: var(--s3);
+  margin-bottom: 0;
+}
+.secao-exportar .field label { margin-bottom: 0; white-space: nowrap; }
+.secao-exportar .field .select { width: auto; min-width: 0; max-width: 100%; }
+.secao-exportar .field .hint { grid-column: 1 / -1; }
+.secao-exportar .check-exportacao { margin-top: var(--s2); margin-left: calc(-1 * var(--s2)); }
+.secao-exportar .check-exportacao + .option-help { margin: 0 0 0 32px; }
+.secao-exportar .btn-primary { margin-top: var(--s3); }
+.coluna-atividade .secao-atividade {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  padding-bottom: 0;
 }
-html:not(.celular) .coluna-atividade .log { flex: 1; min-height: 96px; height: auto; }
-html:not(.celular) .footer {
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
+.coluna-atividade .log { flex: 1; min-height: 96px; height: auto; }
 
 .section { padding-block: var(--s5); border-top: 1px solid var(--border); }
 .section:first-child { padding-top: 0; border-top: none; }
@@ -502,9 +507,9 @@ select[multiple] { padding: var(--s1); }
   font-size: var(--fs-xs);
   color: var(--text-subtle);
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
 }
 
 .footer span { padding-block: var(--s1); }
@@ -522,18 +527,3 @@ select[multiple] { padding: var(--s1); }
 @media (prefers-reduced-motion: reduce) {
   .bar { transition: none; }
 }
-
-/* Celulares e tablets (por exemplo, Firefox para Android, que abre o popup em
-   tela cheia): a classe "celular" é definida pelo popup.js a partir do tamanho
-   físico da tela, que no computador é sempre maior. Assim, o popup ocupa a
-   largura da tela, sem rolagem horizontal, e o computador não é afetado. */
-html.celular body { width: auto; max-width: 100vw; overflow-x: hidden; }
-html.celular .grid-2 { grid-template-columns: 1fr; }
-html.celular .app-header { flex-wrap: wrap; }
-html.celular .manter { margin-left: 0; width: 100%; }
-html.celular .layout { display: block; }
-html.celular .coluna-atividade { position: static; padding-left: 0; border-left: none; }
-html.celular .coluna-atividade .section:first-child { padding-top: var(--s5); border-top: 1px solid var(--border); }
-html.celular .coluna-atividade .log { height: 148px; }
-html.celular .footer a { word-break: break-all; }
-html.celular .section-head { flex-wrap: wrap; }

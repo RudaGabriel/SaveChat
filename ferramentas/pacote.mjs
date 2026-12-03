@@ -92,11 +92,10 @@ export function manifestoFirefox(manifesto) {
       ...bss,
       gecko: {
         ...(bss.gecko || {}),
-        // data_collection_permissions é reconhecido a partir do Firefox 140 (Android: 142).
+        // data_collection_permissions é reconhecido a partir do Firefox 140.
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] }
-      },
-      gecko_android: { strict_min_version: '142.0' }
+      }
     }
   };
 }

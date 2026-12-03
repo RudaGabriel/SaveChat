@@ -26,16 +26,11 @@ const statAudio = D('#statAudio');
 const statDocuments = D('#statDocuments');
 const statLinks = D('#statLinks');
 const loadMoreBtn = D('#loadMoreBtn');
+// Estado do carregamento de mensagens antigas. Declarado no topo porque o interruptor
+// "Manter ao fechar" o consulta já na inicialização.
+let carregandoHistorico = false;
+let pararHistorico = false;
 const closeStatsBtn = D('#closeStatsBtn');
-
-// Em celulares e tablets o popup abre em tela cheia; a classe ajusta a largura.
-// A tela física de um computador nunca tem o menor lado abaixo de 600 px.
-try {
-  const menorLado = Math.min(window.screen?.width || 0, window.screen?.height || 0);
-  if (menorLado > 0 && menorLado < 600 && (navigator.maxTouchPoints || 0) > 0) {
-    document.documentElement.classList.add('celular');
-  }
-} catch (_) {}
 
 const WHATSAPP_URL = 'https://web.whatsapp.com/';
 const FORMATO_DATA_PADRAO = 'YYYY-MM-DD_HH-mm-ss';
@@ -107,7 +102,7 @@ function aplicarIdioma() {
   preencherFormatosData();
   preencherConcorrencia();
   syncDateFormatVisibility();
-  if (loadMoreBtn && !loadMoreBtn.disabled) loadMoreBtn.textContent = T('popup.carregarMais');
+  if (loadMoreBtn && !loadMoreBtn.disabled && !carregandoHistorico) loadMoreBtn.textContent = T('popup.carregarMais');
   if (typeof atualizarManter === 'function') atualizarManter();
 }
 
@@ -202,10 +197,10 @@ D('#dateFormat')?.addEventListener('change', syncDateFormatVisibility);
 // reage ao que está acontecendo: com uma exportação ou um carregamento de mensagens em
 // andamento, avisa que fechar o popup interrompe a tarefa (desligado) ou confirma que o
 // popup pode ser fechado (ligado). "Em andamento" vem da barra de progresso visível ou do
-// botão "Carregar mais mensagens" desativado durante o carregamento.
+// carregamento de mensagens antigas em curso.
 function tarefaEmAndamento() {
   const barraVisivel = !!progWrap && progWrap.style.display !== 'none' && progWrap.style.display !== '';
-  return barraVisivel || loadMoreBtn?.disabled === true;
+  return barraVisivel || carregandoHistorico === true;
 }
 
 function atualizarManter() {
@@ -233,7 +228,6 @@ D('#keepRunning')?.addEventListener('change', atualizarManter);
 try {
   const observador = new MutationObserver(atualizarManter);
   if (progWrap) observador.observe(progWrap, { attributes: true, attributeFilter: ['style'] });
-  if (loadMoreBtn) observador.observe(loadMoreBtn, { attributes: true, attributeFilter: ['disabled'] });
 } catch (_) {}
 
 function log(msg) {
@@ -644,9 +638,24 @@ closeStatsBtn?.addEventListener('click', () => {
   log(T('log.estatisticasOcultadas'));
 });
 
-// "Carregar mais mensagens": pede ao WhatsApp Web que busque o histórico mais
-// antigo, em 5 rodadas seguidas. Funciona com uma conversa por vez.
+// "Carregar mais mensagens": pede ao WhatsApp Web o histórico mais antigo, rodada após
+// rodada, até o início da conversa. Antes eram só 5 rodadas, e o carregamento parava no
+// meio do histórico. Agora ele continua até que:
+//   - a página informe o fim do histórico (sem o botão do celular no topo da conversa);
+//   - 3 rodadas seguidas não tragam nada (por exemplo, o celular ainda não respondeu);
+//   - o usuário clique novamente no botão, que vira "Parar" durante o carregamento;
+//   - ocorra um erro ou se atinja o limite de segurança de 500 rodadas.
+// Funciona com uma conversa por vez.
+const MAX_RODADAS_HISTORICO = 500;
+const MAX_RODADAS_VAZIAS = 3;
+
 loadMoreBtn?.addEventListener('click', async () => {
+  if (carregandoHistorico) {
+    // Segundo clique: para depois da rodada atual.
+    pararHistorico = true;
+    loadMoreBtn.disabled = true;
+    return;
+  }
   const ids = getSelectedChatIds();
   if (ids.length !== 1) {
     log(T('log.selecioneApenasUma'));
@@ -654,14 +663,21 @@ loadMoreBtn?.addEventListener('click', async () => {
   }
   const selectedChatId = ids[0];
 
-  const totalRodadas = 5;
   log(T('log.carregandoAnteriores'));
-  loadMoreBtn.disabled = true;
+  carregandoHistorico = true;
+  pararHistorico = false;
+  atualizarManter();
+  let total = 0;
+  loadMoreBtn.textContent = T('popup.carregandoMais', { c: total });
 
   try {
-    let total = 0;
-    for (let i = 1; i <= totalRodadas; i++) {
-      loadMoreBtn.textContent = T('popup.carregandoMais', { i, n: totalRodadas });
+    let vazias = 0;
+    let pediuCelular = false;
+    for (let i = 1; i <= MAX_RODADAS_HISTORICO; i++) {
+      if (pararHistorico) {
+        log(T('log.carregamentoInterrompido'));
+        break;
+      }
 
       const resposta = aguardarResposta('loadMore');
       const enviado = await sendToPage({
@@ -683,19 +699,27 @@ loadMoreBtn?.addEventListener('click', async () => {
 
       const carregadas = Number(r.carregadas) || 0;
       total += carregadas;
+      loadMoreBtn.textContent = T('popup.carregandoMais', { c: total });
       const desde = r.maisAntiga
         ? T('log.desde', { data: new Date(r.maisAntiga * 1000).toLocaleDateString(IDIOMA) })
         : '';
-      if (carregadas > 0) {
-        log(T('log.rodadaCarregou', { i, n: totalRodadas, c: carregadas, desde }));
-      } else if (r.metodo === 'celular') {
+      if (r.celular) {
+        pediuCelular = true;
         log(T('log.pedidoCelular'));
+      }
+      if (carregadas > 0) {
+        log(T('log.rodadaCarregou', { i, c: carregadas, desde }));
       } else if (r.metodo === 'rolagem' || r.metodo === 'api') {
-        log(T('log.rodadaAnteriores', { i, n: totalRodadas, desde }));
+        log(T('log.rodadaAnteriores', { i, desde }));
       }
 
-      if (r.fim || (carregadas === 0 && r.metodo !== 'rolagem' && r.metodo !== 'api')) {
-        if (r.metodo !== 'celular') log(T('log.semAnteriores'));
+      if (r.fim) {
+        log(T('log.semAnteriores'));
+        break;
+      }
+      vazias = carregadas > 0 ? 0 : vazias + 1;
+      if (vazias >= MAX_RODADAS_VAZIAS) {
+        log(T(pediuCelular ? 'log.celularSemResposta' : 'log.semAnteriores'));
         break;
       }
     }
@@ -707,8 +731,11 @@ loadMoreBtn?.addEventListener('click', async () => {
     log(T('log.erroHistorico', { erro: e?.message || String(e) }));
   } finally {
     // O botão sempre volta ao estado normal, mesmo se algo falhar.
+    carregandoHistorico = false;
+    pararHistorico = false;
     loadMoreBtn.disabled = false;
     loadMoreBtn.textContent = T('popup.carregarMais');
+    atualizarManter();
   }
 });
 

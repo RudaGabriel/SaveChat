@@ -3,7 +3,8 @@
   SaveChat — popup.html
   Versão 1.7.2 (2026-12-03): popup em duas colunas: à esquerda, as configurações (a única área com rolagem);
   à direita, fixos e sem rolagem, o botão Exportar, os downloads simultâneos e a atividade; "Manter
-  atividades" vira um interruptor inteligente no cabeçalho, do lado oposto ao nome.
+  atividades" vira um interruptor inteligente no cabeçalho, do lado oposto ao nome; "Análise profunda"
+  passa para a coluna da exportação.
   Histórico completo das versões: CHANGELOG.md no repositório.
 -->
 <html lang="pt-BR">
@@ -161,7 +162,6 @@
         <label class="check"><input type="checkbox" id="indexCsv"> <span data-i18n="popup.gerarIndice">Criar um índice CSV para cada conversa</span></label>
         <p class="option-help" data-i18n="popup.ajudaIndice">Lista número, arquivo, tipo, data, legenda e tamanho. Pode ser aberto no Excel.</p>
 
-        <label class="check"><input type="checkbox" id="deepScan"> <span data-i18n="popup.analiseProfunda">Análise profunda (mais lenta)</span></label>
 
       </div>
     </section>
@@ -170,15 +170,14 @@
 
     <aside class="coluna-atividade">
     <section class="section secao-exportar">
-      <button id="start" class="btn-primary" data-i18n="popup.exportar">Exportar itens selecionados</button>
-    </section>
-
-    <section class="section secao-simultaneos">
       <div class="field">
         <label for="concurrency" data-i18n="popup.simultaneos">Downloads simultâneos</label>
         <select id="concurrency" class="select"></select>
         <p class="hint" data-i18n="popup.dicaSimultaneos">Mais rápido, porém exige uma conexão melhor. Arquivos acima de 40 MB vão para a pasta Downloads.</p>
       </div>
+      <label class="check check-exportacao"><input type="checkbox" id="deepScan"> <span data-i18n="popup.analiseProfunda">Análise profunda (mais lenta)</span></label>
+      <p class="option-help" data-i18n="popup.ajudaAnaliseProfunda">Lê até 200 mil mensagens, em vez de 56 mil.</p>
+      <button id="start" class="btn-primary" data-i18n="popup.exportar">Exportar itens selecionados</button>
     </section>
 
     <section class="section secao-atividade">
