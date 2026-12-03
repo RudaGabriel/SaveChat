@@ -1,5 +1,8 @@
 // SaveChat — testes/navegador/popup.mjs
-// Versão 1.7.1 (2026-12-03): confere as barras de rolagem redesenhadas (::-webkit-scrollbar de 10 px no Chromium).
+// Versão 1.7.2 (2026-12-03): popup de 800 × 600 px em duas colunas; confere que somente as configurações rolam
+// e que as opções da exportação, o botão Exportar e a atividade ficam fixos e visíveis à direita; interruptor
+// inteligente "Manter ao fechar" com os quatro estados; "Carregar mais mensagens" até o fim, com parada e
+// celular sem resposta; cenários de celular removidos.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Requer o Playwright instalado (npm install). Usa uma API "chrome" simulada: nenhuma
@@ -77,6 +80,10 @@ const TEXTOS = {
     semRespostaExportacao: 'A página não confirmou o início da exportação. Recarregue o WhatsApp Web e tente novamente.',
     exportacaoConfirmadaDepois: 'A página confirmou a exportação depois do prazo. A barra de progresso foi reaberta.',
     manterAtividades: 'Manter atividades ao fechar o popup',
+    manterLigado: 'Continua em segundo plano',
+    manterLigadoAtivo: 'Pode fechar o popup',
+    manterAlerta: 'Fechar agora interrompe',
+    manterDesligado: 'Para ao fechar o popup',
     selecionarVisiveis: 'Selecionar visíveis',
     carregarMais: 'Carregar mais mensagens'
   },
@@ -99,6 +106,10 @@ const TEXTOS = {
     semRespostaExportacao: 'The page did not confirm the start of the export. Reload WhatsApp Web and try again.',
     exportacaoConfirmadaDepois: 'The page confirmed the export after the deadline. The progress bar was reopened.',
     manterAtividades: 'Keep running after closing the popup',
+    manterLigado: 'Runs in the background',
+    manterLigadoAtivo: 'You can close the popup',
+    manterAlerta: 'Closing now stops the task',
+    manterDesligado: 'Stops when the popup closes',
     selecionarVisiveis: 'Select visible',
     carregarMais: 'Load more messages'
   }
@@ -255,6 +266,44 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   assert.equal(await contaLog(T.tamanhoNaoNumerico), 1, `${nome}: texto não numérico avisado`);
   await pagina.fill('#maxMb', '');
 
+  // Duas colunas no computador: somente as configurações (à esquerda) rolam; à direita,
+  // o botão Exportar, os downloads simultâneos e a atividade ficam fixos, sem rolagem,
+  // e continuam visíveis com as configurações roladas até o fim.
+  if (dispositivo === 'computador') {
+    const colunas = await pagina.evaluate(async () => {
+      const quadro = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const controles = document.querySelector('.coluna-controles');
+      const direita = document.querySelector('.coluna-atividade');
+      const visivel = (sel) => {
+        const r = document.querySelector(sel).getBoundingClientRect();
+        return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight + 0.5;
+      };
+      const pagina = document.scrollingElement;
+      const resultado = {
+        paginaSemRolagem: pagina.scrollHeight <= pagina.clientHeight + 1,
+        direitaSemRolagem: direita.scrollHeight <= direita.clientHeight + 1,
+        controlesRolam: controles.scrollHeight > controles.clientHeight,
+        simultaneosADireita: direita.contains(document.querySelector('#concurrency')),
+        aDireita: direita.getBoundingClientRect().left >= controles.getBoundingClientRect().right - 1
+      };
+      controles.scrollTop = controles.scrollHeight;
+      await quadro();
+      resultado.rolouControles = controles.scrollTop > 0;
+      resultado.visiveis = ['#start', '#concurrency', '#log'].every(visivel);
+      resultado.alturaLog = document.querySelector('#log').getBoundingClientRect().height;
+      controles.scrollTop = 0;
+      return resultado;
+    });
+    assert.equal(colunas.paginaSemRolagem, true, `${nome}: a página inteira não rola`);
+    assert.equal(colunas.direitaSemRolagem, true, `${nome}: a coluna da atividade não rola`);
+    assert.equal(colunas.controlesRolam, true, `${nome}: somente as configurações rolam`);
+    assert.equal(colunas.simultaneosADireita, true, `${nome}: downloads simultâneos na coluna da atividade`);
+    assert.equal(colunas.aDireita, true, `${nome}: coluna da atividade à direita das configurações`);
+    assert.equal(colunas.rolouControles, true, `${nome}: as configurações rolam até o fim`);
+    assert.equal(colunas.visiveis, true, `${nome}: Exportar, downloads simultâneos e atividade sempre visíveis`);
+    assert.ok(colunas.alturaLog >= 148, `${nome}: registro com altura mínima de 148 px`);
+  }
+
   // Barras de rolagem estilizadas, e não as nativas. No Chromium, o estilo vem do
   // ::-webkit-scrollbar (10 px, em cápsula); para isso, as propriedades padrão
   // scrollbar-width/scrollbar-color não podem estar ativas, pois o desativariam.
@@ -277,19 +326,6 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
     assert.doesNotMatch(visivel, /[ãõçáéíóúâêôà]/i, `${nome}: texto acentuado na interface`);
   }
 
-  // Layout: sem rolagem horizontal no celular.
-  if (contextoOpcoes.isMobile) {
-    const medidas = await pagina.evaluate(() => {
-      let maior = 0;
-      for (const el of document.querySelectorAll('body *')) {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0) maior = Math.max(maior, r.right);
-      }
-      return { maior: Math.ceil(maior), limite: window.innerWidth };
-    });
-    assert.ok(medidas.maior <= medidas.limite + 1, `${nome}: conteúdo ultrapassa a tela (${medidas.maior} > ${medidas.limite})`);
-  }
-
   await pagina.screenshot({ path: join(raiz, 'testes', 'navegador', `captura-${idioma}-${dispositivo}.png`), fullPage: true });
   assert.deepEqual(erros, [], `${nome}: erros de JavaScript`);
   await contexto.close();
@@ -300,7 +336,7 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
 // (antes da correção, o grupo ficava oculto porque a sincronização ocorria antes de ler as preferências).
 async function verificarPreferenciasDeData(navegador, idioma) {
   const nome = `${idioma} preferências`;
-  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 420, height: 800 } });
+  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 800, height: 600 } });
   const pagina = await contexto.newPage();
   const erros = [];
   pagina.on('pageerror', (e) => erros.push(e.message));
@@ -325,7 +361,7 @@ async function verificarPreferenciasDeData(navegador, idioma) {
 async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   const T = TEXTOS[idioma];
   const nome = `${idioma} confirmação`;
-  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 420, height: 800 } });
+  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 800, height: 600 } });
   const pagina = await contexto.newPage();
   const erros = [];
   pagina.on('pageerror', (e) => erros.push(e.message));
@@ -363,11 +399,30 @@ async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   }));
   assert.deepEqual(envio.conexoes, ['wamd-popup'], `${nome}: uma conexão com o content script`);
   assert.equal(envio.manter, false, `${nome}: manter atividades desmarcado por padrão`);
-  await pagina.check('#keepRunning');
+  // Interruptor inteligente no cabeçalho: um clique no interruptor liga a opção.
+  const estadoManter = () => pagina.evaluate(() => ({
+    texto: document.querySelector('#manterEstado').textContent.trim(),
+    situacao: document.querySelector('#manterBox').dataset.estado,
+    noCabecalho: !!document.querySelector('.app-header #keepRunning')
+  }));
+  assert.equal((await estadoManter()).noCabecalho, true, `${nome}: manter atividades no cabeçalho`);
+  await pagina.click('#manterBox');
   await pagina.waitForTimeout(100);
+  assert.equal(await pagina.isChecked('#keepRunning'), true, `${nome}: o interruptor liga a opção`);
   const aviso = await pagina.evaluate(() => window.__enviados.find((m) => m?.cmd === 'manterAtividades')?.payload?.valor);
   assert.equal(aviso, true, `${nome}: a página é avisada quando a opção muda`);
-  assert.equal((await pagina.textContent('label:has(#keepRunning)')).trim(), T.manterAtividades, `${nome}: rótulo de manter atividades`);
+  assert.equal(await pagina.getAttribute('#keepRunning', 'aria-label'), T.manterAtividades, `${nome}: nome acessível de manter atividades`);
+  // Estados: ligado/desligado, com e sem tarefa em andamento (barra de progresso visível).
+  const comBarra = async (visivel) => {
+    await pagina.evaluate((v) => { document.querySelector('#progressWrap').style.display = v ? 'block' : 'none'; }, visivel);
+    await pagina.waitForTimeout(50);
+    return estadoManter();
+  };
+  assert.deepEqual([(await comBarra(false)).texto, (await comBarra(false)).situacao], [T.manterLigado, 'ligado'], `${nome}: ligado sem tarefa`);
+  assert.deepEqual([(await comBarra(true)).texto, (await comBarra(true)).situacao], [T.manterLigadoAtivo, 'ligado-ativo'], `${nome}: ligado com tarefa`);
+  await pagina.click('#manterBox');
+  assert.deepEqual([(await comBarra(true)).texto, (await comBarra(true)).situacao], [T.manterAlerta, 'alerta'], `${nome}: alerta com tarefa e opção desligada`);
+  assert.deepEqual([(await comBarra(false)).texto, (await comBarra(false)).situacao], [T.manterDesligado, 'desligado'], `${nome}: desligado sem tarefa`);
 
   // 2) Sem confirmação: a barra fecha depois de 5 s e o aviso aparece uma vez.
   await pagina.click('#start');
@@ -384,15 +439,78 @@ async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   console.log(`Confirmação aprovada (${nome}).`);
 }
 
+// "Carregar mais mensagens" continua rodada após rodada até o fim do histórico (antes
+// eram só 5 rodadas), para quando o usuário pede e encerra após 3 rodadas vazias.
+// A página é simulada: cada pedido "loadMore" recebe a próxima resposta da fila.
+async function verificarHistorico(navegador) {
+  const contexto = await navegador.newContext({ locale: 'pt-BR', viewport: { width: 800, height: 600 } });
+  const pagina = await contexto.newPage();
+  const erros = [];
+  pagina.on('pageerror', (e) => erros.push(e.message));
+  await pagina.addInitScript(simularChrome);
+  await pagina.goto(urlPopup);
+  await pagina.waitForTimeout(300);
+  await entregar(pagina, { type: 'inpage:resp', cmd: 'listChats', payload: CONVERSAS });
+  await pagina.evaluate(() => {
+    window.chrome.tabs.query = async () => [{ id: 1, url: 'https://web.whatsapp.com/' }];
+    window.chrome.tabs.connect = () => ({ onDisconnect: { addListener() {} }, disconnect() {} });
+    window.__pedidos = 0;
+    window.__fila = [];
+    window.__atraso = 30;
+    window.chrome.tabs.sendMessage = async (_id, msg) => {
+      if (msg?.payload?.cmd === 'loadMore') {
+        window.__pedidos++;
+        const r = window.__fila.length ? window.__fila.shift() : window.__padrao;
+        setTimeout(() => {
+          for (const f of window.__ouvintes) f({ __from: 'wamd:content', payload: { type: 'inpage:resp', cmd: 'loadMore', payload: r } }, {}, () => {});
+        }, window.__atraso);
+      }
+      return { ok: true };
+    };
+  });
+  await pagina.selectOption('#chatSelect', CONVERSAS[0].id);
+  await entregar(pagina, { type: 'inpage:resp', cmd: 'getStats', payload: { dateRange: '01/01/2026 - 02/01/2026', totalMedia: 1 } });
+  const texto = () => pagina.textContent('#log');
+  const terminou = () => pagina.waitForFunction(() => document.querySelector('#loadMoreBtn').textContent.trim() === 'Carregar mais mensagens' && !document.querySelector('#loadMoreBtn').disabled, null, { timeout: 15000 });
+  const rodada = (c, extra = {}) => ({ ok: true, carregadas: c, metodo: 'api', maisAntiga: 1700000000, fim: false, ...extra });
+
+  // 1) Sete rodadas com mensagens e, depois, o fim: passa das antigas 5 rodadas.
+  await pagina.evaluate((fila) => { window.__pedidos = 0; window.__fila = fila; }, [...Array(7)].map(() => rodada(50)).concat([rodada(0, { fim: true, metodo: 'nenhum' })]));
+  await pagina.click('#loadMoreBtn');
+  await terminou();
+  assert.equal(await pagina.evaluate(() => window.__pedidos), 8, 'histórico: rodadas até o fim, sem limite de 5');
+  assert.match(await texto(), /Total: 350 mensagem\(ns\) carregada\(s\)\./, 'histórico: total de mensagens');
+  assert.match(await texto(), /Não há mensagens anteriores disponíveis\./, 'histórico: fim informado');
+
+  // 2) Segundo clique durante o carregamento: o botão vira "Parar" e interrompe.
+  await pagina.evaluate((r) => { window.__pedidos = 0; window.__fila = []; window.__padrao = r; window.__atraso = 150; }, rodada(10));
+  await pagina.click('#loadMoreBtn');
+  await pagina.waitForTimeout(400);
+  assert.match((await pagina.textContent('#loadMoreBtn')).trim(), /^Parar \(\d+ carregada\(s\)\)$/, 'histórico: botão de parar com a contagem');
+  await pagina.click('#loadMoreBtn');
+  await terminou();
+  assert.match(await texto(), /Carregamento de mensagens antigas interrompido\./, 'histórico: interrompido pelo usuário');
+  assert.ok(await pagina.evaluate(() => window.__pedidos) < 10, 'histórico: parou logo após o pedido');
+
+  // 3) Celular sem resposta: três rodadas vazias encerram com a orientação.
+  await pagina.evaluate((r) => { window.__pedidos = 0; window.__fila = []; window.__padrao = r; window.__atraso = 30; }, rodada(0, { metodo: 'celular', celular: true }));
+  await pagina.click('#loadMoreBtn');
+  await terminou();
+  assert.equal(await pagina.evaluate(() => window.__pedidos), 3, 'histórico: três rodadas vazias');
+  assert.match(await texto(), /O celular ainda não enviou as mensagens antigas\./, 'histórico: orientação do celular');
+
+  assert.deepEqual(erros, [], 'histórico: erros de JavaScript');
+  await contexto.close();
+  console.log('Carregar mais mensagens no popup aprovado (até o fim, parar e celular sem resposta).');
+}
+
 const navegador = await playwright.chromium.launch();
 try {
+  await verificarHistorico(navegador);
   for (const idioma of ['pt-BR', 'en-US']) {
     await verificarPreferenciasDeData(navegador, idioma);
     await verificarConfirmacaoDaExportacao(navegador, idioma);
-    await verificarIdioma(navegador, idioma, 'computador', { viewport: { width: 420, height: 800 } });
-    await verificarIdioma(navegador, idioma, 'celular', {
-      viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true
-    });
+    await verificarIdioma(navegador, idioma, 'computador', { viewport: { width: 800, height: 600 } });
   }
 } finally {
   await navegador.close();

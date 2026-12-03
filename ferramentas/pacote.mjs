@@ -1,6 +1,5 @@
 // SaveChat — ferramentas/pacote.mjs
-// Versão 1.7.0 (2026-12-02): nomeDoProduto(versao): SaveChat a partir da 1.7.0 e WhatSave nas
-// versões anteriores; cabeçalho sem linha de autor.
+// Versão 1.7.2 (2026-12-03): pacote do Firefox sem gecko_android (projeto somente para computador).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Usado pelo gerador de pacotes, pelo gerador do Firefox e pelo workflow de releases.
@@ -92,11 +91,10 @@ export function manifestoFirefox(manifesto) {
       ...bss,
       gecko: {
         ...(bss.gecko || {}),
-        // data_collection_permissions é reconhecido a partir do Firefox 140 (Android: 142).
+        // data_collection_permissions é reconhecido a partir do Firefox 140.
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] }
-      },
-      gecko_android: { strict_min_version: '142.0' }
+      }
     }
   };
 }

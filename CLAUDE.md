@@ -8,7 +8,7 @@ análise e manutenção: Ruda Gabriel.
 
 Antes de entregar qualquer tarefa:
 
-1. Rode os testes e o lint: `npm install` (quando necessário) e depois `npm run qualidade`, que executa o ESLint, os testes automatizados, os testes de navegador (popup no computador e no celular e "Carregar mais mensagens") e a validação do pacote do Firefox. Quando a tela mudar, confira também as capturas geradas em `testes/navegador/`. Se algum desses itens não existir, diga isso explicitamente.
+1. Rode os testes e o lint: `npm install` (quando necessário) e depois `npm run qualidade`, que executa o ESLint, os testes automatizados, os testes de navegador (popup e "Carregar mais mensagens") e a validação do pacote do Firefox. Quando a tela mudar, confira também as capturas geradas em `testes/navegador/`. Se algum desses itens não existir, diga isso explicitamente.
 2. Releia o que mudou e compare, ponto por ponto, com o pedido original.
 3. Se algo falhar, corrija a causa (não apenas o sintoma) e verifique novamente.
 4. Só entregue quando tudo passar, com um resumo do que foi conferido e do que ficou pendente.
@@ -38,7 +38,8 @@ O trabalho é distribuído em três níveis, conforme o raciocínio que a tarefa
   servidores, telemetria ou análise de uso).
 - **Código à prova de erros:** antes de entregar, procurar bugs e cenários de erro
   no próprio diff (entradas inválidas, rede caindo, aba fechada no meio, arquivos
-  grandes, limites do navegador, Windows, celular) e corrigir.
+  grandes, limites do navegador, Windows) e corrigir. O projeto é somente para
+  computador (sem suporte a celulares ou tablets).
 - **Changelog:** o cabeçalho de cada arquivo traz só a entrada da versão atual, neste
   formato: (1) a primeira linha, `// SaveChat — <caminho do arquivo>` (por exemplo,
   `// SaveChat — inpage/app.js`); (2) a linha da versão atual, no formato

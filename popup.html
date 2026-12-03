@@ -1,7 +1,10 @@
 <!doctype html>
 <!--
   SaveChat — popup.html
-  Versão 1.7.1 (2026-12-03): link do rodapé para o endereço novo do repositório (github.com/RudaGabriel/SaveChat).
+  Versão 1.7.2 (2026-12-03): popup em duas colunas: à esquerda, as configurações (a única área com rolagem);
+  à direita, fixos e sem rolagem, as opções da exportação (downloads simultâneos e análise profunda, com
+  as explicações no title), o botão Exportar e a atividade; "Manter atividades" vira um interruptor
+  inteligente no cabeçalho, do lado oposto ao nome.
   Histórico completo das versões: CHANGELOG.md no repositório.
 -->
 <html lang="pt-BR">
@@ -18,9 +21,20 @@
       <h1>SaveChat</h1>
       <p data-i18n="popup.subtitulo">Exporte mídias, legendas e links do WhatsApp Web</p>
     </div>
+    <!-- Interruptor inteligente de "Manter atividades ao fechar o popup": mostra o estado em
+         palavras e avisa quando há uma exportação ou um carregamento em andamento. -->
+    <label class="manter" id="manterBox" data-estado="desligado">
+      <input type="checkbox" id="keepRunning" role="switch" data-i18n-aria="popup.manterAtividades" aria-describedby="manterEstado">
+      <span class="manter-trilho" aria-hidden="true"><span class="manter-botao"></span></span>
+      <span class="manter-texto">
+        <span class="manter-titulo" data-i18n="popup.manterCurto">Manter ao fechar</span>
+        <span class="manter-estado" id="manterEstado" aria-live="polite"></span>
+      </span>
+    </label>
   </header>
 
-  <main>
+  <main class="layout">
+    <div class="coluna-controles">
     <section class="section">
       <div class="section-head">
         <h2><label for="chatSelect" data-i18n="popup.conversas">Conversas</label></h2>
@@ -148,30 +162,32 @@
         <label class="check"><input type="checkbox" id="indexCsv"> <span data-i18n="popup.gerarIndice">Criar um índice CSV para cada conversa</span></label>
         <p class="option-help" data-i18n="popup.ajudaIndice">Lista número, arquivo, tipo, data, legenda e tamanho. Pode ser aberto no Excel.</p>
 
-        <label class="check"><input type="checkbox" id="deepScan"> <span data-i18n="popup.analiseProfunda">Análise profunda (mais lenta)</span></label>
 
-        <label class="check"><input type="checkbox" id="keepRunning"> <span data-i18n="popup.manterAtividades">Manter atividades ao fechar o popup</span></label>
-        <p class="option-help" data-i18n="popup.ajudaManter">Quando desmarcada, o fechamento do popup interrompe a exportação e o carregamento de mensagens.</p>
-      </div>
-
-      <div class="field" style="margin-top:12px;">
-        <label for="concurrency" data-i18n="popup.simultaneos">Downloads simultâneos</label>
-        <select id="concurrency" class="select"></select>
-        <p class="hint" data-i18n="popup.dicaSimultaneos">Mais rápido, porém exige uma conexão melhor. Arquivos acima de 40 MB vão para a pasta Downloads.</p>
       </div>
     </section>
 
-    <section class="section">
+    </div>
+
+    <aside class="coluna-atividade">
+    <section class="section secao-exportar">
+      <div class="field">
+        <label for="concurrency" data-i18n="popup.simultaneos">Downloads simultâneos</label>
+        <select id="concurrency" class="select" data-i18n-title="popup.dicaSimultaneos" aria-describedby="dicaSimultaneos"></select>
+        <p class="visualmente-oculto" id="dicaSimultaneos" data-i18n="popup.dicaSimultaneos">Mais rápido, porém exige uma conexão melhor. Arquivos acima de 40 MB vão para a pasta Downloads.</p>
+      </div>
+      <label class="check check-exportacao" data-i18n-title="popup.ajudaAnaliseProfunda"><input type="checkbox" id="deepScan" aria-describedby="ajudaAnaliseProfunda"> <span data-i18n="popup.analiseProfunda">Análise profunda (mais lenta)</span></label>
+      <p class="visualmente-oculto" id="ajudaAnaliseProfunda" data-i18n="popup.ajudaAnaliseProfunda">Lê até 200 mil mensagens, em vez de 56 mil.</p>
       <button id="start" class="btn-primary" data-i18n="popup.exportar">Exportar itens selecionados</button>
     </section>
 
-    <section class="section">
+    <section class="section secao-atividade">
       <h2><label for="log" data-i18n="popup.atividade">Atividade</label></h2>
       <div class="progress" id="progressWrap" style="display:none;">
         <div class="bar" id="bar"></div>
       </div>
       <pre id="log" class="log" role="log" aria-live="polite" tabindex="0"></pre>
     </section>
+    </aside>
   </main>
 
   <footer class="footer">

@@ -1,6 +1,5 @@
 // SaveChat — testes/pacote.test.js
-// Versão 1.7.0 (2026-12-02): pacotes SaveChat-<versão>.zip; versões antigas mantêm o nome WhatSave;
-// cabeçalho sem linha de autor.
+// Versão 1.7.2 (2026-12-03): confere que o pacote do Firefox não declara suporte ao Firefox para Android.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
 
@@ -54,7 +53,7 @@ test('o manifesto do Firefox usa background.scripts e declara a coleta de dados'
   assert.deepEqual(firefox.background, { scripts: ['background.js'] });
   assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, '140.0');
   assert.deepEqual(firefox.browser_specific_settings.gecko.data_collection_permissions, { required: ['none'] });
-  assert.equal(firefox.browser_specific_settings.gecko_android.strict_min_version, '142.0');
+  assert.equal(firefox.browser_specific_settings.gecko_android, undefined, 'somente computador');
   assert.equal(firefox.browser_specific_settings.gecko.id, 'whatsave@rudagabriel.github.io', 'mantém o id');
   assert.equal(chrome.background.scripts, undefined, 'não altera o original');
 });

@@ -1,6 +1,7 @@
 // SaveChat — inpage/app.js
-// Versão 1.7.1 (2026-12-03): versão do app (APP_VERSION) 1.7.1; a miniatura em base64 que o WhatsApp Web
-// guarda no corpo de mídias sem legenda deixa de ser usada como legenda (gerava nomes de arquivo enormes).
+// Versão 1.7.2 (2026-12-03): versão do app (APP_VERSION) 1.7.2; o botão de mensagens antigas do celular é
+// encontrado também quando é um <div> sem role="button" e quando o histórico local já se esgotou (ele aparece
+// no topo da conversa); o fim do histórico só é informado quando esse botão não existe.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Executado no contexto principal (MAIN world) da página do WhatsApp Web, por
@@ -11,7 +12,7 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.7.1';
+  const APP_VERSION = '1.7.2';
 
   // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
   // comando; sem ele, o idioma é o do próprio navegador.
@@ -664,11 +665,39 @@
     return /(mensagens|mensajes)\s+(mais\s+|mas\s+)?(antigas|antiguos|anteriores)|(older|earlier|previous)\s+messages/.test(t);
   }
 
+  // O botão do histórico do celular nem sempre é um <button> ou tem role="button": em
+  // algumas versões do WhatsApp Web é um <div> ou <span> clicável. Procura o elemento
+  // mais interno de #main cujo texto seja o do botão e clica no ancestral clicável mais
+  // próximo (ou no próprio elemento). Textos longos (mensagens da conversa) são ignorados
+  // pelo limite de 200 caracteres de ehBotaoMensagensAntigas.
   function localizarBotaoMensagensAntigas() {
     const main = document.querySelector('#main');
     if (!main) return null;
     for (const el of main.querySelectorAll('button, [role="button"]')) {
       if (ehBotaoMensagensAntigas(el.textContent)) return el;
+    }
+    let maisInterno = null;
+    for (const el of main.querySelectorAll('div, span')) {
+      if (el.closest('[data-id]')) continue; // Nunca dentro de uma mensagem da conversa.
+      if (!ehBotaoMensagensAntigas(el.textContent)) continue;
+      if (!maisInterno || maisInterno.contains(el)) maisInterno = el;
+    }
+    if (!maisInterno) return null;
+    return maisInterno.closest('button, [role="button"]') || maisInterno;
+  }
+
+  // O botão do celular só aparece no topo da conversa, depois que o histórico local
+  // termina. Leva o painel ao topo e espera até 1,5 s para o WhatsApp desenhá-lo.
+  async function procurarBotaoNoTopo() {
+    let botao = localizarBotaoMensagensAntigas();
+    if (botao) return botao;
+    const lista = localizarListaMensagens();
+    if (lista && document.contains(lista)) lista.scrollTop = 0;
+    const limite = Date.now() + 1500;
+    while (Date.now() < limite && !interromperAtividades) {
+      await esperar(250);
+      botao = localizarBotaoMensagensAntigas();
+      if (botao) return botao;
     }
     return null;
   }
@@ -753,19 +782,29 @@
         if (lista && await carregarPorRolagem(lista)) metodo = 'rolagem';
       }
 
-      if (!metodo && !interromperAtividades) {
-        const botao = localizarBotaoMensagensAntigas();
-        if (botao && document.contains(botao)) {
-          botao.click();
-          metodo = 'celular';
-          await aguardarCrescimento(contar, contar());
+      // Histórico do celular: quando nada novo veio do armazenamento local, ou quando o
+      // WhatsApp indica que o histórico local acabou (noEarlierMsgs), ainda pode existir
+      // o botão "obter mensagens mais antigas do seu celular" no topo da conversa. Antes,
+      // noEarlierMsgs era tratado como o fim do histórico e o botão nunca era clicado.
+      const parcial = medirMensagensCarregadas(chatId);
+      const nadaNovo = parcial.quantidade <= antes.quantidade;
+      let botaoCelular = null;
+      if ((nadaNovo || parcial.semMaisAntigas) && !interromperAtividades) {
+        botaoCelular = await procurarBotaoNoTopo();
+        if (botaoCelular && document.contains(botaoCelular)) {
+          botaoCelular.click();
+          // Se as outras estratégias não trouxeram mensagens, o mérito é do celular.
+          if (nadaNovo) metodo = 'celular';
+          await aguardarCrescimento(contar, contar(), 15000);
         }
       }
 
       const depois = medirMensagensCarregadas(chatId);
       const carregadas = Math.max(0, depois.quantidade - antes.quantidade);
       const recuou = !!(depois.maisAntiga && antes.maisAntiga && depois.maisAntiga < antes.maisAntiga);
-      const fim = depois.semMaisAntigas || (!metodo && carregadas === 0 && !recuou);
+      // Só é o fim quando não há botão do celular e o WhatsApp informa que não existem
+      // mensagens anteriores, ou quando nenhuma estratégia trouxe nada.
+      const fim = !botaoCelular && (depois.semMaisAntigas || (!metodo && carregadas === 0 && !recuou));
       return {
         ok: true,
         carregadas,
@@ -773,6 +812,7 @@
         depois: depois.quantidade,
         maisAntiga: depois.maisAntiga || 0,
         metodo: metodo || 'nenhum',
+        celular: !!botaoCelular,
         fim
       };
     } catch (e) {

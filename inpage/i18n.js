@@ -1,6 +1,6 @@
 // SaveChat — inpage/i18n.js
-// Versão 1.7.0 (2026-12-02): nome SaveChat no título dos arquivos de link; chave popup.rodape2
-// (créditos no rodapé) removida nos dois idiomas; cabeçalho sem linha de autor.
+// Versão 1.7.2 (2026-12-03): textos do interruptor "Manter ao fechar" e de seus estados, ajuda da análise
+// profunda, botão "Parar" do carregamento e avisos de carregamento interrompido e de celular sem resposta.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Carregado pelo popup e injetado na página (MAIN world) antes do app.js.
@@ -59,8 +59,14 @@
       'popup.legendaSeguinte': 'Legenda pela mensagem seguinte',
       'popup.ajudaSeguinte': 'Somente o texto imediatamente após a mídia, do mesmo remetente, em até 15 segundos.',
       'popup.analiseProfunda': 'Análise profunda (mais lenta)',
+      'popup.ajudaAnaliseProfunda': 'Lê até 200 mil mensagens, em vez de 56 mil.',
       'popup.manterAtividades': 'Manter atividades ao fechar o popup',
-      'popup.ajudaManter': 'Quando desmarcada, o fechamento do popup interrompe a exportação e o carregamento de mensagens.',
+      'popup.ajudaManter': 'Quando desligado, o fechamento do popup interrompe a exportação e o carregamento de mensagens.',
+      'popup.manterCurto': 'Manter ao fechar',
+      'popup.manterDesligado': 'Para ao fechar o popup',
+      'popup.manterLigado': 'Continua em segundo plano',
+      'popup.manterAlerta': 'Fechar agora interrompe',
+      'popup.manterLigadoAtivo': 'Pode fechar o popup',
       'app.atividadeInterrompida': 'Atividade interrompida porque o popup foi fechado.',
       'popup.pularDuplicados': 'Pular arquivos duplicados',
       'popup.ajudaDuplicados': 'Mantém somente a primeira ocorrência de cada mídia, por conversa.',
@@ -77,7 +83,7 @@
       'popup.exportar': 'Exportar itens selecionados',
       'popup.atividade': 'Atividade',
       'popup.rodape1': 'Código aberto · Tudo fica no seu computador',
-      'popup.carregandoMais': 'Carregando {i}/{n}…',
+      'popup.carregandoMais': 'Parar ({c} carregada(s))',
 
       // Popup: registro de atividade
       'log.versaoAnterior': 'Versão anterior na aba. Recarregando o WhatsApp Web…',
@@ -102,11 +108,13 @@
       'log.carregandoAnteriores': 'Carregando mensagens anteriores…',
       'log.erroHistorico': 'Erro ao carregar o histórico: {erro}',
       'log.respostaInvalida': 'resposta inválida',
-      'log.rodadaCarregou': 'Rodada {i}/{n}: {c} mensagem(ns) carregada(s){desde}.',
+      'log.rodadaCarregou': 'Rodada {i}: {c} mensagem(ns) carregada(s){desde}.',
       'log.desde': ' (desde {data})',
       'log.pedidoCelular': 'Pedido enviado ao celular. As mensagens antigas podem levar alguns instantes.',
-      'log.rodadaAnteriores': 'Rodada {i}/{n}: mensagens anteriores carregadas{desde}.',
+      'log.rodadaAnteriores': 'Rodada {i}: mensagens anteriores carregadas{desde}.',
       'log.semAnteriores': 'Não há mensagens anteriores disponíveis.',
+      'log.carregamentoInterrompido': 'Carregamento de mensagens antigas interrompido.',
+      'log.celularSemResposta': 'O celular ainda não enviou as mensagens antigas. Mantenha-o conectado e clique em "Carregar mais mensagens" novamente em alguns instantes.',
       'log.totalCarregado': 'Total: {n} mensagem(ns) carregada(s).',
       'log.periodoInvalido': 'Período inválido: "De" é posterior a "Até".',
       'log.tamanhoInvalido': 'Tamanho inválido: o mínimo não pode ser maior que o máximo.',
@@ -252,8 +260,14 @@
       'popup.legendaSeguinte': 'Caption from the next message',
       'popup.ajudaSeguinte': 'Only the text right after the media item, from the same sender, within 15 seconds.',
       'popup.analiseProfunda': 'Deep scan (slower)',
+      'popup.ajudaAnaliseProfunda': 'Reads up to 200,000 messages instead of 56,000.',
       'popup.manterAtividades': 'Keep running after closing the popup',
-      'popup.ajudaManter': 'When unchecked, closing the popup stops the export and message loading.',
+      'popup.ajudaManter': 'When off, closing the popup stops the export and message loading.',
+      'popup.manterCurto': 'Keep running',
+      'popup.manterDesligado': 'Stops when the popup closes',
+      'popup.manterLigado': 'Runs in the background',
+      'popup.manterAlerta': 'Closing now stops the task',
+      'popup.manterLigadoAtivo': 'You can close the popup',
       'app.atividadeInterrompida': 'Activity stopped because the popup was closed.',
       'popup.pularDuplicados': 'Skip duplicate files',
       'popup.ajudaDuplicados': 'Keeps only the first occurrence of each media item, per chat.',
@@ -270,7 +284,7 @@
       'popup.exportar': 'Export selected items',
       'popup.atividade': 'Activity',
       'popup.rodape1': 'Open source · Everything stays on your computer',
-      'popup.carregandoMais': 'Loading {i}/{n}…',
+      'popup.carregandoMais': 'Stop ({c} loaded)',
 
       // Popup: activity log
       'log.versaoAnterior': 'This tab has an older version. Reloading WhatsApp Web…',
@@ -295,11 +309,13 @@
       'log.carregandoAnteriores': 'Loading earlier messages…',
       'log.erroHistorico': 'Error loading history: {erro}',
       'log.respostaInvalida': 'invalid response',
-      'log.rodadaCarregou': 'Round {i}/{n}: {c} message(s) loaded{desde}.',
+      'log.rodadaCarregou': 'Round {i}: {c} message(s) loaded{desde}.',
       'log.desde': ' (since {data})',
       'log.pedidoCelular': 'Request sent to the phone. Older messages may take a moment.',
-      'log.rodadaAnteriores': 'Round {i}/{n}: earlier messages loaded{desde}.',
+      'log.rodadaAnteriores': 'Round {i}: earlier messages loaded{desde}.',
       'log.semAnteriores': 'No earlier messages are available.',
+      'log.carregamentoInterrompido': 'Loading of older messages stopped.',
+      'log.celularSemResposta': 'The phone has not sent the older messages yet. Keep it connected and click "Load more messages" again in a moment.',
       'log.totalCarregado': 'Total: {n} message(s) loaded.',
       'log.periodoInvalido': 'Invalid date range: "From" is later than "To".',
       'log.tamanhoInvalido': 'Invalid size: the minimum cannot be larger than the maximum.',
