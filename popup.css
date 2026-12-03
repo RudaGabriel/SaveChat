@@ -1,7 +1,8 @@
 /*
   SaveChat — popup.css
   Versão 1.7.3 (2026-12-03): estilo da dica personalizada (balão escuro, faixa na cor principal, seta e
-  entrada suave), no lugar do title nativo do navegador.
+  entrada suave), no lugar do title nativo do navegador; seletor de downloads simultâneos e "Análise
+  profunda" lado a lado.
   Histórico completo das versões: CHANGELOG.md no repositório.
 */
 :root {
@@ -222,7 +223,24 @@ body {
 .coluna-atividade .section { padding-block: var(--s3); }
 .coluna-atividade .section:first-child { padding-top: 0; border-top: none; }
 .secao-exportar .field { margin-bottom: 0; }
-.secao-exportar .check-exportacao { margin-top: var(--s2); margin-left: calc(-1 * var(--s2)); }
+/* Seletor de downloads simultâneos e "Análise profunda" lado a lado, na mesma linha. O texto
+   da análise profunda pode quebrar em duas linhas, sem empurrar o seletor. */
+.linha-exportacao {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.linha-exportacao .select { flex: 0 0 auto; width: auto; max-width: 60%; }
+/* O rótulo da análise profunda fica dentro do .field, cuja regra de rótulos (display: block)
+   não pode valer para ele: mantém o checkbox e o texto alinhados na mesma linha. */
+.field .linha-exportacao .check-exportacao {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  line-height: 1.3;
+}
 /* As explicações das duas opções aparecem ao passar o mouse (title) e continuam
    disponíveis para leitores de tela, sem ocupar a altura da atividade. */
 .visualmente-oculto {

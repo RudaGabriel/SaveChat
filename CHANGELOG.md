@@ -64,6 +64,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 ## Extensão 1.7.3 (2026-12-03)
 
 - **Barra de progresso ao reabrir o popup:** com "Manter ao fechar" ligado, a exportação continuava com o popup fechado, mas, ao reabri-lo, a barra de progresso não aparecia. Agora o popup pergunta à página se há uma exportação em andamento e retoma a barra no ponto atual, junto com as últimas linhas do registro de atividade (com o horário original de cada uma).
+- **Opções da exportação lado a lado:** o seletor de Downloads simultâneos e a caixa de Análise profunda ficam na mesma linha, acima do botão Exportar.
 - **Dicas no visual do app:** as explicações que aparecem ao passar o mouse (Downloads simultâneos, Análise profunda, o interruptor "Manter ao fechar" e o nome da conversa nas estatísticas) deixam de usar a caixa padrão do navegador e ganham um balão próprio, escuro, com uma faixa na cor principal, seta e entrada suave. A dica também aparece ao navegar pelo teclado, some com Esc e nunca sai da janela do popup.
 
 ## Extensão 1.7.2 (2026-12-03)
@@ -244,7 +245,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.html`
 
-- **1.7.3** (2026-12-03): explicações de Downloads simultâneos e Análise profunda na dica personalizada (data-i18n-dica), no lugar do title nativo.
+- **1.7.3** (2026-12-03): explicações de Downloads simultâneos e Análise profunda na dica personalizada (data-i18n-dica), no lugar do title nativo; seletor de downloads simultâneos e "Análise profunda" lado a lado, na mesma linha.
 - **1.7.2** (2026-12-03): popup em duas colunas: configurações com rolagem à esquerda; opções da exportação (downloads simultâneos e análise profunda, com as explicações no title), botão Exportar e atividade fixos à direita; "Manter atividades" vira o interruptor inteligente "Manter ao fechar" no cabeçalho, do lado oposto ao nome.
 - **1.7.1** (2026-12-03): link do rodapé para o endereço novo do repositório (github.com/RudaGabriel/SaveChat).
 - **1.7.0** (2026-12-02): nome SaveChat no título e no topo; rodapé sem créditos de autoria (os créditos ficam somente na documentação); logotipo novo.
@@ -281,7 +282,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.css`
 
-- **1.7.3** (2026-12-03): estilo da dica personalizada: balão escuro com borda sutil, faixa na cor principal, seta apontando para o elemento e entrada suave (sem animação quando o sistema pede menos movimento).
+- **1.7.3** (2026-12-03): estilo da dica personalizada: balão escuro com borda sutil, faixa na cor principal, seta apontando para o elemento e entrada suave (sem animação quando o sistema pede menos movimento); seletor de downloads simultâneos e "Análise profunda" lado a lado (o texto pode quebrar em duas linhas sem empurrar o seletor).
 - **1.7.2** (2026-12-03): popup de 800 × 600 px em duas colunas, com rolagem somente nas configurações; registro de atividade ocupa a altura que sobra; estilos do interruptor "Manter ao fechar"; rodapé em uma linha; adaptação para celulares removida.
 - **1.7.1** (2026-12-03): barras de rolagem redesenhadas em toda área rolável: cápsula com trilho discreto e realce ao passar o mouse e na cor principal ao arrastar (Chrome e Edge); barra fina com realce no Firefox, onde ficam as propriedades padrão para não desativar o estilo no Chrome.
 - **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
