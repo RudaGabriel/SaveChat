@@ -10,14 +10,14 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 | Arquivo | Versão | Data |
 |---|---|---|
-| `manifest.json` | 1.7.2 | 2026-12-03 |
-| `package.json` | 1.7.2 | 2026-12-03 |
+| `manifest.json` | 1.7.3 | 2026-12-03 |
+| `package.json` | 1.7.3 | 2026-12-03 |
 | `background.js` | 1.7.0 | 2026-12-02 |
 | `content.js` | 1.7.0 | 2026-12-02 |
-| `popup.html` | 1.7.2 | 2026-12-03 |
-| `popup.js` | 1.7.2 | 2026-12-03 |
-| `popup.css` | 1.7.2 | 2026-12-03 |
-| `inpage/app.js` | 1.7.2 | 2026-12-03 |
+| `popup.html` | 1.7.3 | 2026-12-03 |
+| `popup.js` | 1.7.3 | 2026-12-03 |
+| `popup.css` | 1.7.3 | 2026-12-03 |
+| `inpage/app.js` | 1.7.3 | 2026-12-03 |
 | `testes/ambiente.js` | 1.7.0 | 2026-12-02 |
 | `testes/fabrica.js` | 1.7.0 | 2026-12-02 |
 | `testes/executar.mjs` | 1.7.0 | 2026-12-02 |
@@ -29,7 +29,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `testes/ordem.test.js` | 1.7.0 | 2026-12-02 |
 | `testes/projeto.test.js` | 1.7.1 | 2026-12-03 |
 | `testes/zip.test.js` | 1.7.0 | 2026-12-02 |
-| `testes/navegador/popup.mjs` | 1.7.2 | 2026-12-03 |
+| `testes/navegador/popup.mjs` | 1.7.3 | 2026-12-03 |
 | `testes/carregar-mais.test.js` | 1.7.0 | 2026-12-02 |
 | `testes/navegador/carregar-mais.mjs` | 1.7.2 | 2026-12-03 |
 | `ferramentas/gerar-firefox.mjs` | 1.7.0 | 2026-12-02 |
@@ -39,7 +39,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `.claude/agents/executor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/agents/revisor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/skills/verificar/SKILL.md` | 1.0.0 | 2026-11-30 |
-| `inpage/i18n.js` | 1.7.2 | 2026-12-03 |
+| `inpage/i18n.js` | 1.7.3 | 2026-12-03 |
 | `testes/i18n.test.js` | 1.7.0 | 2026-12-02 |
 | `testes/opcoes.test.js` | 1.7.0 | 2026-12-02 |
 | `testes/pacote.test.js` | 1.7.2 | 2026-12-03 |
@@ -60,6 +60,11 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `design/icone/icone.svg` | 1.7.0 | 2026-12-02 |
 | `design/icone/icone-pequeno.svg` | 1.7.0 | 2026-12-02 |
 | `assets/logo.svg` | 1.7.0 | 2026-12-02 |
+
+## Extensão 1.7.3 (2026-12-03)
+
+- **Barra de progresso ao reabrir o popup:** com "Manter ao fechar" ligado, a exportação continuava com o popup fechado, mas, ao reabri-lo, a barra de progresso não aparecia. Agora o popup pergunta à página se há uma exportação em andamento e retoma a barra no ponto atual, junto com as últimas linhas do registro de atividade (com o horário original de cada uma).
+- **Dicas no visual do app:** as explicações que aparecem ao passar o mouse (Downloads simultâneos, Análise profunda, o interruptor "Manter ao fechar" e o nome da conversa nas estatísticas) deixam de usar a caixa padrão do navegador e ganham um balão próprio, escuro, com uma faixa na cor principal, seta e entrada suave. A dica também aparece ao navegar pelo teclado, some com Esc e nunca sai da janela do popup.
 
 ## Extensão 1.7.2 (2026-12-03)
 
@@ -185,6 +190,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `manifest.json`
 
+- **1.7.3** (2026-12-03): versão 1.7.3.
 - **1.7.2** (2026-12-03): versão 1.7.2.
 - **1.7.1** (2026-12-03): versão 1.7.1; `homepage_url` aponta para github.com/RudaGabriel/SaveChat.
 - **1.7.0** (2026-12-02): versão 1.7.0; título do botão SaveChat; campo "author" removido (os créditos ficam somente na documentação).
@@ -205,6 +211,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `package.json`
 
+- **1.7.3** (2026-12-03): versão 1.7.3.
 - **1.7.2** (2026-12-03): versão 1.7.2.
 - **1.7.1** (2026-12-03): versão 1.7.1; `homepage` e `repository` apontam para o repositório SaveChat.
 - **1.7.0** (2026-12-02): versão 1.7.0; nome do pacote "savechat"; campos "author" e "contributors" removidos (os créditos ficam somente na documentação).
@@ -237,6 +244,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.html`
 
+- **1.7.3** (2026-12-03): explicações de Downloads simultâneos e Análise profunda na dica personalizada (data-i18n-dica), no lugar do title nativo.
 - **1.7.2** (2026-12-03): popup em duas colunas: configurações com rolagem à esquerda; opções da exportação (downloads simultâneos e análise profunda, com as explicações no title), botão Exportar e atividade fixos à direita; "Manter atividades" vira o interruptor inteligente "Manter ao fechar" no cabeçalho, do lado oposto ao nome.
 - **1.7.1** (2026-12-03): link do rodapé para o endereço novo do repositório (github.com/RudaGabriel/SaveChat).
 - **1.7.0** (2026-12-02): nome SaveChat no título e no topo; rodapé sem créditos de autoria (os créditos ficam somente na documentação); logotipo novo.
@@ -252,6 +260,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.js`
 
+- **1.7.3** (2026-12-03): versão do app (APP_VERSION) 1.7.3; dica personalizada no lugar do title nativo (aparece ao passar o mouse, após uma pequena espera, ou ao receber o foco pelo teclado; some ao sair, clicar, rolar ou com Esc; nunca sai da janela); ao reabrir o popup durante uma exportação, pede o estado à página e retoma a barra de progresso e o registro recente, com o horário original de cada linha.
 - **1.7.2** (2026-12-03): versão do app (APP_VERSION) 1.7.2; "Carregar mais mensagens" segue até o fim do histórico (sem o limite de 5 rodadas), pode ser interrompido com um novo clique e avisa quando o celular não responde após 3 rodadas sem novidades; interruptor inteligente "Manter ao fechar" com quatro estados; atributo data-i18n-title; detecção de celular removida.
 - **1.7.1** (2026-12-03): versão do app (APP_VERSION) 1.7.1 (endereço novo do repositório).
 - **1.7.0** (2026-12-02): título da janela SaveChat; versão do app (APP_VERSION) 1.7.0; cabeçalho sem linha de autor.
@@ -272,6 +281,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.css`
 
+- **1.7.3** (2026-12-03): estilo da dica personalizada: balão escuro com borda sutil, faixa na cor principal, seta apontando para o elemento e entrada suave (sem animação quando o sistema pede menos movimento).
 - **1.7.2** (2026-12-03): popup de 800 × 600 px em duas colunas, com rolagem somente nas configurações; registro de atividade ocupa a altura que sobra; estilos do interruptor "Manter ao fechar"; rodapé em uma linha; adaptação para celulares removida.
 - **1.7.1** (2026-12-03): barras de rolagem redesenhadas em toda área rolável: cápsula com trilho discreto e realce ao passar o mouse e na cor principal ao arrastar (Chrome e Edge); barra fina com realce no Firefox, onde ficam as propriedades padrão para não desativar o estilo no Chrome.
 - **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
@@ -284,6 +294,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/app.js`
 
+- **1.7.3** (2026-12-03): versão do app (APP_VERSION) 1.7.3; comando "estado", que informa ao popup reaberto se há uma exportação em andamento, o último progresso e as últimas 80 linhas do registro.
 - **1.7.2** (2026-12-03): versão do app (APP_VERSION) 1.7.2; o botão de mensagens antigas do celular é encontrado também quando é um <div> sem role="button" e quando o histórico local se esgotou (a conversa é rolada ao topo para que ele apareça); o fim do histórico só é informado quando esse botão não existe; o resultado informa se o celular foi consultado.
 - **1.7.1** (2026-12-03): versão do app (APP_VERSION) 1.7.1; a miniatura em base64 que o WhatsApp Web guarda no corpo de imagens, vídeos e figurinhas sem legenda deixa de ser usada como legenda (ela gerava nomes de arquivo enormes, como "0001_Conversa_9j_4AAQSkZJRg...jpg"), com a nova função pareceDadosBase64.
 - **1.7.0** (2026-12-02): pasta Downloads/SaveChat e ZIP <Conversa>_SaveChat.zip; versão do app (APP_VERSION) 1.7.0; cabeçalho sem linha de autor.
@@ -373,6 +384,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/navegador/popup.mjs`
 
+- **1.7.3** (2026-12-03): dica personalizada (nenhum title nativo, texto do idioma, dentro do popup, fecha com Esc) e retomada da barra de progresso e do registro ao reabrir o popup durante uma exportação.
 - **1.7.2** (2026-12-03): popup de 800 × 600 px em duas colunas (somente as configurações rolam; opções da exportação, botão Exportar e atividade visíveis); interruptor com os quatro estados; "Carregar mais mensagens" até o fim, com parada e celular sem resposta; cenários de celular removidos.
 - **1.7.1** (2026-12-03): confere as barras de rolagem redesenhadas: no Chromium, `::-webkit-scrollbar` de 10 px, sem as propriedades padrão que o desativariam.
 - **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
@@ -440,6 +452,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/i18n.js`
 
+- **1.7.3** (2026-12-03): aviso de acompanhamento retomado ao reabrir o popup durante uma exportação, nos dois idiomas.
 - **1.7.2** (2026-12-03): textos do interruptor "Manter ao fechar" e de seus estados, ajuda da análise profunda, botão "Parar" do carregamento e avisos de carregamento interrompido e de celular sem resposta, nos dois idiomas.
 - **1.7.0** (2026-12-02): nome SaveChat no título dos arquivos de link; chave popup.rodape2 (créditos no rodapé) removida nos dois idiomas; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): textos em português revisados para o tom formal (ajudas do popup, "Manter a ordem da conversa" e "Nenhum item encontrado com esses filtros"); chave nova `popup.conversaExemplo`.

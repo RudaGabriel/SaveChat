@@ -1,6 +1,5 @@
 // SaveChat — inpage/i18n.js
-// Versão 1.7.2 (2026-12-03): textos do interruptor "Manter ao fechar" e de seus estados, ajuda da análise
-// profunda, botão "Parar" do carregamento e avisos de carregamento interrompido e de celular sem resposta.
+// Versão 1.7.3 (2026-12-03): aviso de acompanhamento retomado ao reabrir o popup durante uma exportação.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Carregado pelo popup e injetado na página (MAIN world) antes do app.js.
@@ -123,6 +122,7 @@
       'log.tamanhoNaoNumerico': 'Informe apenas números nos limites de tamanho.',
       'log.semRespostaExportacao': 'A página não confirmou o início da exportação. Recarregue o WhatsApp Web e tente novamente.',
       'log.exportacaoConfirmadaDepois': 'A página confirmou a exportação depois do prazo. A barra de progresso foi reaberta.',
+      'log.acompanhamentoRetomado': 'Exportação em andamento: acompanhamento retomado.',
       'log.selecioneTipo': 'Selecione um tipo de item.',
       'log.exportando': 'Exportando {n} conversa(s)…',
       'log.erroExportar': 'Erro ao exportar: {erro}',
@@ -324,6 +324,7 @@
       'log.tamanhoNaoNumerico': 'Enter only numbers in the size limits.',
       'log.semRespostaExportacao': 'The page did not confirm the start of the export. Reload WhatsApp Web and try again.',
       'log.exportacaoConfirmadaDepois': 'The page confirmed the export after the deadline. The progress bar was reopened.',
+      'log.acompanhamentoRetomado': 'Export in progress: tracking resumed.',
       'log.selecioneTipo': 'Select an item type.',
       'log.exportando': 'Exporting {n} chat(s)…',
       'log.erroExportar': 'Error exporting: {erro}',

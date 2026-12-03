@@ -1,7 +1,7 @@
 // SaveChat — popup.js
-// Versão 1.7.2 (2026-12-03): versão do app (APP_VERSION) 1.7.2; "Carregar mais mensagens" segue até o fim
-// do histórico (sem o limite de 5 rodadas), pode ser interrompido com um novo clique e avisa quando o celular
-// não responde; interruptor inteligente "Manter ao fechar"; atributo data-i18n-title; sem a detecção de celular.
+// Versão 1.7.3 (2026-12-03): versão do app (APP_VERSION) 1.7.3; dica personalizada, no visual do popup, no
+// lugar do title nativo (mouse e teclado, sempre dentro da janela); ao reabrir o popup durante uma exportação,
+// pede o estado à página e retoma a barra de progresso e o registro recente.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Liga a interface do popup ao script da página, por meio do content.js.
@@ -101,7 +101,7 @@ function aplicarIdioma() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-placeholder]')) el.placeholder = T(el.dataset.i18nPlaceholder);
   for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', T(el.dataset.i18nAria));
-  for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.dataset.i18nTitle);
+  for (const el of document.querySelectorAll('[data-i18n-dica]')) el.dataset.dica = T(el.dataset.i18nDica);
   preencherFormatosData();
   preencherConcorrencia();
   syncDateFormatVisibility();
@@ -220,8 +220,96 @@ function atualizarManter() {
   else if (andamento) { chave = 'popup.manterAlerta'; situacao = 'alerta'; }
   estado.textContent = T(chave);
   caixa.dataset.estado = situacao;
-  caixa.title = T('popup.ajudaManter');
+  caixa.dataset.dica = T('popup.ajudaManter');
 }
+
+// Dica personalizada, no visual do popup, no lugar do title nativo do navegador.
+// Qualquer elemento com data-dica a exibe: ao passar o mouse (após uma pequena espera) ou ao
+// receber o foco pelo teclado. Some ao sair, ao clicar, ao rolar, ao trocar de janela e com Esc.
+// Fica sempre dentro do popup: abaixo do elemento ou, sem espaço, acima dele.
+(() => {
+  const balao = document.createElement('div');
+  balao.className = 'dica';
+  balao.setAttribute('role', 'tooltip');
+  // Os leitores de tela já recebem o texto pelo aria-describedby de cada controle.
+  balao.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(balao);
+  const ATRASO_MOUSE = 350;
+  const MARGEM = 8;
+  let alvo = null;
+  let espera = 0;
+  // Posição horizontal do mouse: a dica aponta para onde o usuário está olhando, e não para
+  // o centro de elementos largos (por exemplo, um rótulo que ocupa a coluna inteira).
+  let ancoraX = null;
+
+  const esconder = () => {
+    clearTimeout(espera);
+    espera = 0;
+    alvo = null;
+    balao.classList.remove('visivel');
+  };
+
+  const posicionar = (el) => {
+    const r = el.getBoundingClientRect();
+    const largura = balao.offsetWidth;
+    const altura = balao.offsetHeight;
+    const larguraTela = document.documentElement.clientWidth || window.innerWidth;
+    const alturaTela = document.documentElement.clientHeight || window.innerHeight;
+    let topo = r.bottom + MARGEM;
+    let lado = 'abaixo';
+    if (topo + altura > alturaTela - MARGEM && r.top - altura - MARGEM >= MARGEM) {
+      topo = r.top - altura - MARGEM;
+      lado = 'acima';
+    }
+    topo = Math.max(MARGEM, Math.min(topo, alturaTela - altura - MARGEM));
+    const centro = ancoraX !== null ? Math.max(r.left, Math.min(ancoraX, r.right)) : r.left + r.width / 2;
+    const esquerda = Math.max(MARGEM, Math.min(centro - largura / 2, larguraTela - largura - MARGEM));
+    const seta = Math.max(14, Math.min(centro - esquerda, largura - 14));
+    balao.style.left = `${Math.round(esquerda)}px`;
+    balao.style.top = `${Math.round(topo)}px`;
+    balao.style.setProperty('--seta-x', `${Math.round(seta)}px`);
+    balao.dataset.lado = lado;
+  };
+
+  const mostrar = (el, atraso, x = null) => {
+    clearTimeout(espera);
+    alvo = el;
+    ancoraX = x;
+    espera = setTimeout(() => {
+      espera = 0;
+      const texto = (el.dataset.dica || '').trim();
+      if (alvo !== el || !el.isConnected || !texto) return;
+      balao.textContent = texto;
+      balao.classList.remove('visivel');
+      posicionar(el);
+      // Força o recálculo para a animação de entrada partir da posição nova.
+      void balao.offsetWidth;
+      balao.classList.add('visivel');
+    }, atraso);
+  };
+
+  const alvoDe = (no) => (no && no.closest ? no.closest('[data-dica]') : null);
+
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    const el = alvoDe(e.target);
+    if (el === alvo) return;
+    if (el) mostrar(el, ATRASO_MOUSE, e.clientX); else esconder();
+  });
+  document.addEventListener('pointerout', (e) => { if (!e.relatedTarget) esconder(); });
+  document.addEventListener('pointerdown', esconder, true);
+  document.addEventListener('focusin', (e) => {
+    const el = alvoDe(e.target);
+    let teclado = false;
+    try { teclado = e.target.matches(':focus-visible'); } catch (_) { teclado = false; }
+    if (el && teclado) mostrar(el, 0);
+  });
+  document.addEventListener('focusout', esconder);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && alvo) esconder(); });
+  document.addEventListener('scroll', esconder, true);
+  window.addEventListener('blur', esconder);
+  window.addEventListener('resize', esconder);
+})();
 
 // Ordem: textos e opções primeiro, depois as preferências salvas.
 aplicarIdioma();
@@ -233,8 +321,9 @@ try {
   if (progWrap) observador.observe(progWrap, { attributes: true, attributeFilter: ['style'] });
 } catch (_) {}
 
-function log(msg) {
-  const line = `[${new Date().toLocaleTimeString(IDIOMA)}] ${msg}`;
+function log(msg, quando) {
+  const data = quando instanceof Date && !Number.isNaN(quando.getTime()) ? quando : new Date();
+  const line = `[${data.toLocaleTimeString(IDIOMA)}] ${msg}`;
   logEl.textContent = (logEl.textContent + '\n' + line).trim();
 
   // Limita o registro para que um lote muito grande (centenas de arquivos)
@@ -347,7 +436,7 @@ async function injectFile(tabId, file) {
 }
 
 // Precisa ser igual a APP_VERSION em inpage/app.js.
-const APP_VERSION = '1.7.2';
+const APP_VERSION = '1.7.3';
 
 function waitForTabComplete(tabId, timeoutMs = 20000) {
   const deadline = Date.now() + timeoutMs;
@@ -499,6 +588,27 @@ function cancelarResposta(cmd, motivo) {
   if (pendente) pendente({ ok: false, error: motivo });
 }
 
+// Popup reaberto durante uma exportação (com "Manter ao fechar" ligado ou iniciada pelo console):
+// reabre a barra no ponto atual e mostra o registro recente que o popup fechado não recebeu.
+function retomarAcompanhamento(estado) {
+  if (!estado || estado.exportando !== true) return;
+  // O próprio popup já acompanha (por exemplo, a exportação foi iniciada agora): nada a retomar.
+  if (progWrap.style.display === 'block') return;
+  log(T('log.acompanhamentoRetomado'));
+  const registro = Array.isArray(estado.registro) ? estado.registro : [];
+  for (const item of registro) {
+    if (!item || typeof item.m !== 'string') continue;
+    log(item.m, Number.isFinite(item.t) ? new Date(item.t) : undefined);
+  }
+  const p = estado.progresso;
+  const total = Number(p?.total);
+  const feito = Number(p?.done);
+  bar.style.width = Number.isFinite(total) && total > 0 && Number.isFinite(feito)
+    ? `${Math.min(100, Math.max(0, Math.round((feito / total) * 100)))}%`
+    : '0%';
+  progWrap.style.display = 'block';
+}
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (!msg || msg.__from !== 'wamd:content') return;
   const data = msg.payload || {};
@@ -523,6 +633,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     desenharConversas();
     chatSel.disabled = false;
     log(T('log.conversasEncontradas', { n: chats.length }));
+  } else if (data.type === 'inpage:resp' && data.cmd === 'estado') {
+    retomarAcompanhamento(data.payload);
   } else if (data.type === 'inpage:resp' && data.cmd === 'getStats') {
     displayStats(data.payload || {});
   } else if (data.type === 'inpage:ack' && !pendente) {
@@ -612,12 +724,12 @@ async function loadChatStats() {
     return;
   }
 
-  // Nome da conversa ao lado do título (o nome completo fica no title, para nomes longos).
+  // Nome da conversa ao lado do título (o nome completo fica na dica, para nomes longos).
   const nomeConversa = conversas.find((c) => c.id === ids[0])?.name || '';
   const campoNome = D('#statsChatName');
   if (campoNome) {
     campoNome.textContent = nomeConversa;
-    campoNome.title = nomeConversa;
+    campoNome.dataset.dica = nomeConversa;
   }
   const separador = document.querySelector('.stats-separador');
   if (separador) separador.style.display = nomeConversa ? '' : 'none';
@@ -875,6 +987,8 @@ D('#start').addEventListener('click', async () => {
     const tab = await getActiveTab();
     await ensureInjected(tab.id);
     await refreshChats();
+    // Exportação que continuou com o popup fechado: retoma a barra de progresso e o registro.
+    await sendToPage({ __from: 'wamd:inpage', type: 'popup:cmd', cmd: 'estado', payload: { idioma: IDIOMA } });
   } catch (e) {
     log(e?.message || String(e));
   }
