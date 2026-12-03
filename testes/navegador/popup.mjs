@@ -1,5 +1,5 @@
 // SaveChat — testes/navegador/popup.mjs
-// Versão 1.7.2 (2026-12-03): popup de 760 × 600 px em duas colunas; confere que somente as configurações rolam
+// Versão 1.7.2 (2026-12-03): popup de 800 × 600 px em duas colunas; confere que somente as configurações rolam
 // e que o botão Exportar, os downloads simultâneos e a atividade ficam fixos e visíveis à direita; interruptor
 // inteligente de manter atividades no cabeçalho, com os quatro estados.
 // Histórico completo das versões: CHANGELOG.md no repositório.
@@ -335,7 +335,7 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
 // (antes da correção, o grupo ficava oculto porque a sincronização ocorria antes de ler as preferências).
 async function verificarPreferenciasDeData(navegador, idioma) {
   const nome = `${idioma} preferências`;
-  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 760, height: 600 } });
+  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 800, height: 600 } });
   const pagina = await contexto.newPage();
   const erros = [];
   pagina.on('pageerror', (e) => erros.push(e.message));
@@ -360,7 +360,7 @@ async function verificarPreferenciasDeData(navegador, idioma) {
 async function verificarConfirmacaoDaExportacao(navegador, idioma) {
   const T = TEXTOS[idioma];
   const nome = `${idioma} confirmação`;
-  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 760, height: 600 } });
+  const contexto = await navegador.newContext({ locale: idioma, viewport: { width: 800, height: 600 } });
   const pagina = await contexto.newPage();
   const erros = [];
   pagina.on('pageerror', (e) => erros.push(e.message));
@@ -442,7 +442,7 @@ async function verificarConfirmacaoDaExportacao(navegador, idioma) {
 // eram só 5 rodadas), para quando o usuário pede e encerra após 3 rodadas vazias.
 // A página é simulada: cada pedido "loadMore" recebe a próxima resposta da fila.
 async function verificarHistorico(navegador) {
-  const contexto = await navegador.newContext({ locale: 'pt-BR', viewport: { width: 760, height: 600 } });
+  const contexto = await navegador.newContext({ locale: 'pt-BR', viewport: { width: 800, height: 600 } });
   const pagina = await contexto.newPage();
   const erros = [];
   pagina.on('pageerror', (e) => erros.push(e.message));
@@ -509,7 +509,7 @@ try {
   for (const idioma of ['pt-BR', 'en-US']) {
     await verificarPreferenciasDeData(navegador, idioma);
     await verificarConfirmacaoDaExportacao(navegador, idioma);
-    await verificarIdioma(navegador, idioma, 'computador', { viewport: { width: 760, height: 600 } });
+    await verificarIdioma(navegador, idioma, 'computador', { viewport: { width: 800, height: 600 } });
   }
 } finally {
   await navegador.close();
