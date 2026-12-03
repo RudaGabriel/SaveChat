@@ -1,6 +1,6 @@
 // SaveChat — inpage/app.js
-// Versão 1.7.0 (2026-12-02): pasta Downloads/SaveChat e ZIP <Conversa>_SaveChat.zip; versão do app
-// (APP_VERSION) 1.7.0; cabeçalho sem linha de autor.
+// Versão 1.7.1 (2026-12-03): versão do app (APP_VERSION) 1.7.1; a miniatura em base64 que o WhatsApp Web
+// guarda no corpo de mídias sem legenda deixa de ser usada como legenda (gerava nomes de arquivo enormes).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Executado no contexto principal (MAIN world) da página do WhatsApp Web, por
@@ -11,7 +11,7 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.7.0';
+  const APP_VERSION = '1.7.1';
 
   // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
   // comando; sem ele, o idioma é o do próprio navegador.
@@ -998,10 +998,23 @@
     return candidateString(v) || '';
   }
 
+  // Em imagens, vídeos e figurinhas sem legenda, o WhatsApp Web guarda a miniatura
+  // da mídia em `body`, codificada em base64 (ex.: "/9j/4AAQSkZJRg..." de um JPEG).
+  // Esse conteúdo nunca é uma legenda: usá-lo gerava nomes de arquivo enormes como
+  // "0001_Conversa_9j_4AAQSkZJRgABAQ...jpg". Um texto longo, sem espaços e formado
+  // somente por caracteres de base64 é tratado como dado binário, e não como texto.
+  // URLs não são afetadas, porque contêm ":" e ".", que não fazem parte do base64.
+  function pareceDadosBase64(valor) {
+    if (typeof valor !== 'string') return false;
+    const texto = valor.trim();
+    if (texto.length < 64 || /\s/.test(texto)) return false;
+    return /^[A-Za-z0-9+/_-]+={0,2}$/.test(texto);
+  }
+
   function messageText(m) {
     const values = [safeRead(m, 'caption'), safeRead(m, 'body'), safeRead(m, 'text')];
     for (const value of values) {
-      if (typeof value === 'string' && value.trim()) return value.trim();
+      if (typeof value === 'string' && value.trim() && !pareceDadosBase64(value)) return value.trim();
     }
     return '';
   }
@@ -1068,7 +1081,7 @@
     // preencheu com o próprio nome do documento.
     for (const key of ['caption', '__x_caption', 'mediaCaption', '__x_mediaCaption']) {
       const value = safeRead(m, key);
-      if (typeof value !== 'string' || !value.trim()) continue;
+      if (typeof value !== 'string' || !value.trim() || pareceDadosBase64(value)) continue;
       const clean = value.trim();
       if (isDocumentFilenameMetadata(clean, m, kind)) continue;
       // Em documentos, também rejeita uma legenda com formato de nome de arquivo
@@ -1080,6 +1093,9 @@
     const body = safeRead(m, 'body');
     if (typeof body !== 'string' || !body.trim()) return '';
     const cleanBody = body.trim();
+
+    // Miniatura em base64 guardada no corpo de uma mídia sem legenda: não é legenda.
+    if (pareceDadosBase64(cleanBody)) return '';
 
     // Se o corpo é o nome do documento, trata-se de metadado, e não de legenda.
     if (filenameCandidates.some(v => normalizedCompareText(v) === normalizedCompareText(cleanBody))) return '';
@@ -2875,7 +2891,7 @@
       APP_VERSION,
       sanitizeFilename, makeFilename, resolveExt, extFromMime,
       normalizeLinkCandidate, addUrlsFromText, addUrlsFromObject, extractMessageLinks, isLinkMessage,
-      getOwnMediaCaption, attachRecoveredCaptions, isPlainTextMessage, isMediaMessage,
+      getOwnMediaCaption, pareceDadosBase64, attachRecoveredCaptions, isPlainTextMessage, isMediaMessage,
       compareMessages, messageTimestamp, messageStanzaId, replyTargetsMedia,
       dayRangeToEpochSeconds, intervaloDatas, withinRange,
       processarEmOrdem, runPool, makeZip, makeZipStore, crc32, formatarTamanho,

@@ -8,9 +8,9 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/RudaGabriel/WhatSave/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.7.0-e8a33d" alt="Versão 1.7.0"></a>
-  <img src="https://img.shields.io/badge/testes-145%20aprovados-2ea043" alt="145 testes aprovados">
-  <img src="https://github.com/RudaGabriel/WhatSave/actions/workflows/release.yml/badge.svg" alt="Releases">
+  <a href="https://github.com/RudaGabriel/SaveChat/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.7.1-e8a33d" alt="Versão 1.7.1"></a>
+  <img src="https://img.shields.io/badge/testes-148%20aprovados-2ea043" alt="148 testes aprovados">
+  <img src="https://github.com/RudaGabriel/SaveChat/actions/workflows/release.yml/badge.svg" alt="Releases">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT"></a>
   <br>
   <img src="https://img.shields.io/badge/Manifest-V3-4285F4" alt="Manifest V3">
@@ -115,15 +115,15 @@ As capturas usam conversas de exemplo e são geradas a partir do popup real pelo
 ## Instalação
 
 O SaveChat não está nas lojas de extensões. Os pacotes prontos ficam na página de
-[Releases](https://github.com/RudaGabriel/WhatSave/releases/latest); cada release traz
+[Releases](https://github.com/RudaGabriel/SaveChat/releases/latest); cada release traz
 somente os arquivos necessários para instalar e as notas daquela versão.
 
 **Chrome ou Edge**
 
-1. Baixe **SaveChat-X.Y.Z.zip** da [versão mais recente](https://github.com/RudaGabriel/WhatSave/releases/latest)
+1. Baixe **SaveChat-X.Y.Z.zip** da [versão mais recente](https://github.com/RudaGabriel/SaveChat/releases/latest)
    e extraia a pasta. Ou clone o repositório:
    ```sh
-   git clone https://github.com/RudaGabriel/WhatSave.git
+   git clone https://github.com/RudaGabriel/SaveChat.git
    ```
 2. Abra `chrome://extensions` (no Edge, `edge://extensions`).
 3. Ative o **Modo do desenvolvedor**.
@@ -358,7 +358,7 @@ npm run qualidade
 ```
 
 O primeiro comando instala as ferramentas nas versões exatas do `package-lock.json`. O segundo
-executa a verificação completa exigida antes de cada entrega: ESLint, os 145 testes
+executa a verificação completa exigida antes de cada entrega: ESLint, os 148 testes
 automatizados (textos nos dois idiomas, legendas, links, nomes de arquivo, datas, ordem, ZIP,
 índice CSV, filtros, pacotes, releases, ícones, imagens do README, carregamento de mensagens
 antigas e consistência do projeto), os testes de navegador e a validação do pacote do Firefox.
@@ -420,6 +420,9 @@ partir da 1.5.0, `WhatSave-<versão>-firefox.zip`).
   Altere-a e reabra a extensão.
 - **Não encontro as exportações antigas:** a partir da versão 1.7.0, os arquivos são salvos em
   `Downloads/SaveChat`. As exportações feitas antes dessa versão continuam em `Downloads/WhatSave`.
+- **Nomes de arquivo com uma sequência enorme de letras (como `9j_4AAQSkZJRg...`):** nas versões
+  anteriores à 1.7.1, a miniatura que o WhatsApp Web guarda nas imagens sem legenda era confundida
+  com a legenda. Atualize para a versão 1.7.1 ou superior e exporte novamente.
 - **Faltam mídias antigas:** selecione a conversa, use **Carregar mais mensagens** e exporte
   novamente.
 - **"Não há mensagens anteriores disponíveis":** todo o histórico disponível no WhatsApp Web

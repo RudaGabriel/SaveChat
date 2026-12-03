@@ -1,6 +1,5 @@
 // SaveChat — ferramentas/notas-da-versao.mjs
-// Versão 1.7.0 (2026-12-02): instruções de instalação com o nome do pacote conforme a versão
-// (SaveChat a partir da 1.7.0); cabeçalho sem linha de autor.
+// Versão 1.7.1 (2026-12-03): link do CHANGELOG nas notas da release aponta para o repositório SaveChat.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Uso: node ferramentas/notas-da-versao.mjs <versao> [--changelog <arquivo>] [--saida <arquivo>]
@@ -52,7 +51,7 @@ export function montarNotasDaRelease({ secao, versao }) {
   }
   linhas.push(
     '',
-    'Histórico completo das versões: [CHANGELOG.md](https://github.com/RudaGabriel/WhatSave/blob/main/CHANGELOG.md).'
+    'Histórico completo das versões: [CHANGELOG.md](https://github.com/RudaGabriel/SaveChat/blob/main/CHANGELOG.md).'
   );
   return linhas.join('\n') + '\n';
 }

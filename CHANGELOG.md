@@ -10,26 +10,26 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 | Arquivo | Versão | Data |
 |---|---|---|
-| `manifest.json` | 1.7.0 | 2026-12-02 |
-| `package.json` | 1.7.0 | 2026-12-02 |
+| `manifest.json` | 1.7.1 | 2026-12-03 |
+| `package.json` | 1.7.1 | 2026-12-03 |
 | `background.js` | 1.7.0 | 2026-12-02 |
 | `content.js` | 1.7.0 | 2026-12-02 |
-| `popup.html` | 1.7.0 | 2026-12-02 |
-| `popup.js` | 1.7.0 | 2026-12-02 |
-| `popup.css` | 1.7.0 | 2026-12-02 |
-| `inpage/app.js` | 1.7.0 | 2026-12-02 |
+| `popup.html` | 1.7.1 | 2026-12-03 |
+| `popup.js` | 1.7.1 | 2026-12-03 |
+| `popup.css` | 1.7.1 | 2026-12-03 |
+| `inpage/app.js` | 1.7.1 | 2026-12-03 |
 | `testes/ambiente.js` | 1.7.0 | 2026-12-02 |
 | `testes/fabrica.js` | 1.7.0 | 2026-12-02 |
 | `testes/executar.mjs` | 1.7.0 | 2026-12-02 |
 | `testes/verificar-sintaxe.mjs` | 1.7.0 | 2026-12-02 |
 | `testes/datas.test.js` | 1.7.0 | 2026-12-02 |
-| `testes/legendas.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/legendas.test.js` | 1.7.1 | 2026-12-03 |
 | `testes/links.test.js` | 1.7.0 | 2026-12-02 |
 | `testes/nomes.test.js` | 1.7.0 | 2026-12-02 |
 | `testes/ordem.test.js` | 1.7.0 | 2026-12-02 |
-| `testes/projeto.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/projeto.test.js` | 1.7.1 | 2026-12-03 |
 | `testes/zip.test.js` | 1.7.0 | 2026-12-02 |
-| `testes/navegador/popup.mjs` | 1.7.0 | 2026-12-02 |
+| `testes/navegador/popup.mjs` | 1.7.1 | 2026-12-03 |
 | `testes/carregar-mais.test.js` | 1.7.0 | 2026-12-02 |
 | `testes/navegador/carregar-mais.mjs` | 1.7.0 | 2026-12-02 |
 | `ferramentas/gerar-firefox.mjs` | 1.7.0 | 2026-12-02 |
@@ -47,7 +47,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `testes/icones.test.js` | 1.7.0 | 2026-12-02 |
 | `ferramentas/pacote.mjs` | 1.7.0 | 2026-12-02 |
 | `ferramentas/gerar-pacote.mjs` | 1.7.0 | 2026-12-02 |
-| `ferramentas/notas-da-versao.mjs` | 1.7.0 | 2026-12-02 |
+| `ferramentas/notas-da-versao.mjs` | 1.7.1 | 2026-12-03 |
 | `ferramentas/publicar-releases.mjs` | 1.7.0 | 2026-12-02 |
 | `ferramentas/gerar-icones.mjs` | 1.7.0 | 2026-12-02 |
 | `ferramentas/gerar-capturas.mjs` | 1.7.0 | 2026-12-02 |
@@ -60,6 +60,12 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `design/icone/icone.svg` | 1.7.0 | 2026-12-02 |
 | `design/icone/icone-pequeno.svg` | 1.7.0 | 2026-12-02 |
 | `assets/logo.svg` | 1.7.0 | 2026-12-02 |
+
+## Extensão 1.7.1 (2026-12-03)
+
+- **Nomes de arquivo sem a miniatura da mídia:** em imagens, vídeos e figurinhas sem legenda, o WhatsApp Web guarda uma miniatura da mídia, codificada em base64, no corpo da mensagem. Com a opção de acrescentar a legenda ao nome ativada, esse conteúdo era confundido com uma legenda e gerava nomes enormes, como `0001_Conversa_9j_4AAQSkZJRg...jpg`. Agora ele é ignorado: o nome fica apenas com o número, a conversa e a data, e a coluna de legenda do índice CSV fica vazia.
+- **Barras de rolagem redesenhadas:** a página do popup, a lista de conversas e o registro de atividade ganham barras em forma de cápsula, discretas, que se destacam ao passar o mouse e ficam na cor principal ao serem arrastadas.
+- **Endereço novo do repositório:** o projeto passa a ficar em github.com/RudaGabriel/SaveChat. O link do rodapé do popup, a página inicial da extensão, o README, a política de privacidade e as notas das releases apontam para o endereço novo; o endereço antigo continua redirecionando para o novo. O identificador da extensão no Firefox não muda, para que a atualização funcione normalmente.
 
 ## Extensão 1.7.0 (2026-12-02)
 
@@ -168,6 +174,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `manifest.json`
 
+- **1.7.1** (2026-12-03): versão 1.7.1; `homepage_url` aponta para github.com/RudaGabriel/SaveChat.
 - **1.7.0** (2026-12-02): versão 1.7.0; título do botão SaveChat; campo "author" removido (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): versão 1.6.6.
 - **1.6.5** (2026-12-01): versão 1.6.5.
@@ -186,6 +193,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `package.json`
 
+- **1.7.1** (2026-12-03): versão 1.7.1; `homepage` e `repository` apontam para o repositório SaveChat.
 - **1.7.0** (2026-12-02): versão 1.7.0; nome do pacote "savechat"; campos "author" e "contributors" removidos (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): versão 1.6.6.
 - **1.6.5** (2026-12-01): versão 1.6.5.
@@ -216,6 +224,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.html`
 
+- **1.7.1** (2026-12-03): link do rodapé para o endereço novo do repositório (github.com/RudaGabriel/SaveChat).
 - **1.7.0** (2026-12-02): nome SaveChat no título e no topo; rodapé sem créditos de autoria (os créditos ficam somente na documentação); logotipo novo.
 - **1.6.6** (2026-12-01): textos de ajuda revisados para o tom formal e "Manter a ordem da conversa".
 - **1.6.3** (2026-12-01): caixa "Manter atividades ao fechar o popup" (`keepRunning`), com texto de ajuda.
@@ -229,6 +238,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.js`
 
+- **1.7.1** (2026-12-03): versão do app (APP_VERSION) 1.7.1 (endereço novo do repositório).
 - **1.7.0** (2026-12-02): título da janela SaveChat; versão do app (APP_VERSION) 1.7.0; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): comentários revisados para o tom formal; exemplo de nome de arquivo com "Conversa" (pt-BR) ou "Chat" (en-US); versão do app (APP_VERSION) 1.6.6.
 - **1.6.5** (2026-12-01): versão do app (APP_VERSION) 1.6.5.
@@ -247,6 +257,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.css`
 
+- **1.7.1** (2026-12-03): barras de rolagem redesenhadas em toda área rolável: cápsula com trilho discreto e realce ao passar o mouse e na cor principal ao arrastar (Chrome e Edge); barra fina com realce no Firefox, onde ficam as propriedades padrão para não desativar o estilo no Chrome.
 - **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.3** (2026-12-01): barras de rolagem finas e escuras (`scrollbar-color` e `::-webkit-scrollbar`), com a cor `--scroll`.
 - **1.6.2** (2026-12-01): título das estatísticas em linha com o nome da conversa, apagado e com reticências quando não cabe.
@@ -257,6 +268,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/app.js`
 
+- **1.7.1** (2026-12-03): versão do app (APP_VERSION) 1.7.1; a miniatura em base64 que o WhatsApp Web guarda no corpo de imagens, vídeos e figurinhas sem legenda deixa de ser usada como legenda (ela gerava nomes de arquivo enormes, como "0001_Conversa_9j_4AAQSkZJRg...jpg"), com a nova função pareceDadosBase64.
 - **1.7.0** (2026-12-02): pasta Downloads/SaveChat e ZIP <Conversa>_SaveChat.zip; versão do app (APP_VERSION) 1.7.0; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): comentários revisados para o tom formal ("ordem da conversa", sem expressões coloquiais); versão do app (APP_VERSION) 1.6.6.
 - **1.6.5** (2026-12-01): versão do app (APP_VERSION) 1.6.5.
@@ -303,6 +315,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/legendas.test.js`
 
+- **1.7.1** (2026-12-03): 3 testes novos: a miniatura em base64 no corpo ou no campo de legenda é ignorada, e a função pareceDadosBase64 não confunde legendas, links e textos curtos.
 - **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): nomes de testes revisados para o tom formal.
 - **1.4.0** (2026-11-13): criado; 13 testes da recuperação de legendas.
@@ -326,6 +339,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/projeto.test.js`
 
+- **1.7.1** (2026-12-03): confere o endereço novo do repositório (github.com/RudaGabriel/SaveChat) no popup e no manifesto.
 - **1.7.0** (2026-12-02): confere que os créditos ficam somente na documentação (sem autor no manifesto, no package.json, no popup e nos cabeçalhos); cabeçalho sem linha de autor.
 - **1.6.5** (2026-12-01): confere se todas as imagens locais citadas no README existem, incluindo o banner e o popup aberto no navegador.
 - **1.6.0** (2026-12-01): confere o idioma `pt` genérico em `_locales`, o badge de testes e a consistência das versões.
@@ -342,6 +356,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/navegador/popup.mjs`
 
+- **1.7.1** (2026-12-03): confere as barras de rolagem redesenhadas: no Chromium, `::-webkit-scrollbar` de 10 px, sem as propriedades padrão que o desativariam.
 - **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): comentários revisados para o tom formal; exemplo de nome de arquivo com "Conversa" em português.
 - **1.6.3** (2026-12-01): confere a conexão com o content script, a opção "Manter atividades" e as barras de rolagem estilizadas.
@@ -453,6 +468,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `ferramentas/notas-da-versao.mjs`
 
+- **1.7.1** (2026-12-03): link do CHANGELOG nas notas da release aponta para o repositório SaveChat.
 - **1.7.0** (2026-12-02): instruções de instalação com o nome do pacote conforme a versão (SaveChat a partir da 1.7.0); cabeçalho sem linha de autor.
 - **1.6.0** (2026-12-01): criado; monta o texto de cada release a partir do CHANGELOG (seção da versão, instruções de instalação e, a partir da 1.5.0, o pacote do Firefox para o computador).
 

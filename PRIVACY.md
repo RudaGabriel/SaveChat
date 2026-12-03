@@ -40,7 +40,7 @@ navegador, no seu computador.
 ## Contato
 
 Dúvidas podem ser registradas como *issue* no repositório:
-https://github.com/RudaGabriel/WhatSave
+https://github.com/RudaGabriel/SaveChat
 
 Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 

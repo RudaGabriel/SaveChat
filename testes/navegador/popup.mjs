@@ -1,15 +1,17 @@
 // SaveChat — testes/navegador/popup.mjs
-// Versão 1.7.0 (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor
-// (os créditos ficam somente na documentação).
+// Versão 1.7.1 (2026-12-03): confere as barras de rolagem redesenhadas (::-webkit-scrollbar de 10 px no Chromium).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Requer o Playwright instalado (npm install). Usa uma API "chrome" simulada: nenhuma
 // aba do WhatsApp Web é aberta. As conversas chegam pela mesma mensagem que o content.js
 // enviaria ao popup.
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
+
+const RAIZ_ROLAGEM = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -253,13 +255,21 @@ async function verificarIdioma(navegador, idioma, dispositivo, contextoOpcoes) {
   assert.equal(await contaLog(T.tamanhoNaoNumerico), 1, `${nome}: texto não numérico avisado`);
   await pagina.fill('#maxMb', '');
 
-  // Barras de rolagem estilizadas (finas e no tema), e não as nativas.
+  // Barras de rolagem estilizadas, e não as nativas. No Chromium, o estilo vem do
+  // ::-webkit-scrollbar (10 px, em cápsula); para isso, as propriedades padrão
+  // scrollbar-width/scrollbar-color não podem estar ativas, pois o desativariam.
+  // O Chromium sem interface oculta as barras de rolagem e, em file://, não expõe as
+  // regras da folha de estilos; por isso, confere-se o estilo calculado na página e as
+  // regras do ::-webkit-scrollbar diretamente no popup.css.
   const rolagem = await pagina.$eval('#log', (el) => {
     const css = getComputedStyle(el);
     return { largura: css.scrollbarWidth, cor: css.scrollbarColor };
   });
-  assert.equal(rolagem.largura, 'thin', `${nome}: barra de rolagem fina`);
-  assert.notEqual(rolagem.cor, 'auto', `${nome}: barra de rolagem com a cor do tema`);
+  assert.equal(rolagem.largura, 'auto', `${nome}: scrollbar-width padrão não desativa o ::-webkit-scrollbar`);
+  assert.equal(rolagem.cor, 'auto', `${nome}: scrollbar-color padrão não desativa o ::-webkit-scrollbar`);
+  const folha = readFileSync(join(RAIZ_ROLAGEM, 'popup.css'), 'utf8');
+  assert.match(folha, /::-webkit-scrollbar \{ width: 10px; height: 10px; \}/, `${nome}: barra de rolagem com 10 px`);
+  assert.match(folha, /::-webkit-scrollbar-thumb \{[^}]*border-radius: 999px/, `${nome}: barra de rolagem em cápsula`);
 
   // Sem texto acentuado na interface em inglês (texto visível da página).
   if (idioma === 'en-US') {

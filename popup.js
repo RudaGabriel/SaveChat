@@ -1,6 +1,5 @@
 // SaveChat — popup.js
-// Versão 1.7.0 (2026-12-02): título da janela SaveChat; versão do app (APP_VERSION) 1.7.0;
-// cabeçalho sem linha de autor.
+// Versão 1.7.1 (2026-12-03): versão do app (APP_VERSION) 1.7.1 (endereço novo do repositório).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Liga a interface do popup ao script da página, por meio do content.js.
@@ -316,7 +315,7 @@ async function injectFile(tabId, file) {
 }
 
 // Precisa ser igual a APP_VERSION em inpage/app.js.
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.7.1';
 
 function waitForTabComplete(tabId, timeoutMs = 20000) {
   const deadline = Date.now() + timeoutMs;
