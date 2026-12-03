@@ -1,6 +1,7 @@
 // SaveChat — inpage/app.js
-// Versão 1.7.1 (2026-12-03): versão do app (APP_VERSION) 1.7.1; a miniatura em base64 que o WhatsApp Web
-// guarda no corpo de mídias sem legenda deixa de ser usada como legenda (gerava nomes de arquivo enormes).
+// Versão 1.7.2 (2026-12-03): versão do app (APP_VERSION) 1.7.2; o botão de mensagens antigas do celular é
+// encontrado também quando é um <div> sem role="button" e quando o histórico local já se esgotou (ele aparece
+// no topo da conversa); o fim do histórico só é informado quando esse botão não existe.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Executado no contexto principal (MAIN world) da página do WhatsApp Web, por
@@ -11,7 +12,7 @@
   // Atualizada sempre que o formato das mensagens popup <-> página muda. O popup
   // compara este valor com o seu; assim, uma aba aberta antes de uma atualização
   // da extensão não continua usando um app.js antigo com um popup novo.
-  const APP_VERSION = '1.7.1';
+  const APP_VERSION = '1.7.2';
 
   // Textos no idioma do usuário (inpage/i18n.js). O popup envia o idioma em cada
   // comando; sem ele, o idioma é o do próprio navegador.

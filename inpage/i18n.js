@@ -1,6 +1,6 @@
 // SaveChat — inpage/i18n.js
-// Versão 1.7.0 (2026-12-02): nome SaveChat no título dos arquivos de link; chave popup.rodape2
-// (créditos no rodapé) removida nos dois idiomas; cabeçalho sem linha de autor.
+// Versão 1.7.2 (2026-12-03): textos do interruptor "Manter ao fechar" e de seus estados, ajuda da análise
+// profunda, botão "Parar" do carregamento e avisos de carregamento interrompido e de celular sem resposta.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Carregado pelo popup e injetado na página (MAIN world) antes do app.js.

@@ -10,14 +10,14 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 | Arquivo | Versão | Data |
 |---|---|---|
-| `manifest.json` | 1.7.1 | 2026-12-03 |
-| `package.json` | 1.7.1 | 2026-12-03 |
+| `manifest.json` | 1.7.2 | 2026-12-03 |
+| `package.json` | 1.7.2 | 2026-12-03 |
 | `background.js` | 1.7.0 | 2026-12-02 |
 | `content.js` | 1.7.0 | 2026-12-02 |
-| `popup.html` | 1.7.1 | 2026-12-03 |
-| `popup.js` | 1.7.1 | 2026-12-03 |
-| `popup.css` | 1.7.1 | 2026-12-03 |
-| `inpage/app.js` | 1.7.1 | 2026-12-03 |
+| `popup.html` | 1.7.2 | 2026-12-03 |
+| `popup.js` | 1.7.2 | 2026-12-03 |
+| `popup.css` | 1.7.2 | 2026-12-03 |
+| `inpage/app.js` | 1.7.2 | 2026-12-03 |
 | `testes/ambiente.js` | 1.7.0 | 2026-12-02 |
 | `testes/fabrica.js` | 1.7.0 | 2026-12-02 |
 | `testes/executar.mjs` | 1.7.0 | 2026-12-02 |
@@ -29,9 +29,9 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `testes/ordem.test.js` | 1.7.0 | 2026-12-02 |
 | `testes/projeto.test.js` | 1.7.1 | 2026-12-03 |
 | `testes/zip.test.js` | 1.7.0 | 2026-12-02 |
-| `testes/navegador/popup.mjs` | 1.7.1 | 2026-12-03 |
+| `testes/navegador/popup.mjs` | 1.7.2 | 2026-12-03 |
 | `testes/carregar-mais.test.js` | 1.7.0 | 2026-12-02 |
-| `testes/navegador/carregar-mais.mjs` | 1.7.0 | 2026-12-02 |
+| `testes/navegador/carregar-mais.mjs` | 1.7.2 | 2026-12-03 |
 | `ferramentas/gerar-firefox.mjs` | 1.7.0 | 2026-12-02 |
 | `ferramentas/atualizar-fflate.mjs` | 1.7.0 | 2026-12-02 |
 | `eslint.config.mjs` | 1.7.0 | 2026-12-02 |
@@ -39,18 +39,18 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `.claude/agents/executor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/agents/revisor.md` | 1.0.0 | 2026-11-30 |
 | `.claude/skills/verificar/SKILL.md` | 1.0.0 | 2026-11-30 |
-| `inpage/i18n.js` | 1.7.0 | 2026-12-02 |
+| `inpage/i18n.js` | 1.7.2 | 2026-12-03 |
 | `testes/i18n.test.js` | 1.7.0 | 2026-12-02 |
 | `testes/opcoes.test.js` | 1.7.0 | 2026-12-02 |
-| `testes/pacote.test.js` | 1.7.0 | 2026-12-02 |
+| `testes/pacote.test.js` | 1.7.2 | 2026-12-03 |
 | `testes/releases.test.js` | 1.7.0 | 2026-12-02 |
 | `testes/icones.test.js` | 1.7.0 | 2026-12-02 |
-| `ferramentas/pacote.mjs` | 1.7.0 | 2026-12-02 |
+| `ferramentas/pacote.mjs` | 1.7.2 | 2026-12-03 |
 | `ferramentas/gerar-pacote.mjs` | 1.7.0 | 2026-12-02 |
 | `ferramentas/notas-da-versao.mjs` | 1.7.1 | 2026-12-03 |
 | `ferramentas/publicar-releases.mjs` | 1.7.0 | 2026-12-02 |
 | `ferramentas/gerar-icones.mjs` | 1.7.0 | 2026-12-02 |
-| `ferramentas/gerar-capturas.mjs` | 1.7.1 | 2026-12-03 |
+| `ferramentas/gerar-capturas.mjs` | 1.7.2 | 2026-12-03 |
 | `.github/workflows/release.yml` | 1.7.0 | 2026-12-02 |
 | `.github/historico-versoes.json` | 1.0.0 | 2026-12-01 |
 | `_locales/en/messages.json` | 1.7.0 | 2026-12-02 |
@@ -60,6 +60,13 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 | `design/icone/icone.svg` | 1.7.0 | 2026-12-02 |
 | `design/icone/icone-pequeno.svg` | 1.7.0 | 2026-12-02 |
 | `assets/logo.svg` | 1.7.0 | 2026-12-02 |
+
+## Extensão 1.7.2 (2026-12-03)
+
+- **Popup em duas colunas:** o popup passa a ter 800 × 600 px (o tamanho máximo permitido pelos navegadores). À esquerda ficam as configurações, a única área com rolagem; à direita, sempre visíveis, ficam os downloads simultâneos, a análise profunda, o botão Exportar e a atividade, acompanhada em tempo real. As explicações das duas opções aparecem ao passar o mouse sobre elas.
+- **Interruptor "Manter ao fechar":** a opção de manter as atividades ao fechar o popup sai das opções e vira um interruptor no cabeçalho, do lado oposto ao nome. Ele mostra o estado atual e alerta, em vermelho, quando há uma tarefa em andamento que seria interrompida ao fechar o popup.
+- **"Carregar mais mensagens" até o fim:** o carregamento deixa de parar após 5 rodadas e segue até o início real da conversa. Um novo clique no botão interrompe o carregamento. Quando o computador não tem mais mensagens guardadas, a extensão rola a conversa ao topo, encontra o aviso "Clique aqui para obter mensagens mais antigas do seu celular" e pede o restante ao celular; se o celular não responder, o registro explica o que fazer.
+- **Somente computador:** a adaptação para celulares e tablets foi removida. O SaveChat é feito para navegadores de computador.
 
 ## Desenvolvimento (2026-12-03, sem nova versão da extensão)
 
@@ -178,6 +185,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `manifest.json`
 
+- **1.7.2** (2026-12-03): versão 1.7.2.
 - **1.7.1** (2026-12-03): versão 1.7.1; `homepage_url` aponta para github.com/RudaGabriel/SaveChat.
 - **1.7.0** (2026-12-02): versão 1.7.0; título do botão SaveChat; campo "author" removido (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): versão 1.6.6.
@@ -197,6 +205,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `package.json`
 
+- **1.7.2** (2026-12-03): versão 1.7.2.
 - **1.7.1** (2026-12-03): versão 1.7.1; `homepage` e `repository` apontam para o repositório SaveChat.
 - **1.7.0** (2026-12-02): versão 1.7.0; nome do pacote "savechat"; campos "author" e "contributors" removidos (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): versão 1.6.6.
@@ -228,6 +237,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.html`
 
+- **1.7.2** (2026-12-03): popup em duas colunas: configurações com rolagem à esquerda; opções da exportação (downloads simultâneos e análise profunda, com as explicações no title), botão Exportar e atividade fixos à direita; "Manter atividades" vira o interruptor inteligente "Manter ao fechar" no cabeçalho, do lado oposto ao nome.
 - **1.7.1** (2026-12-03): link do rodapé para o endereço novo do repositório (github.com/RudaGabriel/SaveChat).
 - **1.7.0** (2026-12-02): nome SaveChat no título e no topo; rodapé sem créditos de autoria (os créditos ficam somente na documentação); logotipo novo.
 - **1.6.6** (2026-12-01): textos de ajuda revisados para o tom formal e "Manter a ordem da conversa".
@@ -242,6 +252,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.js`
 
+- **1.7.2** (2026-12-03): versão do app (APP_VERSION) 1.7.2; "Carregar mais mensagens" segue até o fim do histórico (sem o limite de 5 rodadas), pode ser interrompido com um novo clique e avisa quando o celular não responde após 3 rodadas sem novidades; interruptor inteligente "Manter ao fechar" com quatro estados; atributo data-i18n-title; detecção de celular removida.
 - **1.7.1** (2026-12-03): versão do app (APP_VERSION) 1.7.1 (endereço novo do repositório).
 - **1.7.0** (2026-12-02): título da janela SaveChat; versão do app (APP_VERSION) 1.7.0; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): comentários revisados para o tom formal; exemplo de nome de arquivo com "Conversa" (pt-BR) ou "Chat" (en-US); versão do app (APP_VERSION) 1.6.6.
@@ -261,6 +272,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `popup.css`
 
+- **1.7.2** (2026-12-03): popup de 800 × 600 px em duas colunas, com rolagem somente nas configurações; registro de atividade ocupa a altura que sobra; estilos do interruptor "Manter ao fechar"; rodapé em uma linha; adaptação para celulares removida.
 - **1.7.1** (2026-12-03): barras de rolagem redesenhadas em toda área rolável: cápsula com trilho discreto e realce ao passar o mouse e na cor principal ao arrastar (Chrome e Edge); barra fina com realce no Firefox, onde ficam as propriedades padrão para não desativar o estilo no Chrome.
 - **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.3** (2026-12-01): barras de rolagem finas e escuras (`scrollbar-color` e `::-webkit-scrollbar`), com a cor `--scroll`.
@@ -272,6 +284,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/app.js`
 
+- **1.7.2** (2026-12-03): versão do app (APP_VERSION) 1.7.2; o botão de mensagens antigas do celular é encontrado também quando é um <div> sem role="button" e quando o histórico local se esgotou (a conversa é rolada ao topo para que ele apareça); o fim do histórico só é informado quando esse botão não existe; o resultado informa se o celular foi consultado.
 - **1.7.1** (2026-12-03): versão do app (APP_VERSION) 1.7.1; a miniatura em base64 que o WhatsApp Web guarda no corpo de imagens, vídeos e figurinhas sem legenda deixa de ser usada como legenda (ela gerava nomes de arquivo enormes, como "0001_Conversa_9j_4AAQSkZJRg...jpg"), com a nova função pareceDadosBase64.
 - **1.7.0** (2026-12-02): pasta Downloads/SaveChat e ZIP <Conversa>_SaveChat.zip; versão do app (APP_VERSION) 1.7.0; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): comentários revisados para o tom formal ("ordem da conversa", sem expressões coloquiais); versão do app (APP_VERSION) 1.6.6.
@@ -360,6 +373,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/navegador/popup.mjs`
 
+- **1.7.2** (2026-12-03): popup de 800 × 600 px em duas colunas (somente as configurações rolam; opções da exportação, botão Exportar e atividade visíveis); interruptor com os quatro estados; "Carregar mais mensagens" até o fim, com parada e celular sem resposta; cenários de celular removidos.
 - **1.7.1** (2026-12-03): confere as barras de rolagem redesenhadas: no Chromium, `::-webkit-scrollbar` de 10 px, sem as propriedades padrão que o desativariam.
 - **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): comentários revisados para o tom formal; exemplo de nome de arquivo com "Conversa" em português.
@@ -377,6 +391,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/navegador/carregar-mais.mjs`
 
+- **1.7.2** (2026-12-03): cenários de histórico local esgotado com o botão do celular no topo (um <div> sem role="button") e de fim real do histórico.
 - **1.7.0** (2026-12-02): nome do produto SaveChat no cabeçalho; cabeçalho sem linha de autor (os créditos ficam somente na documentação).
 - **1.6.6** (2026-12-01): mensagens revisadas para o tom formal.
 - **1.6.4** (2026-12-01): mede o tempo de cada cenário; conversa já aberta (sem nova abertura) e ids em outro formato (`@lid`), em que a espera não pode ir até o limite.
@@ -425,6 +440,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `inpage/i18n.js`
 
+- **1.7.2** (2026-12-03): textos do interruptor "Manter ao fechar" e de seus estados, ajuda da análise profunda, botão "Parar" do carregamento e avisos de carregamento interrompido e de celular sem resposta, nos dois idiomas.
 - **1.7.0** (2026-12-02): nome SaveChat no título dos arquivos de link; chave popup.rodape2 (créditos no rodapé) removida nos dois idiomas; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): textos em português revisados para o tom formal (ajudas do popup, "Manter a ordem da conversa" e "Nenhum item encontrado com esses filtros"); chave nova `popup.conversaExemplo`.
 - **1.6.3** (2026-12-01): textos da opção "Manter atividades" e da interrupção ao fechar o popup.
@@ -445,6 +461,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `testes/pacote.test.js`
 
+- **1.7.2** (2026-12-03): confere que o pacote do Firefox não declara suporte ao Firefox para Android.
 - **1.7.0** (2026-12-02): pacotes SaveChat-<versão>.zip; versões antigas mantêm o nome WhatSave; cabeçalho sem linha de autor.
 - **1.6.1** (2026-12-01): o teste do gerador lê a versão do manifesto, em vez de fixá-la.
 - **1.6.0** (2026-12-01): criado; testes da lista de arquivos obrigatórios por versão, da pasta de saída do Firefox (posix e Windows), da identificação de saída anterior e do gerador.
@@ -461,6 +478,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `ferramentas/pacote.mjs`
 
+- **1.7.2** (2026-12-03): pacote do Firefox sem gecko_android (projeto somente para computador).
 - **1.7.0** (2026-12-02): nomeDoProduto(versao): SaveChat a partir da 1.7.0 e WhatSave nas versões anteriores; cabeçalho sem linha de autor.
 - **1.6.6** (2026-12-01): textos e comentários revisados para o tom formal.
 - **1.6.0** (2026-12-01): criado; lista de arquivos de instalação e obrigatórios por versão (`arquivosObrigatorios`), manifesto do Firefox, `avaliarPastaDeSaida` e `ehSaidaDoPacoteFirefox`, que decidem se a pasta de saída pode ser apagada.
@@ -484,6 +502,7 @@ Autor original: Jstarzz. Edição, análise e manutenção: Ruda Gabriel.
 
 ### `ferramentas/gerar-capturas.mjs`
 
+- **1.7.2** (2026-12-03): popup de 800 × 600 px em duas colunas; recortes do README ajustados (coluna da exportação inteira e configurações expandidas); captura de celular removida.
 - **1.7.1** (2026-12-03): gera a prévia social do repositório (`docs/branding/previa-social.png`, 1280 × 640, fundo opaco e menos de 1 MB), exibida quando o link do repositório é compartilhado.
 - **1.7.0** (2026-12-02): banner com o nome SaveChat e o ícone novo; cabeçalho sem linha de autor.
 - **1.6.5** (2026-12-01): também gera o banner do README (`docs/branding/banner.png`), a cena do popup aberto no navegador (`docs/capturas/popup-no-navegador.png`, com fundo neutro) e a captura do topo do popup usada nas duas imagens (`docs/capturas/popup-topo.png`).

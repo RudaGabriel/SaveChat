@@ -1,7 +1,8 @@
 // SaveChat — testes/navegador/popup.mjs
 // Versão 1.7.2 (2026-12-03): popup de 800 × 600 px em duas colunas; confere que somente as configurações rolam
-// e que o botão Exportar, os downloads simultâneos e a atividade ficam fixos e visíveis à direita; interruptor
-// inteligente de manter atividades no cabeçalho, com os quatro estados.
+// e que as opções da exportação, o botão Exportar e a atividade ficam fixos e visíveis à direita; interruptor
+// inteligente "Manter ao fechar" com os quatro estados; "Carregar mais mensagens" até o fim, com parada e
+// celular sem resposta; cenários de celular removidos.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Requer o Playwright instalado (npm install). Usa uma API "chrome" simulada: nenhuma

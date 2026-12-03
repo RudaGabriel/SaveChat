@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/RudaGabriel/SaveChat/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.7.1-e8a33d" alt="Versão 1.7.1"></a>
+  <a href="https://github.com/RudaGabriel/SaveChat/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.7.2-e8a33d" alt="Versão 1.7.2"></a>
   <img src="https://img.shields.io/badge/testes-148%20aprovados-2ea043" alt="148 testes aprovados">
   <img src="https://github.com/RudaGabriel/SaveChat/actions/workflows/release.yml/badge.svg" alt="Releases">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT"></a>
@@ -69,7 +69,7 @@ planilha para cada conversa. Tudo acontece no seu computador.
 
 | Opções | Exportação em andamento |
 |---|---|
-| ![Seção de opções do popup, com ZIP, data no nome, pastas por data e índice CSV marcados](docs/capturas/popup-opcoes.png) | ![Barra de progresso e registro de atividade durante uma exportação](docs/capturas/popup-atividade.png) |
+| ![Seção de opções do popup, com ZIP, data no nome, pastas por data e índice CSV marcados](docs/capturas/popup-opcoes.png) | ![Coluna da exportação: downloads simultâneos, análise profunda, botão Exportar e o registro de atividade durante uma exportação](docs/capturas/popup-atividade.png) |
 
 **Popup completo e em inglês:** a interface segue o idioma do navegador.
 
@@ -103,12 +103,14 @@ repositório é compartilhado. Ela é enviada manualmente em **Settings → Gene
 - **Filtros de volume.** Tamanho mínimo e máximo e opção para pular arquivos duplicados.
 - **ZIP eficiente.** Textos e documentos comprimidos, mídias apenas armazenadas, a data da
   mensagem em cada arquivo e divisão em partes de até 1 GB para conversas grandes.
-- **Histórico antigo.** O botão **Carregar mais mensagens** busca mensagens anteriores,
-  inclusive pedindo o histórico ao celular.
+- **Histórico antigo.** O botão **Carregar mais mensagens** busca mensagens anteriores até o
+  início da conversa, inclusive pedindo o histórico ao celular.
 - **Estatísticas.** Com uma conversa selecionada, o popup mostra o período carregado e a
   quantidade de imagens, vídeos, áudios, documentos e links.
-- **Você no controle.** Fechar o popup interrompe as atividades, a menos que a opção
-  **Manter atividades ao fechar o popup** esteja marcada.
+- **Você no controle.** Fechar o popup interrompe as atividades, a menos que o interruptor
+  **Manter ao fechar**, no topo do popup, esteja ligado.
+- **Tudo à vista.** Popup em duas colunas: as configurações à esquerda e, à direita, sempre
+  visíveis, o botão **Exportar** e o quadro **Atividade**, acompanhado em tempo real.
 - **Bilíngue.** Interface em português ou em inglês, conforme o idioma do navegador.
 - **Gratuito e sem limites.** Sem chave de licença, sem cadastro e sem recursos bloqueados.
 
@@ -158,15 +160,19 @@ popup quando a página terminar de carregar.
 | Exportar várias conversas | Use Ctrl ou Shift para selecionar várias, ou filtre pelo nome e clique em **Selecionar visíveis** |
 | Encontrar uma conversa | Digite parte do nome no filtro. Se a lista estiver vazia, clique em **Atualizar lista** |
 | Limitar o período | Preencha **De** e **Até**, ou use **Últimos 7 dias**, **Últimos 30 dias** ou **Últimos 12 meses** (365 dias, contando hoje). Com os dois campos vazios, todas as datas entram |
-| Incluir mensagens antigas | Selecione **somente** a conversa e clique em **Carregar mais mensagens**; repita até chegar ao período desejado e exporte |
+| Incluir mensagens antigas | Selecione **somente** a conversa e clique em **Carregar mais mensagens**; aguarde até o fim (ou clique novamente no botão para parar) e exporte |
 | Ver o que já está carregado | Selecione uma única conversa: as **estatísticas** aparecem com o nome dela ao lado do título |
 | Juntar tudo em um arquivo | Marque **Salvar em ZIP** |
 | Acompanhar a exportação | Observe a barra de progresso e o quadro **Atividade** |
-| Fechar o popup sem interromper | Marque **Manter atividades ao fechar o popup** (antes ou durante a atividade) |
+| Fechar o popup sem interromper | Ligue o interruptor **Manter ao fechar**, no topo do popup (antes ou durante a atividade). Em vermelho, ele avisa que fechar agora interromperia a tarefa |
+| Ver a explicação de uma opção da exportação | Passe o mouse sobre **Downloads simultâneos** ou **Análise profunda** |
 
-O **Carregar mais mensagens** busca mensagens anteriores em até 5 rodadas por clique e
-informa quantas vieram e a data da mais antiga. Quando o WhatsApp precisa pedir o histórico
-ao celular, a extensão faz o pedido; o celular deve estar ligado e conectado à internet. A
+O **Carregar mais mensagens** busca mensagens anteriores, rodada após rodada, até o início da
+conversa, e informa quantas vieram e a data da mais antiga. Enquanto ele trabalha, o botão
+mostra **Parar** e a contagem; um novo clique interrompe a busca. Quando o computador não tem
+mais mensagens guardadas, a extensão rola a conversa até o topo e clica no aviso "Clique aqui
+para obter mensagens mais antigas do seu celular"; o celular deve estar ligado e conectado à
+internet. Se ele não responder depois de três tentativas, o registro avisa e orienta. A
 extensão espera a conversa terminar de abrir antes de buscar, para que o primeiro clique já
 traga mensagens; se a conversa já estiver aberta na tela, a busca começa imediatamente.
 
@@ -186,9 +192,9 @@ traga mensagens; se a conversa já estiver aberta na tela, a busca começa imedi
 | Pular arquivos duplicados | Mantém somente a primeira cópia de cada mídia, por conversa, quando o WhatsApp informa a impressão digital do arquivo. |
 | Tamanho mínimo (KB) e máximo (MB) | Salva somente as mídias dentro do intervalo. Campo vazio não aplica limite. Os valores são comparados em bytes. |
 | Criar um índice CSV para cada conversa | Gera uma planilha com número, arquivo, tipo, data, legenda e tamanho. |
-| Análise profunda | Lê mais mensagens antigas (mais lento). |
-| Downloads simultâneos | Quantos arquivos são buscados ao mesmo tempo: 2, 4, 6 ou 8. |
-| Manter atividades ao fechar o popup | Desmarcada (padrão), fechar o popup interrompe a exportação e o **Carregar mais mensagens**. Marcada, elas continuam com o popup fechado. Vale também para a atividade em andamento. |
+| Downloads simultâneos (coluna da direita) | Quantos arquivos são buscados ao mesmo tempo: 2, 4, 6 ou 8. |
+| Análise profunda (coluna da direita) | Na exportação, lê até 200 mil mensagens da conversa, em vez de 56 mil (mais lento). |
+| Manter ao fechar (interruptor no topo) | Desligado (padrão), fechar o popup interrompe a exportação e o **Carregar mais mensagens**. Ligado, elas continuam com o popup fechado. Vale também para a atividade em andamento. |
 
 As escolhas ficam salvas e voltam na próxima vez que o popup for aberto.
 
@@ -300,8 +306,8 @@ confirma cada exportação logo no início (`inpage:ack`). Sem confirmação em 
 entrega do comando, a barra de progresso fecha com um aviso; se a confirmação chegar depois,
 a barra volta a aparecer. Somente uma exportação roda por vez: um segundo pedido recebe a
 resposta `ocupado: true`. Quando o popup fecha, a conexão com o `content.js` é encerrada, a página é
-avisada e interrompe as atividades iniciadas pelo popup, a menos que **Manter atividades ao
-fechar o popup** esteja marcado. Exportações iniciadas pelo console não são afetadas.
+avisada e interrompe as atividades iniciadas pelo popup, a menos que o interruptor **Manter ao
+fechar** esteja ligado. Exportações iniciadas pelo console não são afetadas.
 
 ### Comandos internos
 
@@ -427,8 +433,13 @@ partir da 1.5.0, `WhatSave-<versão>-firefox.zip`).
   novamente.
 - **"Não há mensagens anteriores disponíveis":** todo o histórico disponível no WhatsApp Web
   já foi carregado. O restante só existe no celular; mantenha-o conectado e tente mais tarde.
-- **"Pedido enviado ao celular":** o WhatsApp está buscando o histórico no celular. Aguarde
-  alguns instantes e clique novamente em **Carregar mais mensagens**.
+- **"Pedido enviado ao celular":** o WhatsApp está buscando o histórico no celular. O
+  carregamento continua automaticamente por mais algumas rodadas; não é preciso clicar novamente.
+- **"O celular ainda não enviou as mensagens antigas":** o celular não respondeu a tempo.
+  Confira se ele está ligado e conectado à internet e clique novamente em **Carregar mais
+  mensagens** em alguns instantes.
+- **O botão "Carregar mais mensagens" mostra "Parar":** a busca está em andamento. Clique
+  nele para interromper; as mensagens já carregadas continuam disponíveis para a exportação.
 - **Há lacunas na numeração:** itens descartados por tamanho depois do download deixam
   lacunas, o que preserva a ordem real da conversa.
 - **O índice CSV mostra acentos errados:** o arquivo está em UTF-8 com BOM. Se o Excel não o
@@ -451,8 +462,8 @@ partir da 1.5.0, `WhatSave-<versão>-firefox.zip`).
 - **"A página não confirmou o início da exportação.":** recarregue o WhatsApp Web e tente
   novamente. Se continuar, reinstale a extensão pelo pacote mais recente.
 - **A exportação parou ao fechar o popup:** é o comportamento padrão. Para continuar com o
-  popup fechado, marque **Manter atividades ao fechar o popup** antes de exportar (ou durante
-  a exportação).
+  popup fechado, ligue o interruptor **Manter ao fechar**, no topo do popup, antes de exportar
+  (ou durante a exportação).
 - **Exportação lenta:** ajuste **Downloads simultâneos** conforme a conexão; vídeos grandes
   levam mais tempo.
 - **Não aparece a release nova:** confira a aba **Actions**; o workflow "Releases" precisa ter

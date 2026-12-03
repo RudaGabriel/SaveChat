@@ -1,6 +1,5 @@
 // SaveChat — ferramentas/pacote.mjs
-// Versão 1.7.0 (2026-12-02): nomeDoProduto(versao): SaveChat a partir da 1.7.0 e WhatSave nas
-// versões anteriores; cabeçalho sem linha de autor.
+// Versão 1.7.2 (2026-12-03): pacote do Firefox sem gecko_android (projeto somente para computador).
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Usado pelo gerador de pacotes, pelo gerador do Firefox e pelo workflow de releases.

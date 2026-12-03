@@ -1,5 +1,7 @@
 // SaveChat — popup.js
-// Versão 1.7.1 (2026-12-03): versão do app (APP_VERSION) 1.7.1 (endereço novo do repositório).
+// Versão 1.7.2 (2026-12-03): versão do app (APP_VERSION) 1.7.2; "Carregar mais mensagens" segue até o fim
+// do histórico (sem o limite de 5 rodadas), pode ser interrompido com um novo clique e avisa quando o celular
+// não responde; interruptor inteligente "Manter ao fechar"; atributo data-i18n-title; sem a detecção de celular.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Liga a interface do popup ao script da página, por meio do content.js.
@@ -345,7 +347,7 @@ async function injectFile(tabId, file) {
 }
 
 // Precisa ser igual a APP_VERSION em inpage/app.js.
-const APP_VERSION = '1.7.1';
+const APP_VERSION = '1.7.2';
 
 function waitForTabComplete(tabId, timeoutMs = 20000) {
   const deadline = Date.now() + timeoutMs;

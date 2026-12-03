@@ -1,6 +1,5 @@
 // SaveChat — testes/pacote.test.js
-// Versão 1.7.0 (2026-12-02): pacotes SaveChat-<versão>.zip; versões antigas mantêm o nome WhatSave;
-// cabeçalho sem linha de autor.
+// Versão 1.7.2 (2026-12-03): confere que o pacote do Firefox não declara suporte ao Firefox para Android.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 'use strict';
 

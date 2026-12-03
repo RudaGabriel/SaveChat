@@ -1,5 +1,6 @@
 // SaveChat — ferramentas/gerar-capturas.mjs
-// Versão 1.7.1 (2026-12-03): gera a prévia social do repositório (docs/branding/previa-social.png, 1280 × 640).
+// Versão 1.7.2 (2026-12-03): popup de 800 × 600 px em duas colunas; recortes do README ajustados (coluna da
+// exportação inteira e configurações expandidas); captura de celular removida.
 // Histórico completo das versões: CHANGELOG.md no repositório.
 //
 // Uso: npm run capturas
